@@ -20,6 +20,7 @@ Each test file cites the captures its driver is checked against.
 
 | model | appliance | protocol | status |
 |---|---|---|---|
+| `2REW2KRNV1__2` | wine cellar (upper/lower setpoints, lighting mode and brightness, door, cycle energy; schedule editing pending) | AABB | live |
 | `2RSFL2DBN3K_Z` | refrigerator | AABB | live |
 | `2REB1GLVB1__2` | refrigerator | AABB | captured |
 | `2REBGLUB_2P__` | bottom-freezer refrigerator (GBBSJ2CCEP) | AABB | captured |
