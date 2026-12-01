@@ -38,7 +38,7 @@ fn courses() {
 fn soils() { #{ "0": "none", "1": "light", "2": "light_normal", "3": "normal", "4": "normal_heavy", "5": "heavy" } }
 fn temps() { #{ "0": "none", "13": "tap_cold", "14": "cold", "15": "eco_warm", "16": "warm", "17": "warm_rinse", "18": "hot", "19": "extra_hot" } }
 fn rinses() { #{ "14": "normal", "15": "plus", "16": "plus_2", "17": "plus_3" } }
-fn spins() { #{ "12": "no_spin", "13": "low", "14": "medium", "15": "high", "16": "extra_high" } }
+fn spins() { #{ "0": "none", "12": "no_spin", "13": "low", "14": "medium", "15": "high", "16": "extra_high" } }
 fn buzzers() { #{ "0": "off", "1": "1", "2": "2", "3": "3", "4": "4" } }
 
 fn descriptor(ctx) {

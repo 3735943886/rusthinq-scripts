@@ -40,7 +40,7 @@ fn test_the_descriptor_is_conservative() {
     expect_eq(props.power_off.requires, "power");
     for unsafe in ["pause", "remote_start", "course_selection", "start"] { expect(!props.contains(unsafe), unsafe); }
     expect(!(props.power.rw ?? false), "no power switch");
-    expect_eq(props.spin.options, ["no_spin", "low", "medium", "high", "extra_high"]);
+    expect_eq(props.spin.options, ["none", "no_spin", "low", "medium", "high", "extra_high"]);
 }
 
 // power-off button sends the command captured from the ThinQ app
@@ -84,7 +84,7 @@ fn test_start_asks_for_the_status() {
 // single-record 0xEB snapshot initializes an off washer
 fn test_an_off_snapshot() {
     expect_props(fed([off_snapshot()]), #{ power: "false", status: "off", course: "none", remaining_time: "0",
-        initial_time: "0", run_completed: "false" });
+        initial_time: "0", spin: "none", run_completed: "false" });
 }
 
 // real pause, resume, spin, end and power-off sequence decodes correctly
