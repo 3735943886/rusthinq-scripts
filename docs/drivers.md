@@ -99,6 +99,7 @@ Each test file cites the captures its driver is checked against.
 | `F3L2CYU__` | washer (read-only) | AABB | captured |
 | `F3L7CYK5W_US_WIFI` | washer (read-only) | AABB | captured |
 | `F3P3CYK2_` | washer (power off only) | AABB | captured |
+| `F3P2CYVAT__` | washer (alias of `F3P3CYK2_`; run live, reads and power off confirmed) | AABB | live |
 | `FAFXU25006` | washer (read-only) | AABB envelope | captured |
 | `FX___N` | FX25 washer (power, course, cycle settings, remote start, laundry care) | AABB envelope | captured |
 | `FX___S` | FX25 washer, KR (power, course from the dial, cycle settings, reservation, start/pause/resume, appliance settings) | AABB | captured |
