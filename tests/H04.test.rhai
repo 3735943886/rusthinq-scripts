@@ -1,0 +1,176 @@
+import "runtime_test" as runtime;
+
+// Tests of H04 (dishwasher). Frames and writes are real captures from one unit (2026-12-02,
+// rusthinqctl capture) while the LG ThinQ app was used through rusthinq's LG bridge; the app's
+// state is quoted with each.
+
+// Rinsing in 1시간 (one_hour), 60 min, 15 min left, door closed; rinse aid 2, hardness 1.
+fn rinsing() { "aa6232ec001802030001001200001000001000020149564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e001802030001001200000f00001000020149564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e40bb" }
+// The app's "보관 중" after the cycle, the door opened by the unit; the LG cloud's night_dry.
+fn storage() { "aa6232ec0018050500010012000001000012000201495e4000e2000a000d0d010500080103ce003e0103ce003e0103ce003e0018020700010012000001000012000201495e4000e2000a000d0d010500080103ce003e0103ce003e0103ce003e40bb" }
+// On and idle, with the app's settings: remote control one time, rinse 2, hardness 1, sound,
+// filter reminder, time display and auto dry on, wash complete light off, storage 4 h, interior
+// light and time display bright.
+fn idle() { "aa6232ec001801000001001200010000001000020149964000e2000a000d0d010500080103ce003e0103ce003e0103ce003e001801000001001200010000001000020149564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e65bb" }
+// On and idle with remote control armed on the unit (record byte 15 0x02).
+fn armed() { "aa6232ec00180100000100120001000000120002014b564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e00180100000100120001000000100002014b564000e2000a000d0d010500080103ce003e0103ce003e0103ce003ea3bb" }
+// Washing in 1시간 with steam, started from the app: 02:02 (the app's time).
+fn steaming() { "aa6232ec00180100000100120001000000100002014b564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e00180202000202120002020000108002014b564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e28bb" }
+// Draining after the app cancelled it.
+fn cancelling() { "aa6232ec00180202000202120002020000108002014b564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e00180263000202000000010000100002014b544000e2000a000d0d010500080103ce003e0103ce003e0103ce003e85bb" }
+// Just after the app turned the unit off ("전원 꺼짐").
+fn off() { "aa6232ec001804000001000000010000001000020149544000e2000a000d0d010500080103ce003e0103ce003e0103ce003e081804000001000000010000001000020149544000e2000a000d0d010500080103ce003e0103ce003e0103ce003e83bb" }
+
+fn idle_device() {
+    let d = device();
+    d.start();
+    d.feed(idle());
+    d
+}
+
+fn test_the_captured_cycle_matches_the_app() {
+    let d = device();
+    d.feed(rinsing());
+    expect_props(d, #{
+        available: "true", status: "running", process: "rinsing", course: "one_hour",
+        initial_time: "60", remaining_time: "15", door: "false", rinse_level: "2", salt_level: "1"
+    });
+    expect_eq(d.script_error(), ());
+}
+
+fn test_phase_7_is_storage_dry() {
+    let d = device();
+    d.feed(storage());
+    expect_props(d, #{ status: "running", process: "night_dry", door: "true" });
+}
+
+fn test_the_settings_are_read_as_the_app_showed_them() {
+    expect_props(idle_device(), #{
+        status: "ready", power: "true", remote_start_mode: "one_time", rinse_level: "2",
+        salt_level: "1", sound: "true", filter_reminder: "true", wash_complete_light: "false",
+        time_display: "true", auto_dry: "true", storage_time: "4h", interior_light: "bright",
+        display_brightness: "bright"
+    });
+}
+
+// Each write is the app's, captured as it changed that one setting from the idle state.
+fn test_each_setting_writes_what_the_app_writes() {
+    let cases = [
+        ["wash_complete_light", "true", "aa0ef02602017a6ae2000000c2bb"],
+        ["time_display", "false", "aa0ef0260201626ae20000002abb"],
+        ["filter_reminder", "false", "aa0ef02602017268e2000000d8bb"],
+        ["auto_dry", "false", "aa0ef0260201526ae20000003abb"],
+        ["sound", "false", "aa0ef0260201726a620000005abb"],
+        ["display_brightness", "dim", "aa0ef0260201726aa20000001abb"],
+        ["interior_light", "dim", "aa0ef02602017266e2000000debb"],
+        ["interior_light", "off", "aa0ef02602017262e2000000d2bb"],
+        ["storage_time", "off", "aa0ef0260201726ac20000003abb"],
+        ["storage_time", "1h", "aa0ef0260201726aca00000022bb"],
+        ["storage_time", "3h", "aa0ef0260201726ada000000d2bb"],
+        ["remote_start_mode", "always", "aa0ef026020172aae20000009abb"],
+        ["remote_start_mode", "off", "aa0ef026020172eae20000005abb"],
+        ["rinse_level", "4", "aa0ef0260401726ae2000000c4bb"],
+        ["rinse_level", "0", "aa0ef0260001726ae2000000d8bb"],
+        ["salt_level", "4", "aa0ef0260204726ae2000000c7bb"],
+        ["salt_level", "0", "aa0ef0260200726ae2000000dbbb"],
+    ];
+    for w in cases {
+        let d = idle_device();
+        let n = d.sent().len();
+        d.set(w[0], w[1]);
+        expect_eq(d.sent().len(), n + 1);
+        expect_eq(hex_encode(d.sent()[n]), w[2]);
+    }
+}
+
+fn test_a_write_back_to_the_same_value_is_the_idle_snapshot() {
+    let d = idle_device();
+    let n = d.sent().len();
+    d.set("time_display", "true");
+    expect_eq(hex_encode(d.sent()[n]), "aa0ef0260201726ae2000000dabb");
+}
+
+// Captured: the app powered the unit on from storage with F0 26 16.
+fn test_power_on_writes_what_the_app_writes() {
+    let d = idle_device();
+    let n = d.sent().len();
+    d.set("power", "true");
+    expect_eq(hex_encode(d.sent()[n]), "aa07f0261688bb");
+}
+
+// Captured: the app turned the unit off with F0 26 12, and the unit reported state 4.
+fn test_power_off_writes_what_the_app_writes() {
+    let d = idle_device();
+    let n = d.sent().len();
+    d.set("power", "false");
+    expect_eq(hex_encode(d.sent()[n]), "aa07f026128cbb");
+}
+
+fn test_the_off_record_reads_as_power_off() {
+    let d = idle_device();
+    d.feed(off());
+    expect_props(d, #{ power: "false", remote_start_mode: "one_time", rinse_level: "2" });
+    expect_eq(d.script_error(), ());
+}
+
+fn test_the_started_cycle_reads_as_the_app_showed_it() {
+    let d = device();
+    d.feed(steaming());
+    expect_props(d, #{ status: "running", process: "washing", course: "one_hour", steam: "true",
+                       initial_time: "122", remaining_time: "122", remote_start: "true" });
+    d.feed(cancelling());
+    expect_props(d, #{ process: "cancelled", steam: "false" });
+    expect_eq(d.script_error(), ());
+}
+
+// Captured: the app started 1시간 with steam once the unit had remote control armed.
+fn test_start_writes_what_the_app_writes() {
+    let d = device();
+    d.start();
+    d.feed(armed());
+    d.set("target_course", "one_hour");
+    d.set("target_steam", "true");
+    let n = d.sent().len();
+    d.set("start_course", "");
+    expect_eq(d.sent().len(), n + 1);
+    expect_eq(hex_encode(d.sent()[n]), "aa0df026101200008000003abb");
+}
+
+fn test_pause_resume_cancel_write_what_the_app_writes() {
+    for w in [["pause", "aa07f026138fbb"], ["resume", "aa07f026148ebb"], ["cancel", "aa07f026118dbb"]] {
+        let d = device();
+        d.start();
+        d.feed(steaming());
+        let n = d.sent().len();
+        d.set(w[0], "");
+        expect_eq(hex_encode(d.sent()[n]), w[1]);
+    }
+}
+
+fn test_a_settings_write_waits_for_a_record() {
+    let d = device();
+    d.start();
+    let n = d.sent().len();
+    d.set("sound", "false");
+    expect_eq(d.sent().len(), n);
+}
+
+fn test_bad_values_are_refused() {
+    let d = idle_device();
+    let n = d.sent().len();
+    d.set("storage_time", "5h");
+    d.set("interior_light", "max");
+    d.set("rinse_level", "9");
+    d.set("status", "off");
+    expect_eq(d.sent().len(), n);
+}
+
+fn test_reconnect_restores_availability() {
+    let d = idle_device();
+    d.drop_device();
+    expect_eq(d.property("available"), "false");
+    d.start();
+    d.feed(idle());
+    expect_eq(d.property("available"), "true");
+    expect_eq(d.script_error(), ());
+}
