@@ -19,7 +19,8 @@ fn state() {
     "c9009c40a88087ccac40e9c06640668066c067006740678067c068008f80f740ce807c818940938154c05500ee80" +
     "84805ef03c230f4b414bc14cc189c0"
 }
-// The unit's second state frame, which carries 0x0df (auto air purify) = 0.
+// The unit's second state frame, which carries 0x0df (auto air purify) = 0 and 0x1b5 (standby
+// display) = 1.
 fn state2() {
     "000004000000a70204004b92903c910191809801a300a3415940e8805f41d440498052c0534097808d80c8c0cdc1" +
     "7bc07c0082004600fa8039c03d005de005a06d4137c038013840388038c03730834258584036d0142bc4"
@@ -36,6 +37,7 @@ fn test_the_captured_state_becomes_il_properties() {
         available: "true", power: "false", mode: "fan_only", fan: "auto", temperature: "24",
         target: "26", humidity: "48", pm1: "6", "pm2.5": "6", pm10: "8", air_purify: "false",
         auto_air_purify: "false", display_light: "true", air_quality_light: "true",
+        standby_display: "true",
         filter_remaining: "9", filter_life: "2400", power_draw: "0", error: "0"
     });
 }
@@ -80,18 +82,18 @@ fn test_the_switches_are_read_from_their_tags() {
 
 // The app's writes: 0x0df 1 / 0 (01..0237C181E4 / 01..0237C091C5), 0x20f 1 / 0
 // (01..0283C1532D / 01..0283C0430C), 0x21f 11 / 12 (01..0287CB3EA3 / 01..0287CC4E44), 0x24e 0 / 1
-// (01..02938008BB / 01..029381189A).
+// (01..02938008BB / 01..029381189A), 0x1b5 0 / 1 (01..026D40E139 / 01..026D41F118).
 fn test_the_switches_write_what_the_app_writes() {
     let d = running();
     let n = d.sent().len();
     d.set("auto_air_purify", "true");
     d.set("auto_air_purify", "false");
-    d.set("display_light", "false");
-    d.set("display_light", "true");
     d.set("air_quality_light", "false");
     d.set("air_quality_light", "true");
+    d.set("standby_display", "false");
+    d.set("standby_display", "true");
     expect_eq(t::sent_since(d, n), [
-        [[0x0df, 1]], [[0x0df, 0]], [[0x21f, 11]], [[0x21f, 12]], [[0x24e, 0]], [[0x24e, 1]],
+        [[0x0df, 1]], [[0x0df, 0]], [[0x24e, 0]], [[0x24e, 1]], [[0x1b5, 0]], [[0x1b5, 1]],
     ]);
 }
 
@@ -126,4 +128,23 @@ fn test_reconnect_restores_availability() {
     d.start();
     expect_eq(d.property("available"), "true");
     expect_eq(d.script_error(), ());
+}
+
+// The app offers the display light only while the unit runs.
+fn test_the_display_light_is_written_only_while_the_unit_is_on() {
+    let d = running(); // off
+    let n = d.sent().len();
+    d.set("display_light", "false");
+    expect_eq(d.sent().len(), n);
+    expect(d.event("reject").contains("requires_unmet"), "a reject event says power is required");
+    d.feed(t::notify([[0x1f7, 1]]));
+    d.set("display_light", "false");
+    d.set("display_light", "true");
+    expect_eq(t::sent_since(d, n), [[[0x21f, 11]], [[0x21f, 12]]]);
+}
+
+fn test_the_standby_display_is_read_from_its_tag() {
+    let d = running();
+    d.feed(t::notify([[0x1b5, 0]]));
+    expect_eq(d.property("standby_display"), "false");
 }

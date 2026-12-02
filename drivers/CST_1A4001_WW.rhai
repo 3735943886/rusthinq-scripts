@@ -10,6 +10,9 @@
 //     in the next state; nothing else changes. 0x0df comes in the unit's second state frame.
 //   - display_light from TLV 0x21f ("디스플레이 밝기"): this model offers only on and off, 12 and
 //     11 on the wire, so cst_common's display select (100 / 150 / 200) is replaced by a switch.
+//     The app offers it only while the unit is on, so a write requires power.
+//   - standby_display from TLV 0x1b5 ("대기 화면"): shows the room temperature on the panel while
+//     the unit is off. The app wrote 0 then 1 with the unit off and the unit echoed each.
 //   - air_quality_light from TLV 0x24e ("공기청정도 조명", the air-quality indicator): 0 off, 1 on.
 //   - filter_remaining is TLV 0x355 as a percentage: the unit reported 9 while the app and the
 //     official lg_thinq integration both showed 9 %. cst_common reads 0x355 as hours left of
@@ -36,7 +39,8 @@ fn extra_props(ctx) {
     props.pm10 = #{ type: "number", class: "pm10", series: "gauge", src: #{ tlv_tag: "0x335" }, unit: "μg/m³" };
     props.air_purify = #{ type: "binary", rw: true, src: #{ tlv_tag: "0x20f" } };
     props.auto_air_purify = #{ type: "binary", rw: true, src: #{ tlv_tag: "0x0df" }, label: "Auto air purify" };
-    props.display_light = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x21f" }, label: "Display light" };
+    props.display_light = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x21f" }, label: "Display light", requires: "power" };
+    props.standby_display = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x1b5" }, label: "Standby display" };
     props.air_quality_light = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x24e" }, label: "Air quality light" };
     props
 }
@@ -53,6 +57,7 @@ fn apply_extra(ctx, tag, v) {
             else if v == display_off() { il::publish_property(ctx, "display_light", "false"); }
         }
         0x24e => { il::publish_property(ctx, "air_quality_light", c::flag(v)); }
+        0x1b5 => { il::publish_property(ctx, "standby_display", c::flag(v)); }
         _ => { cst_apply_extra(ctx, tag, v); }
     }
 }
@@ -77,6 +82,7 @@ fn set_extra(ctx, prop, value) {
         "auto_air_purify" => { c::write(ctx, 0x0df, if c::to_bool(value) { 1 } else { 0 }, []); }
         "display_light" => { c::write(ctx, 0x21f, if c::to_bool(value) { display_on() } else { display_off() }, []); }
         "air_quality_light" => { c::write(ctx, 0x24e, if c::to_bool(value) { 1 } else { 0 }, []); }
+        "standby_display" => { c::write(ctx, 0x1b5, if c::to_bool(value) { 1 } else { 0 }, []); }
         _ => { return cst_set_extra(ctx, prop, value); }
     }
     true
