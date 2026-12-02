@@ -1,0 +1,129 @@
+import "runtime_test" as runtime;
+import "tlv_test" as t;
+
+// Tests of CST_1A4001_WW.rhai (cst_common), against frames captured from a Korean user's unit
+// with `rusthinqctl capture` (2026-12-02) while the LG ThinQ app was used through the LG bridge.
+// The app's writes quoted below are from the same captures.
+
+fn caps() {
+    "000004000000a7020100a8b2503fb7d07fb00ab04fb0a001d5b0c1b103b4f0405011b710febb81bbc0bc9088bc" +
+    "c1b3703fe037b381b560100eb2e01805b76001beb85020b8903cb8d020b9103cb1c1bd70401e03b5c0b648b6103" +
+    "4b5c1b648b61034b5c2b648b61034b5c3b648b603b69037b6f0170004d408bd30800000dd30203828b58464b08" +
+    "0003ebc600201ea1022bc30010008d3f00a0000b2b001004042816c6010807d30842080795010fa05fb102f9442"
+}
+// Off in fan_only, auto fan, room 24.0, setpoint 26.0, humidity 47.7 %, pm 6 / 6 / 8, filter
+// 0x355 = 9 (the app showed 9 %) of 0x356 = 2400, display 0x21f = 12 (on), air quality light on.
+fn state() {
+    "000004000000a70204008c7dc07e427e887f50307f90347f0086808840d4c0d500c84081408180c940a380a3c0a4" +
+    "00a440f540f580f5c08340838083c08fc0cd48cd06ccc6cda001ddacc0b54ed549d5a00960bc9088d5d03cd61020" +
+    "c9009c40a88087ccac40e9c06640668066c067006740678067c068008f80f740ce807c818940938154c05500ee80" +
+    "84805ef03c230f4b414bc14cc189c0"
+}
+// The unit's second state frame, which carries 0x0df (auto air purify) = 0.
+fn state2() {
+    "000004000000a70204004b92903c910191809801a300a3415940e8805f41d440498052c0534097808d80c8c0cdc1" +
+    "7bc07c0082004600fa8039c03d005de005a06d4137c038013840388038c03730834258584036d0142bc4"
+}
+
+fn running() {
+    let d = t::running(device(), caps(), state());
+    d.feed(state2());
+    d
+}
+
+fn test_the_captured_state_becomes_il_properties() {
+    expect_props(running(), #{
+        available: "true", power: "false", mode: "fan_only", fan: "auto", temperature: "24",
+        target: "26", humidity: "48", pm1: "6", "pm2.5": "6", pm10: "8", air_purify: "false",
+        auto_air_purify: "false", display_light: "true", air_quality_light: "true",
+        filter_remaining: "9", filter_life: "2400", power_draw: "0", error: "0"
+    });
+}
+
+fn test_the_descriptor_swaps_the_display_select_and_filter_hours_for_this_models_reading() {
+    let d = device();
+    d.start();
+    let props = runtime::descriptor(d).props;
+    expect_eq(props.display, ());
+    expect_eq(props.filter_used, ());
+    expect_eq(props.display_light.type, "binary");
+    expect_eq(props.auto_air_purify.type, "binary");
+    expect_eq(props.air_quality_light.type, "binary");
+    expect_eq(props.filter_remaining.unit, "%");
+}
+
+fn test_the_filter_is_read_as_a_percentage() {
+    let d = running();
+    d.feed(t::notify([[0x355, 40], [0x356, 2400]]));
+    expect_props(d, #{ filter_remaining: "40", filter_life: "2400" });
+}
+
+fn test_the_display_light_reads_12_as_on_and_11_as_off() {
+    let d = running();
+    d.feed(t::notify([[0x21f, 11]]));
+    expect_eq(d.property("display_light"), "false");
+    d.feed(t::notify([[0x21f, 12]]));
+    expect_eq(d.property("display_light"), "true");
+}
+
+fn test_an_unknown_display_code_is_not_published() {
+    let d = running();
+    d.feed(t::notify([[0x21f, 200]]));
+    expect_eq(d.property("display_light"), "true");
+}
+
+fn test_the_switches_are_read_from_their_tags() {
+    let d = running();
+    d.feed(t::notify([[0x0df, 1], [0x20f, 1], [0x24e, 0]]));
+    expect_props(d, #{ auto_air_purify: "true", air_purify: "true", air_quality_light: "false" });
+}
+
+// The app's writes: 0x0df 1 / 0 (01..0237C181E4 / 01..0237C091C5), 0x20f 1 / 0
+// (01..0283C1532D / 01..0283C0430C), 0x21f 11 / 12 (01..0287CB3EA3 / 01..0287CC4E44), 0x24e 0 / 1
+// (01..02938008BB / 01..029381189A).
+fn test_the_switches_write_what_the_app_writes() {
+    let d = running();
+    let n = d.sent().len();
+    d.set("auto_air_purify", "true");
+    d.set("auto_air_purify", "false");
+    d.set("display_light", "false");
+    d.set("display_light", "true");
+    d.set("air_quality_light", "false");
+    d.set("air_quality_light", "true");
+    expect_eq(t::sent_since(d, n), [
+        [[0x0df, 1]], [[0x0df, 0]], [[0x21f, 11]], [[0x21f, 12]], [[0x24e, 0]], [[0x24e, 1]],
+    ]);
+}
+
+fn test_air_purify_writes_its_tag_and_reads_the_state_back() {
+    let d = running();
+    let n = d.sent().len();
+    d.set("air_purify", "true");
+    expect_eq(t::sent_since(d, n)[0], [[0x20f, 1]]);
+    expect_eq(d.sent()[d.sent().len() - 1], t::query(2));
+}
+
+// Captured: the unit answered 0x20f = 1 from off by powering on in fan mode.
+fn test_purify_from_off_reports_the_unit_running_in_fan_mode() {
+    let d = running();
+    d.feed("000004000000a70204000e83c17dc17e427f90347e887f50301f6f");
+    expect_props(d, #{ air_purify: "true", power: "true", mode: "fan_only" });
+}
+
+fn test_a_bad_write_is_refused_and_sends_nothing() {
+    let d = running();
+    let n = d.sent().len();
+    d.set("display", "50%");    // not offered by this model
+    d.set("filter_used", "1");  // not offered by this model
+    d.set("pm10", "3");         // read only
+    expect_eq(d.sent().len(), n);
+}
+
+fn test_reconnect_restores_availability() {
+    let d = running();
+    d.drop_device();
+    expect_eq(d.property("available"), "false");
+    d.start();
+    expect_eq(d.property("available"), "true");
+    expect_eq(d.script_error(), ());
+}
