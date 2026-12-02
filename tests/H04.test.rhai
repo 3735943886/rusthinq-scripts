@@ -147,6 +147,38 @@ fn test_pause_resume_cancel_write_what_the_app_writes() {
     }
 }
 
+// The app showed 64 % for the air filter while every record carried 64 in byte 17.
+fn test_air_filter_life_is_read_as_the_app_showed_it() {
+    expect_props(idle_device(), #{ fresh_air_filter: "64" });
+}
+
+// The app greys settings out unless the unit is on and idle; off, the unit also reports p16 0x02
+// clear, so a write built then would clear it.
+fn test_settings_are_refused_unless_on_and_idle() {
+    for frame in [off(), steaming(), storage()] {
+        let d = device();
+        d.start();
+        d.feed(frame);
+        let n = d.sent().len();
+        d.set("sound", "false");
+        expect_eq(d.sent().len(), n);
+    }
+}
+
+// Captured: on start the driver sends LG's status query and the idle unit answers with one EB
+// record (remote control always, wash complete light on), so settings can be written at once;
+// the write is the app's for those settings.
+fn test_start_queries_status_so_settings_can_be_written() {
+    let d = device();
+    d.start();
+    expect_eq(hex_encode(d.sent()[0]), "aa0ef0ed1121010000001800b5bb");
+    d.feed("aa3432eb001801000002021200020200005080020149964000e2000a000d0d010500080103ce003e0103ce003e0103ce003e31bb");
+    expect_props(d, #{ status: "ready", remote_start_mode: "always", wash_complete_light: "true" });
+    let n = d.sent().len();
+    d.set("time_display", "true");
+    expect_eq(hex_encode(d.sent()[n]), "aa0ef02602017aaae200000082bb");
+}
+
 fn test_a_settings_write_waits_for_a_record() {
     let d = device();
     d.start();

@@ -12,6 +12,8 @@
 //   15 0x08 time display, (>> 6) carried into the write (H11's buzzer level)
 //   16 (>> 6) remote control mode (1 one time, 2 always), 0x10 filter reminder, 0x04 and 0x02
 //     carried into the write (0x04 is H11's end-of-cycle tone)
+//   17 air filter life, 0..100 % (the app's "에어 필터" under 필터 잔여량, 64 on this unit; the
+//     ThinQ model names FilterRemainPercent next to AirFilter, the filter reminder bit above)
 //   19 0x80 sound, 0x40 time display brightness (1 bright, 0 dim), (>> 3) & 7 storage dry time
 //     (0 off, 1..4 hours), 0x02 always set here
 //   21 & 3 interior light (0 off, 1 dim, 2 bright), (>> 4) extra rinses
@@ -24,7 +26,8 @@
 // Captured: each switch both ways, interior light all three, time display brightness both ways,
 // storage time off / C1 / C3 / C4, remote mode off (3) / one time / always, rinse aid and water
 // hardness 0 / 2 / 4. A write is refused until a record has arrived, so the carried bits are
-// never guessed.
+// never guessed, and unless the unit is on and idle (state 1), as the app greys them out
+// otherwise: while off the unit reports p16 0x02 clear, so a write built then would clear it.
 //
 // Power is F0 26 16 (on) / F0 26 12 (off), as on H11; both captured from the app, and the unit
 // reports state 4 while off.
@@ -68,6 +71,7 @@ fn descriptor(ctx) {
         initial_time: #{ type: "number", class: "duration", unit: "min", label: "Cycle time" },
         delay_start_time: #{ type: "number", class: "duration", unit: "min", label: "Delayed start" },
         extra_dry: #{ type: "binary" },
+        fresh_air_filter: #{ type: "number", unit: "%", category: "diagnostic", label: "Air filter life" },
         steam: #{ type: "binary", label: "Steam" },
         target_steam: #{ type: "binary", rw: true, label: "Start with steam" },
         high_temp: #{ type: "binary" },
@@ -86,7 +90,10 @@ fn descriptor(ctx) {
                       model: ctx.model_id(), props: props })
 }
 
+// The status query LG's cloud sends on connect: settings writes wait for a record, and an idle
+// unit sends none of its own, so without it they would be refused after every reload.
 fn start(ctx) {
+    w::query(ctx);
     for pair in [["target_course", "auto"], ["target_delay", "0"], ["target_high_temp", "false"],
               ["target_extra_dry", "false"], ["target_extra_rinse", "0"],
               ["target_steam", "false"]] {
@@ -130,11 +137,12 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "extra_dry", c::bit(p[12], 0x04));
     il::publish_property(ctx, "high_temp", c::bit(p[12], 0x08));
     il::publish_property(ctx, "steam", c::bit(p[12], 0x80));
+    if p[17] <= 100 { il::publish_property(ctx, "fresh_air_filter", p[17].to_string()); }
     il::publish_property(ctx, "remote_start", c::bit(p[15], 0x02));
     if p[21] >> 4 <= 3 { il::publish_property(ctx, "extra_rinse", (p[21] >> 4).to_string()); }
 
     // The bytes a settings write is built from, kept whole so the bits not decoded go back as read.
-    let r = #{ p11: p[11], p13: p[13], p14: p[14], p15: p[15], p16: p[16], p19: p[19], p21: p[21] };
+    let r = #{ p0: p[0], p11: p[11], p13: p[13], p14: p[14], p15: p[15], p16: p[16], p19: p[19], p21: p[21] };
     ctx.state_set("record", r);
     let s = settings(r);
     for k in ["rinse_level", "salt_level"] { if s[k] <= 4 { il::publish_property(ctx, k, s[k].to_string()); } }
@@ -148,6 +156,7 @@ fn on_data(ctx, data) {
 fn write_settings(ctx, prop, code) {
     let r = ctx.state_get("record");
     if r == () { return c::reject(ctx, prop, "settings not reported yet"); }
+    if r.p0 != 1 { return c::reject(ctx, prop, "settings change only while on and idle"); }
     let s = settings(r);
     s[prop] = code;
     let o1 = (if (r.p16 & 0x04) != 0 { 0x40 } else { 0 }) | (s.auto_dry << 5) | (s.time_display << 4)
