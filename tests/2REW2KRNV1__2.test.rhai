@@ -54,6 +54,7 @@ fn test_descriptor() {
     let d = device();
     d.start();
     let desc = runtime::descriptor(d);
+    expect_eq(desc.kind, "fridge");
     expect_eq(desc.props.upper_setpoint.class, "temperature");
     expect_eq(desc.props.upper_setpoint.unit, "°C");
     expect_eq(desc.props.upper_setpoint.min, 12);

@@ -19,7 +19,7 @@ import "table_common" as t;
 
 fn descriptor(ctx) {
     json_stringify(#{
-        il: 0, label: "Wine cellar", vendor: "LG", model: ctx.model_id(),
+        il: 0, kind: "fridge", label: "Wine cellar", vendor: "LG", model: ctx.model_id(),
         props: #{
             available: #{ type: "binary", role: "available", label: "Connection" },
             energy: #{ type: "number", class: "energy", series: "counter", unit: "Wh",
