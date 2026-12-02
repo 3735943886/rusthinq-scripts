@@ -18,6 +18,8 @@ fn armed() { "aa6232ec00180100000100120001000000120002014b564000e2000a000d0d0105
 fn steaming() { "aa6232ec00180100000100120001000000100002014b564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e00180202000202120002020000108002014b564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e28bb" }
 // Draining after the app cancelled it.
 fn cancelling() { "aa6232ec00180202000202120002020000108002014b564000e2000a000d0d010500080103ce003e0103ce003e0103ce003e00180263000202000000010000100002014b544000e2000a000d0d010500080103ce003e0103ce003e0103ce003e85bb" }
+// Five minutes after that: the unit drops from state 4 to 0, still off in the app.
+fn off_later() { "aa6232ec001804000002020000020200005000020149944000e2000a000d0d010500080103ce003e0103ce003e0103ce003e001800000002020000020200005000020149944000e2000a000d0d010500080103ce003e0103ce003e0103ce003e83bb" }
 // Just after the app turned the unit off ("전원 꺼짐").
 fn off() { "aa6232ec001804000001000000010000001000020149544000e2000a000d0d010500080103ce003e0103ce003e0103ce003e081804000001000000010000001000020149544000e2000a000d0d010500080103ce003e0103ce003e0103ce003e83bb" }
 
@@ -177,6 +179,25 @@ fn test_start_queries_status_so_settings_can_be_written() {
     let n = d.sent().len();
     d.set("time_display", "true");
     expect_eq(hex_encode(d.sent()[n]), "aa0ef02602017aaae200000082bb");
+}
+
+// Off, the record still carries the last course's times (2:02); neither is shown then.
+fn test_off_is_power_off_in_both_states_and_hides_the_times() {
+    for frame in [off(), off_later()] {
+        let d = idle_device();
+        expect_props(d, #{ remaining_time: "", initial_time: "60" });
+        d.feed(frame);
+        expect_props(d, #{ power: "false", remaining_time: "", initial_time: "" });
+    }
+    let d = device();
+    d.feed(off_later());
+    expect_props(d, #{ status: "off", power: "false" });
+}
+
+fn test_remaining_time_shows_while_running_and_paused() {
+    let d = device();
+    d.feed(steaming());
+    expect_props(d, #{ status: "running", remaining_time: "122", initial_time: "122" });
 }
 
 fn test_a_settings_write_waits_for_a_record() {

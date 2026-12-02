@@ -29,8 +29,10 @@
 // never guessed, and unless the unit is on and idle (state 1), as the app greys them out
 // otherwise: while off the unit reports p16 0x02 clear, so a write built then would clear it.
 //
-// Power is F0 26 16 (on) / F0 26 12 (off), as on H11; both captured from the app, and the unit
-// reports state 4 while off.
+// Power is F0 26 16 (on) / F0 26 12 (off), as on H11; both captured from the app. Off, the unit
+// reports state 4, then state 0 about five minutes later; the app shows both as off. Power on
+// worked from state 4; from state 0 the unit did not answer F0 26 16 (whether the app can wake
+// it then was not tried).
 //
 // Remote control is armed on the unit itself (record byte 15 0x02); until then the app shows the
 // cycle options read-only. Captured from the app with it armed: start of 1시간 with steam,
@@ -128,11 +130,23 @@ fn on_data(ctx, data) {
     // Phase 7 is storage dry here, where the shared table reads cancelled: read it as the shared
     // night_dry (6) before publishing, so cancelled is never published for it.
     if p[1] == 7 { p[1] = 6; }
-    w::publish(ctx, p);
-    il::publish_property(ctx, "power", if p[0] == 4 { "false" } else { "true" });
+    // w::publish's lines, but the times only while they mean something: off, the record still
+    // carries the last course's times (2:02 after 1시간 with steam), which the app does not show.
+    let on = p[0] != 0 && p[0] != 4;
+    il::publish_property(ctx, "available", "true");
+    c::pub_name(ctx, "status", t::name(w::states(), p[0]));
+    c::pub_name(ctx, "process", t::name(w::processes(), p[1]));
+    if p[0] == 2 || p[0] == 3 {
+        il::publish_property(ctx, "remaining_time", w::minutes(p, 7).to_string());
+    } else {
+        il::publish_absent(ctx, "remaining_time");
+    }
+    il::publish_property(ctx, "door", c::bit(p[11], 0x02));
+    il::publish_property(ctx, "power", if on { "true" } else { "false" });
     let course = if p[20] != 0 { t::name(h::downloads(), p[20]) } else { t::name(h::courses(), p[5]) };
     c::pub_name(ctx, "course", course);
-    il::publish_property(ctx, "initial_time", w::minutes(p, 3).to_string());
+    if on { il::publish_property(ctx, "initial_time", w::minutes(p, 3).to_string()); }
+    else { il::publish_absent(ctx, "initial_time"); }
     il::publish_property(ctx, "delay_start_time", w::minutes(p, 9).to_string());
     il::publish_property(ctx, "extra_dry", c::bit(p[12], 0x04));
     il::publish_property(ctx, "high_temp", c::bit(p[12], 0x08));
