@@ -148,3 +148,69 @@ fn test_the_standby_display_is_read_from_its_tag() {
     d.feed(t::notify([[0x1b5, 0]]));
     expect_eq(d.property("standby_display"), "false");
 }
+
+// The app's 상하 집중 회전 (top, middle, bottom), off again, the six fixed positions and 표준, as
+// captured: 0x321 = 14 (01..02C84EE27C), 25, 36, 0, 1 .. 6, 0.
+fn test_the_vane_position_writes_what_the_app_writes() {
+    let d = running();
+    let n = d.sent().len();
+    for v in ["focus_top", "focus_middle", "focus_bottom", "standard", "1", "6"] { d.set("vane_position", v); }
+    expect_eq(t::sent_since(d, n), [
+        [[0x321, 14]], [[0x321, 25]], [[0x321, 36]], [[0x321, 0]], [[0x321, 1]], [[0x321, 6]],
+    ]);
+}
+
+// Captured: the unit's reply to the app's focused top sweep.
+fn test_the_vane_position_is_read_from_the_units_reply() {
+    let d = running();
+    d.feed("000004000000a702040016c84e81408181c940a380a3c0a400a440f540f580f5c0afb8");
+    expect_eq(d.property("vane_position"), "focus_top");
+    d.feed(t::notify([[0x321, 3]]));
+    expect_eq(d.property("vane_position"), "3");
+}
+
+fn test_an_unknown_vane_position_is_refused() {
+    let d = running();
+    let n = d.sent().len();
+    d.set("vane_position", "7");
+    d.set("vane_position", "off");
+    expect_eq(d.sent().len(), n);
+}
+
+// Captured in cool: 0x212 = 1 brings 0x1fa to 1, 35 to 4, 100 to 7 (power).
+fn test_the_fan_speed_is_read_with_the_units_step() {
+    let d = running();
+    d.feed("000004000000a70204000e7dc17e407f90247e817f50308481c148");
+    expect_props(d, #{ power: "true", mode: "cool", fan_speed: "1" });
+    d.feed("000004000000a70204000f7dc17e407f90247e847f503084902374ad");
+    expect_eq(d.property("fan_speed"), "35");
+    d.feed("000004000000a7020400117dc17e407f90247e877f5030849064c8c14047");
+    expect_eq(d.property("fan_speed"), "100");
+}
+
+fn test_the_fan_speed_is_written_only_while_on_and_snapped_to_the_apps_steps() {
+    let d = running(); // off
+    let n = d.sent().len();
+    d.set("fan_speed", "50");
+    expect_eq(d.sent().len(), n);
+    d.feed(t::notify([[0x1f7, 1], [0x1f9, 0]])); // on, cool
+    for v in ["1", "2", "5", "23", "100"] { d.set("fan_speed", v); }
+    expect_eq(t::sent_since(d, n), [
+        [[0x212, 1]], [[0x212, 1]], [[0x212, 5]], [[0x212, 25]], [[0x212, 100]],
+    ]);
+    let m = d.sent().len();
+    d.set("fan_speed", "120"); // above the descriptor's max
+    expect_eq(d.sent().len(), m);
+}
+
+// 100 is power fan, which takes the unit to cool; the app stops at 95 outside cool.
+fn test_the_fan_speed_stops_at_95_outside_cool() {
+    let d = running();
+    d.feed(t::notify([[0x1f7, 1]]));
+    let n = d.sent().len();
+    for mode in [1, 2, 3] {
+        d.feed(t::notify([[0x1f9, mode]]));
+        d.set("fan_speed", "100");
+    }
+    expect_eq(t::sent_since(d, n), [[[0x212, 95]], [[0x212, 95]], [[0x212, 95]]]);
+}
