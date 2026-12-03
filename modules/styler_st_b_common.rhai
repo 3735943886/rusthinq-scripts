@@ -105,7 +105,8 @@ fn pushes() {
 
 // The 37 bytes after a course's start header. Each is the course's "function" defaults in LG's
 // model file, PreSteam1_Time to Drying2_Fan_RPM in order, with TimeDry as bit 0x80 of the first
-// byte and a final 0 (true of every course below in the ST_B_F4H01Y_APL file; 40 is derived so).
+// byte and a final 0 (true of every course below in the ST_B_F4H01Y_APL file; 40 is derived so and
+// has not been run).
 fn course_params() {
     #{
         "1": "02645a00000005005a05b45a01b4001ab40000000000000000000000000000000000000000",
@@ -133,13 +134,15 @@ fn course_params() {
     }
 }
 
+fn is_f4(ctx) { ctx.model_id() == "ST_B_F4H01Y_APL" }
+
 // The courses this unit can be told to run: those with a block above, as course_select offers them.
 // Course 40 (스팀건조) is in ST_B_F4H01Y_APL's LG model file (its 건조 group: 40, 15, 17-20) and
 // not known on the E4.
 fn runnable(ctx) {
     let out = [];
     let ids = [1, 3, 5, 6, 7, 11, 15, 17, 18, 19, 20, 23, 24, 28, 30, 31, 32, 33, 36, 37, 38];
-    if ctx.model_id() == "ST_B_F4H01Y_APL" { ids.push(40); }
+    if is_f4(ctx) { ids.push(40); }
     for id in ids {
         out.push(t::name(courses(), id));
     }
@@ -148,8 +151,10 @@ fn runnable(ctx) {
 
 fn sel(table) { #{ type: "select", options: t::options(table) } }
 
+// Energy, average power and notifications were seen on the F4 only and are unverified on the E4.
+// Night dry on start is a write, so it is offered on the F4 only.
 fn descriptor(ctx) {
-    json_stringify(#{ il: 0, kind: "clothing_care", label: "Styler", vendor: "LG", model: ctx.model_id(), props: #{
+    let doc = #{ il: 0, kind: "clothing_care", label: "Styler", vendor: "LG", model: ctx.model_id(), props: #{
         available: #{ type: "binary", role: "available" },
         power: #{ type: "binary", rw: true, role: "on" },
         status: sel(states()),
@@ -169,7 +174,6 @@ fn descriptor(ctx) {
         child_lock: #{ type: "binary", category: "diagnostic" },
         night_dry: #{ type: "binary" },
         notification: #{ type: "event", options: t::options(pushes()), label: "Notification" },
-        night_dry_on_start: #{ type: "binary", rw: true, label: "Night dry on start" },
         remote_start: #{ type: "binary", category: "diagnostic" },
         remote_maintain: #{ type: "binary", rw: true, category: "config", label: "Remote control allowed" },
         buzzer: #{ type: "select", rw: true, category: "config", label: "Alert sound", options: t::options(buzzers()) },
@@ -183,7 +187,11 @@ fn descriptor(ctx) {
         tcl_count: #{ type: "number", category: "diagnostic", label: "Sterilize-tank clean alerts" },
         energy: #{ type: "number", class: "energy", series: "counter", unit: "Wh", label: "Course energy" },
         average_power: #{ type: "number", class: "power", series: "gauge", unit: "W", label: "Average power, last 15 min" }
-    } })
+    } };
+    if is_f4(ctx) {
+        doc.props.night_dry_on_start = #{ type: "binary", rw: true, label: "Night dry on start" };
+    }
+    json_stringify(doc)
 }
 
 fn publish_config(ctx) { il::publish_il(ctx, descriptor(ctx)); }
@@ -228,6 +236,8 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "available", "true");
     named_or_absent(ctx, "status", t::name(states(), r[2]));
     il::publish_property(ctx, "power", if powered { "true" } else { "false" });
+    // The last 15-minute report no longer holds once the unit is off or idle.
+    if r[2] == 0 || r[2] == 1 { il::publish_absent(ctx, "average_power"); }
     named_or_absent(ctx, "previous_status", t::name(states(), r[9]));
     named_or_absent(ctx, "error_message", t::name(errors(), r[8]));
     il::publish_property(ctx, "error", if problem { "true" } else { "false" });
@@ -243,7 +253,7 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "reserve_time", (r[14] * 60 + r[15]).to_string());
     il::publish_property(ctx, "child_lock", c::bit(r[16], 0x01));
     il::publish_property(ctx, "night_dry", c::bit(r[16], 0x02));
-    if ctx.state_get("night_dry_on_start") == () {
+    if is_f4(ctx) && ctx.state_get("night_dry_on_start") == () {
         ctx.state_set("night_dry_on_start", false);
         il::publish_property(ctx, "night_dry_on_start", "false");
     }
@@ -303,7 +313,10 @@ fn set_property(ctx, prop, value) {
         "power" => {
             let on = c::to_bool(value);
             control(ctx, 0x01, if on { 1 } else { 0 });
-            if !on { ctx.state_set("powered", false); }
+            if !on {
+                ctx.state_set("powered", false);
+                il::publish_absent(ctx, "average_power");
+            }
             il::publish_property(ctx, "power", if on { "true" } else { "false" });
         }
         "remote_maintain" => {
@@ -333,7 +346,8 @@ fn set_property(ctx, prop, value) {
         "night_dry_on_start" => {
             let on = value == "true";
             ctx.state_set("night_dry_on_start", on);
-            echo(ctx, prop, if on { "true" } else { "false" });
+            // Local, as course_select: nothing goes to the appliance until start_course.
+            il::publish_property(ctx, prop, if on { "true" } else { "false" });
         }
         "pause_course" => control(ctx, 0x04, 0),
         "resume_course" => {

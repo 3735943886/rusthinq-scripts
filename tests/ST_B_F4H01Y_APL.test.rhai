@@ -174,3 +174,32 @@ fn test_pushes_are_notification_events() {
     expect_eq(d.property("status"), "standby");
     expect_eq(d.script_error(), ());
 }
+
+// The option is local, so what is shown is what start_course sends, also when it is set while the
+// unit is off or before its first state frame.
+fn test_night_dry_on_start_is_shown_as_it_will_be_sent() {
+    for off in [true, false] {
+        let d = device();
+        d.start();
+        if off { d.feed(standby()); d.set("power", "false"); }
+        d.set("night_dry_on_start", "true");
+        expect_eq(d.property("night_dry_on_start"), "true");
+        d.feed(standby());
+        expect_eq(d.property("night_dry_on_start"), "true");
+        let n = d.sent().len();
+        d.set("start_course", "");
+        expect_eq(hex_encode(d.sent()[n]).sub_string(0, 16), "aa34f02601010006");
+    }
+}
+
+fn test_average_power_is_cleared_when_idle_or_switched_off() {
+    let d = device();
+    d.start();
+    d.feed("aa0b313e00d300d3019ebb");
+    expect_eq(d.property("average_power"), "844");
+    d.feed(standby());
+    expect_props(d, #{ average_power: "", energy: "211" });
+    d.feed("aa0b313e00d300d3019ebb");
+    d.set("power", "false");
+    expect_props(d, #{ average_power: "", energy: "211" });
+}

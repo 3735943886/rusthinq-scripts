@@ -36,7 +36,7 @@ fn test_exactly_the_captured_commands_are_writable() {
     let props = runtime::descriptor(d).props;
     let writable = ["power", "buzzer", "end_melody", "keep_last_course", "smart_care_finedust", "smart_care_humidity",
                     "smart_care_nightcare", "night_care_start", "night_care_end", "remote_maintain", "course_select",
-                    "start_course", "pause_course", "resume_course", "night_dry_on_start"];
+                    "start_course", "pause_course", "resume_course"];
     for name in props.keys() {
         let p = props[name];
         let w = (p.rw ?? false) || p.type == "trigger";
@@ -1346,4 +1346,15 @@ fn test_steam_dry_is_not_offered() {
     let d = device();
     d.start();
     expect_eq(runtime::descriptor(d).props.course_select.options.contains("steam_dry"), false);
+}
+
+// Seen on ST_B_F4H01Y_APL only, so the E4 refuses it and sends nothing.
+fn test_night_dry_on_start_is_not_offered() {
+    let d = device();
+    d.start();
+    expect_eq(runtime::descriptor(d).props.contains("night_dry_on_start"), false);
+    let n = d.sent().len();
+    d.set("night_dry_on_start", "true");
+    expect_eq(d.sent().len(), n);
+    expect(d.event("reject") != (), "refused");
 }
