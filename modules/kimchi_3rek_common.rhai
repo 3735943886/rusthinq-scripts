@@ -1,9 +1,33 @@
 // The LG kimchi refrigerators 3REK2G04VK230D_2 and 3ROK2G03VI240SL2 (a Korean three-compartment
 // unit with the same 39-byte class 0x11 records): a whole driver. Each model's driver is
 // `import "kimchi_3rek_common";`. For 3ROK2G03VI240SL2 (three_compartment) the right compartment
-// is left out, every property is read-only (its mode writes have not been verified), and the
-// [1] room and the filter take the names of the three-compartment sibling 3REK2G03VI200S_2:
-// top_compartment and one_touch_deodorize.
+// is left out, and the [1] room and the filter take the names of the three-compartment sibling
+// 3REK2G03VI200S_2: top_compartment and one_touch_deodorize.
+// 3ROK2G03VI240SL2 numbers strong and medium the other way round: on one unit (2026-12-03, the
+// ThinQ app's own choices captured with `rusthinqctl capture`) 상칸, 중칸 and 하칸 sent
+// 맛지킴 김치 (강) as 0, (중) as 1 and (약) as 2, and 하칸 sent 야채/과일 (강) as 3, (중) as 4,
+// (약) as 5; the unit echoed each in its 11 EC record and the app showed (중) for 1 and 4.
+// Its other codes differ from these tables too (냉동 10, 유산균 김치+ 11, 익힘 13, (강▲) 22,
+// (약▼) 21), so it has its own tables (rok_*_modes), with the app's names and order; each code
+// was chosen in the app on 2026-12-03 and echoed by the unit (유산균 김치+ and 익힘 on 상칸 only,
+// 중칸 assumed the same). Its compartment writes are this family's frame (index 1 top, 3 middle,
+// 4 bottom), byte for byte the app's, except that each 다목적 보관 mode (codes 31-48) carries its
+// own byte (3-6, rok_flags) where the others carry 00. The user picks up to five of those per
+// compartment in the app; their codes and bytes came from the app's F0 0B save of the lists
+// (AA FF F0 0B ... 01 n (byte code)... 02 00 03 n ... 04 n ...: 상칸, 중칸, 하칸), and 과일 (사과)
+// was then chosen on 중칸 and echoed. The app lists only some modes at a time (in a 냉장 mode
+// just 냉장 and the 다목적 보관 list); the driver offers every mode the compartment can take.
+// The unit takes a 다목적 보관 mode that is not in the compartment's list: 잎 채소 and 과일 (바나나)
+// written to an empty 하칸 list were echoed, and the app showed them. Also captured on that unit from
+// the ThinQ app, for this model only:
+//   [6] 원터치 탈취 (one_touch_deodorize): written with the same frame, index 6, 1 on / 0 off.
+//   [38] 제품 버튼음 (button_sound, 1 on): written with the same frame, index 38.
+//   [11] 야간 눈부심 방지 (night_glare, read-only): 0 off, 2 sunset to sunrise, 3 a set
+//        time; [10] counts its writes. The app writes it as F0 10 02, mode 0 / 1 / 2, start and
+//        end as Y M D h m s in UTC, a preview flag, the light %, then FF x6; for sunset to sunrise
+//        the LG cloud fills in the day's times, and the light % is not in the record.
+//   11 3E [2..3] is the Wh of the last 15 minutes (three reports 15 min apart: 1, 4, 1 against
+//        a running total of 49, 53, 54), so x4 is average_power in W, as for 2REFO1DBN3K_U.
 //
 // LG kimchi refrigerator 3REK2G04VK230D_2: device -> IL driver. Port of the owner's
 // rethink TypeScript driver (kimchi_3rek2g04vk230d.ts), whose record layout, mode
@@ -40,8 +64,57 @@ fn left_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)
 fn middle_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "야채·과일 (중)", "4": "야채·과일 (강)", "5": "야채·과일 (약)", "6": "구입 김치", "7": "유산균 김치+", "8": "유산균 김치+ (1단계)", "9": "유산균 김치+ (2단계)", "10": "유산균 김치+ (3단계)", "11": "익힘", "12": "맛지킴 김치 (중) 익힘 완료", "13": "꺼짐", "21": "맛지킴 김치 (약)", "22": "맛지킴 김치 (강)", "31": "멀티모드 31", "32": "멀티모드 32", "33": "멀티모드 33", "34": "멀티모드 34", "35": "멀티모드 35", "37": "멀티모드 37", "38": "멀티모드 38", "39": "멀티모드 39", "40": "멀티모드 40", "42": "멀티모드 42", "43": "멀티모드 43", "44": "멀티모드 44", "49": "멀티모드 49", "55": "멀티모드 55", "56": "멀티모드 56", "58": "멀티모드 58", "59": "멀티모드 59", "60": "멀티모드 60", "61": "멀티모드 61", "101": "클라우드 보관", "102": "클라우드 익힘", "103": "클라우드 익힘 (1단계)", "104": "클라우드 익힘 (2단계)", "105": "클라우드 익힘 (3단계)" } }
 fn bottom_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "야채·과일 (중)", "4": "야채·과일 (강)", "5": "야채·과일 (약)", "6": "쌀·잡곡", "7": "육류/생선", "8": "오래 보관", "9": "꺼짐", "21": "맛지킴 김치 (약)", "22": "맛지킴 김치 (강)", "31": "멀티모드 31", "32": "멀티모드 32", "33": "멀티모드 33", "34": "멀티모드 34", "35": "멀티모드 35", "36": "멀티모드 36", "37": "멀티모드 37", "38": "멀티모드 38", "39": "멀티모드 39", "40": "멀티모드 40", "41": "멀티모드 41", "42": "멀티모드 42", "43": "멀티모드 43", "44": "멀티모드 44", "49": "멀티모드 49", "50": "멀티모드 50", "51": "멀티모드 51", "52": "멀티모드 52", "53": "멀티모드 53", "54": "멀티모드 54", "55": "멀티모드 55", "56": "멀티모드 56", "57": "멀티모드 57", "58": "멀티모드 58", "59": "멀티모드 59", "60": "멀티모드 60", "61": "멀티모드 61", "101": "클라우드 보관" } }
 
-// 3ROK2G03VI240SL2 has three compartments (no right one) and is read-only.
+// 3ROK2G03VI240SL2 has three compartments (no right one).
 fn three_compartment(ctx) { ctx.model_id() == "3ROK2G03VI240SL2" }
+
+fn night_glare_modes() { #{ "0": "off", "2": "sunset_to_sunrise", "3": "custom_schedule" } }
+
+// 3ROK2G03VI240SL2's own wire codes, as [code, name] in the ThinQ app's order and with its names
+// (each chosen in the app on one unit, 2026-12-03, and echoed in the 11 EC record).
+fn rok_kimchi() {
+    [[22, "맛지킴 김치 (강▲)"], [0, "맛지킴 김치 (강)"], [1, "맛지킴 김치 (중)"], [2, "맛지킴 김치 (약)"],
+     [21, "맛지킴 김치 (약▼)"]]
+}
+// 다목적 보관 modes (each compartment's list in the app is the user's pick of these, at most five;
+// all were added in the app's editor and saved on one unit, 2026-12-03). The app shows the fruit
+// ones as 과일 (<fruit>) and writes each with its own byte before the code (rok_flags).
+fn rok_drinks() { [[46, "맥주/소주"], [47, "우유/요거트"], [48, "주스/탄산/소스"], [45, "막걸리"]] }
+fn rok_produce(bottom) {
+    let fruit = [[32, "과일 (사과)"], [33, "과일 (배)"], [34, "과일 (복숭아)"], [35, "과일 (멜론)"]];
+    if bottom { fruit += [[36, "과일 (바나나)"]]; }
+    fruit += [[37, "과일 (포도/자두)"], [38, "과일 (키위)"], [39, "과일 (수박)"], [40, "과일 (딸기/오렌지)"]];
+    let veg = if bottom { [[41, "호박/가지"]] } else { [] };
+    [[31, "야채 샐러드"]] + fruit + veg + [[42, "잎 채소"], [43, "줄기 채소"], [44, "뿌리 채소"]]
+}
+fn rok_top_modes() {
+    rok_kimchi() + [[3, "냉장 (강)"], [4, "냉장 (중)"], [5, "냉장 (약)"], [10, "냉동"], [11, "유산균 김치+"],
+                    [13, "익힘"]] + rok_drinks()
+}
+fn rok_middle_modes() {
+    rok_kimchi() + [[3, "야채/과일 (강)"], [4, "야채/과일 (중)"], [5, "야채/과일 (약)"], [6, "구입 김치"],
+                    [11, "유산균 김치+"], [13, "익힘"]] + rok_produce(false)
+}
+fn rok_bottom_modes() { [[3, "야채/과일 (강)"], [4, "야채/과일 (중)"], [5, "야채/과일 (약)"]] + rok_produce(true) }
+// The byte the app writes before each 다목적 보관 code (00 for the other modes), as listed in
+// the app's F0 0B save of the lists: the same for a mode in every compartment.
+fn rok_flags() {
+    #{ "31": 4, "32": 3, "33": 3, "34": 3, "35": 5, "36": 6, "37": 4, "38": 3, "39": 5, "40": 4,
+       "41": 6, "42": 4, "43": 4, "44": 3, "45": 5, "46": 4, "47": 4, "48": 4 }
+}
+
+fn pairs_table(pairs) {
+    let m = #{};
+    for e in pairs { m[e[0].to_string()] = e[1]; }
+    m
+}
+
+// The code table of compartment `which` ("left"/"top", "middle", "bottom") for this model.
+fn modes(ctx, which) {
+    if three_compartment(ctx) {
+        return pairs_table(switch which { "middle" => rok_middle_modes(), "bottom" => rok_bottom_modes(), _ => rok_top_modes() });
+    }
+    switch which { "middle" => middle_modes(), "bottom" => bottom_modes(), _ => left_modes() }
+}
 
 // The published name of a property: the three-compartment unit uses 3REK2G03VI200S_2's names.
 fn name_of(ctx, prop) {
@@ -69,10 +142,17 @@ fn descriptor(ctx) {
         let renamed = #{};
         for k in props.keys() {
             let p = props[k];
-            if p.rw == true { p.rw = false; }
             renamed[name_of(ctx, k)] = p;
         }
         renamed.top_compartment.label = "Top compartment mode";
+        renamed.top_compartment.options = rok_top_modes().map(|e| e[1]);
+        renamed.middle_compartment.options = rok_middle_modes().map(|e| e[1]);
+        renamed.bottom_compartment.options = rok_bottom_modes().map(|e| e[1]);
+        renamed.average_power = #{ type: "number", class: "power", series: "gauge", unit: "W",
+                                   label: "Average power, last 15 min" };
+        renamed.button_sound = #{ type: "binary", rw: true, category: "config", label: "Button sound" };
+        renamed.night_glare = #{ type: "select", options: ["off", "sunset_to_sunrise", "custom_schedule"],
+                                       category: "diagnostic", label: "Night glare guard" };
         props = renamed;
     }
     json_stringify(#{ il: 0, kind: "fridge", label: "Kimchi refrigerator", vendor: "LG",
@@ -92,7 +172,12 @@ fn on_data(ctx, data) {
     let inner = c::inner(data, 0x11);
     if inner == () { return; }
     if inner[1] == 0x3e {
-        if inner.len() == 7 { il::publish_property(ctx, "energy", (inner[4] * 256 + inner[5]).to_string()); }
+        if inner.len() == 7 {
+            if three_compartment(ctx) {
+                il::publish_property(ctx, "average_power", ((inner[2] * 256 + inner[3]) * 4).to_string());
+            }
+            il::publish_property(ctx, "energy", (inner[4] * 256 + inner[5]).to_string());
+        }
         return;
     }
     let o = c::common_status_offset(inner, 39);
@@ -104,12 +189,17 @@ fn record(ctx, r) {
     // Alignment guard: the family constants must hold (the TS driver's rule).
     if r[0] != 0x02 || r[5] != 0xff { return; }
     il::publish_property(ctx, "available", "true");
-    mode(ctx, name_of(ctx, "left_compartment"), left_modes(), r[1]);
+    mode(ctx, name_of(ctx, "left_compartment"), modes(ctx, "left"), r[1]);
     if !three_compartment(ctx) { mode(ctx, "right_compartment", left_modes(), r[2]); }
-    mode(ctx, "middle_compartment", middle_modes(), r[3]);
-    mode(ctx, "bottom_compartment", bottom_modes(), r[4]);
+    mode(ctx, "middle_compartment", modes(ctx, "middle"), r[3]);
+    mode(ctx, "bottom_compartment", modes(ctx, "bottom"), r[4]);
     il::publish_property(ctx, name_of(ctx, "one_touch_filter"), c::on_off(r[6]));
     il::publish_property(ctx, "door", c::on_off(r[8]));
+    if three_compartment(ctx) {
+        if r[38] <= 1 { il::publish_property(ctx, "button_sound", c::on_off(r[38])); }
+        let glare = night_glare_modes()[r[11].to_string()];
+        if glare != () { il::publish_property(ctx, "night_glare", glare); }
+    }
 }
 
 fn mode(ctx, prop, table, raw) {
@@ -121,10 +211,13 @@ fn mode(ctx, prop, table, raw) {
 }
 
 // The single-field write: constant header, then <record index> 00 <value>.
-fn write_field(ctx, index, value) {
+fn write_field(ctx, index, value) { write_field_flag(ctx, index, 0, value); }
+
+// The same frame with `flag` in place of the 00 (3ROK2G03VI240SL2's 다목적 보관 modes, rok_flags).
+fn write_field_flag(ctx, index, flag, value) {
     let msg = hex_decode("f0e5000201ff0100");
     msg.push(index);
-    msg.push(0);
+    msg.push(flag);
     msg.push(value);
     ctx.send_raw(aabb_wrap(msg));
 }
@@ -132,10 +225,22 @@ fn write_field(ctx, index, value) {
 fn set_compartment(ctx, prop, table, index, value) {
     let code = t::code(table, value);
     if code == () { c::reject(ctx, prop, "unknown compartment mode"); return; }
-    write_field(ctx, index, code);
+    let flag = if three_compartment(ctx) { rok_flags()[code.to_string()] ?? 0 } else { 0 };
+    write_field_flag(ctx, index, flag, code);
 }
 
 fn set_property(ctx, prop, value) {
+    if three_compartment(ctx) {
+        switch prop {
+            "top_compartment" => set_compartment(ctx, prop, modes(ctx, "top"), 1, value),
+            "middle_compartment" => set_compartment(ctx, prop, modes(ctx, "middle"), 3, value),
+            "bottom_compartment" => set_compartment(ctx, prop, modes(ctx, "bottom"), 4, value),
+            "one_touch_deodorize" => write_field(ctx, 6, if c::to_bool(value) { 1 } else { 0 }),
+            "button_sound" => write_field(ctx, 38, if c::to_bool(value) { 1 } else { 0 }),
+            _ => { c::reject(ctx, prop, "unknown or read-only property"); }
+        }
+        return;
+    }
     switch prop {
         "left_compartment" => set_compartment(ctx, prop, left_modes(), 1, value),
         "right_compartment" => set_compartment(ctx, prop, left_modes(), 2, value),
