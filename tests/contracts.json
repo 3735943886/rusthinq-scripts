@@ -239,6 +239,10 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "H04": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "H05": {
     "contract": "il",
     "transport": "thinq2"
