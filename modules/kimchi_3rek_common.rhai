@@ -1,9 +1,16 @@
 // The LG kimchi refrigerators 3REK2G04VK230D_2 and 3ROK2G03VI240SL2 (a Korean three-compartment
 // unit with the same 39-byte class 0x11 records): a whole driver. Each model's driver is
 // `import "kimchi_3rek_common";`. For 3ROK2G03VI240SL2 (three_compartment) the right compartment
-// is left out, every property is read-only (its mode writes have not been verified), and the
-// [1] room and the filter take the names of the three-compartment sibling 3REK2G03VI200S_2:
-// top_compartment and one_touch_deodorize.
+// is left out, and the [1] room and the filter take the names of the three-compartment sibling
+// 3REK2G03VI200S_2: top_compartment and one_touch_deodorize.
+// 3ROK2G03VI240SL2 numbers strong and medium the other way round: on one unit (2026-12-03, the
+// ThinQ app's own choices captured with `rusthinqctl capture`) 상칸, 중칸 and 하칸 sent
+// 맛지킴 김치 (강) as 0, (중) as 1 and (약) as 2, and 하칸 sent 야채/과일 (강) as 3, (중) as 4,
+// (약) as 5; the unit echoed each in its 11 EC record and the app showed (중) for 1 and 4.
+// So its codes 0/1 and 3/4 are swapped against these tables (rok_code), in both directions.
+// Its compartment writes are this family's frame (index 1 top, 3 middle, 4 bottom), byte for
+// byte the app's. The 3/4 swap was seen on 하칸 only; 상칸's 냉장 and 중칸's 야채·과일 follow
+// the same pattern untested. The one-touch deodorize filter stays read-only (no capture).
 //
 // LG kimchi refrigerator 3REK2G04VK230D_2: device -> IL driver. Port of the owner's
 // rethink TypeScript driver (kimchi_3rek2g04vk230d.ts), whose record layout, mode
@@ -40,8 +47,14 @@ fn left_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)
 fn middle_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "야채·과일 (중)", "4": "야채·과일 (강)", "5": "야채·과일 (약)", "6": "구입 김치", "7": "유산균 김치+", "8": "유산균 김치+ (1단계)", "9": "유산균 김치+ (2단계)", "10": "유산균 김치+ (3단계)", "11": "익힘", "12": "맛지킴 김치 (중) 익힘 완료", "13": "꺼짐", "21": "맛지킴 김치 (약)", "22": "맛지킴 김치 (강)", "31": "멀티모드 31", "32": "멀티모드 32", "33": "멀티모드 33", "34": "멀티모드 34", "35": "멀티모드 35", "37": "멀티모드 37", "38": "멀티모드 38", "39": "멀티모드 39", "40": "멀티모드 40", "42": "멀티모드 42", "43": "멀티모드 43", "44": "멀티모드 44", "49": "멀티모드 49", "55": "멀티모드 55", "56": "멀티모드 56", "58": "멀티모드 58", "59": "멀티모드 59", "60": "멀티모드 60", "61": "멀티모드 61", "101": "클라우드 보관", "102": "클라우드 익힘", "103": "클라우드 익힘 (1단계)", "104": "클라우드 익힘 (2단계)", "105": "클라우드 익힘 (3단계)" } }
 fn bottom_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "야채·과일 (중)", "4": "야채·과일 (강)", "5": "야채·과일 (약)", "6": "쌀·잡곡", "7": "육류/생선", "8": "오래 보관", "9": "꺼짐", "21": "맛지킴 김치 (약)", "22": "맛지킴 김치 (강)", "31": "멀티모드 31", "32": "멀티모드 32", "33": "멀티모드 33", "34": "멀티모드 34", "35": "멀티모드 35", "36": "멀티모드 36", "37": "멀티모드 37", "38": "멀티모드 38", "39": "멀티모드 39", "40": "멀티모드 40", "41": "멀티모드 41", "42": "멀티모드 42", "43": "멀티모드 43", "44": "멀티모드 44", "49": "멀티모드 49", "50": "멀티모드 50", "51": "멀티모드 51", "52": "멀티모드 52", "53": "멀티모드 53", "54": "멀티모드 54", "55": "멀티모드 55", "56": "멀티모드 56", "57": "멀티모드 57", "58": "멀티모드 58", "59": "멀티모드 59", "60": "멀티모드 60", "61": "멀티모드 61", "101": "클라우드 보관" } }
 
-// 3ROK2G03VI240SL2 has three compartments (no right one) and is read-only.
+// 3ROK2G03VI240SL2 has three compartments (no right one).
 fn three_compartment(ctx) { ctx.model_id() == "3ROK2G03VI240SL2" }
+
+// 3ROK2G03VI240SL2's wire code for a table code and back (its own inverse): 0/1 and 3/4 swap.
+fn rok_code(ctx, code) {
+    if !three_compartment(ctx) { return code; }
+    switch code { 0 => 1, 1 => 0, 3 => 4, 4 => 3, _ => code }
+}
 
 // The published name of a property: the three-compartment unit uses 3REK2G03VI200S_2's names.
 fn name_of(ctx, prop) {
@@ -69,7 +82,7 @@ fn descriptor(ctx) {
         let renamed = #{};
         for k in props.keys() {
             let p = props[k];
-            if p.rw == true { p.rw = false; }
+            if k == "one_touch_filter" { p.rw = false; }
             renamed[name_of(ctx, k)] = p;
         }
         renamed.top_compartment.label = "Top compartment mode";
@@ -104,10 +117,10 @@ fn record(ctx, r) {
     // Alignment guard: the family constants must hold (the TS driver's rule).
     if r[0] != 0x02 || r[5] != 0xff { return; }
     il::publish_property(ctx, "available", "true");
-    mode(ctx, name_of(ctx, "left_compartment"), left_modes(), r[1]);
+    mode(ctx, name_of(ctx, "left_compartment"), left_modes(), rok_code(ctx, r[1]));
     if !three_compartment(ctx) { mode(ctx, "right_compartment", left_modes(), r[2]); }
-    mode(ctx, "middle_compartment", middle_modes(), r[3]);
-    mode(ctx, "bottom_compartment", bottom_modes(), r[4]);
+    mode(ctx, "middle_compartment", middle_modes(), rok_code(ctx, r[3]));
+    mode(ctx, "bottom_compartment", bottom_modes(), rok_code(ctx, r[4]));
     il::publish_property(ctx, name_of(ctx, "one_touch_filter"), c::on_off(r[6]));
     il::publish_property(ctx, "door", c::on_off(r[8]));
 }
@@ -132,10 +145,19 @@ fn write_field(ctx, index, value) {
 fn set_compartment(ctx, prop, table, index, value) {
     let code = t::code(table, value);
     if code == () { c::reject(ctx, prop, "unknown compartment mode"); return; }
-    write_field(ctx, index, code);
+    write_field(ctx, index, rok_code(ctx, code));
 }
 
 fn set_property(ctx, prop, value) {
+    if three_compartment(ctx) {
+        switch prop {
+            "top_compartment" => set_compartment(ctx, prop, left_modes(), 1, value),
+            "middle_compartment" => set_compartment(ctx, prop, middle_modes(), 3, value),
+            "bottom_compartment" => set_compartment(ctx, prop, bottom_modes(), 4, value),
+            _ => { c::reject(ctx, prop, "unknown or read-only property"); }
+        }
+        return;
+    }
     switch prop {
         "left_compartment" => set_compartment(ctx, prop, left_modes(), 1, value),
         "right_compartment" => set_compartment(ctx, prop, left_modes(), 2, value),
