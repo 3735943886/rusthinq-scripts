@@ -10,11 +10,11 @@
 //   11 0x40 wash complete light, 0x10 auto dry (H11's clean_reminder / auto_dry bits)
 //   13 rinse aid level, 14 water hardness level
 //   15 0x08 time display, (>> 6) carried into the write (H11's buzzer level)
-//   16 (>> 6) remote control mode (1 one time, 2 always), 0x10 filter reminder, 0x04 and 0x02
+//   16 (>> 6) remote control mode (1 one time, 2 permanent), 0x10 filter reminder, 0x04 and 0x02
 //     carried into the write (0x04 is H11's end-of-cycle tone)
 //   17 air filter life, 0..100 % (the app's "에어 필터" under 필터 잔여량, 64 on this unit; the
 //     ThinQ model names FilterRemainPercent next to AirFilter, the filter reminder bit above)
-//   19 0x80 sound, 0x40 time display brightness (1 bright, 0 dim), (>> 3) & 7 storage dry time
+//   19 0x80 sound, 0x40 time display brightness (1 high, 0 low), (>> 3) & 7 storage dry time
 //     (0 off, 1..4 hours), 0x02 always set here
 //   21 & 3 interior light (0 off, 1 dim, 2 bright), (>> 4) extra rinses
 //
@@ -24,7 +24,7 @@
 //   o2 = remote mode << 6 | p16 0x02 -> 0x20 | interior light << 2 | filter reminder 0x02
 //   o3 = record byte 19 with the settings replaced
 // Captured: each switch both ways, interior light all three, time display brightness both ways,
-// storage time off / C1 / C3 / C4, remote mode off (3) / one time / always, rinse aid and water
+// storage time off / C1 / C3 / C4, remote mode off (3) / one time / permanent, rinse aid and water
 // hardness 0 / 2 / 4. A write is refused until a record has arrived, so the carried bits are
 // never guessed, and unless the unit is on and idle (state 1), as the app greys them out
 // otherwise: while off the unit reports p16 0x02 clear, so a write built then would clear it.
@@ -46,10 +46,10 @@ import "dishwasher_h11_common" as h;
 import "table_common" as t;
 import "il_common" as il;
 
-fn remote_modes() { #{ "1": "one_time", "2": "always", "3": "off" } }
+fn remote_modes() { #{ "1": "one_time", "2": "permanent", "3": "off" } }
 fn storage_times() { #{ "0": "off", "1": "1h", "2": "2h", "3": "3h", "4": "4h" } }
 fn interior_lights() { #{ "0": "off", "1": "dim", "2": "bright" } }
-fn display_levels() { #{ "0": "dim", "1": "bright" } }
+fn brightness() { #{ "0": "low", "1": "high" } }
 
 fn switches() {
     #{
@@ -83,7 +83,7 @@ fn descriptor(ctx) {
         remote_start_mode: config + #{ options: t::options(remote_modes()), label: "Remote control mode" },
         storage_time: config + #{ options: t::options(storage_times()), label: "Storage dry time" },
         interior_light: config + #{ options: t::options(interior_lights()), label: "Interior light" },
-        display_brightness: config + #{ options: t::options(display_levels()), label: "Time display brightness" },
+        brightness: config + #{ options: t::options(brightness()), label: "Time display brightness" },
         target_extra_rinse: #{ type: "number", rw: true, min: 0, max: 3, step: 1, label: "Start with extra rinses" }
     };
     let sw = switches();
@@ -114,7 +114,7 @@ fn settings(r) {
         remote_start_mode: r.p16 >> 6,
         storage_time: (r.p19 >> 3) & 7,
         interior_light: r.p21 & 3,
-        display_brightness: (r.p19 >> 6) & 1,
+        brightness: (r.p19 >> 6) & 1,
         sound: (r.p19 >> 7) & 1,
         filter_reminder: (r.p16 >> 4) & 1,
         wash_complete_light: (r.p11 >> 6) & 1,
@@ -147,7 +147,8 @@ fn on_data(ctx, data) {
     c::pub_name(ctx, "course", course);
     if on { il::publish_property(ctx, "initial_time", w::minutes(p, 3).to_string()); }
     else { il::publish_absent(ctx, "initial_time"); }
-    il::publish_property(ctx, "delay_start_time", w::minutes(p, 9).to_string());
+    if on { il::publish_property(ctx, "delay_start_time", w::minutes(p, 9).to_string()); }
+    else { il::publish_absent(ctx, "delay_start_time"); }
     il::publish_property(ctx, "extra_dry", c::bit(p[12], 0x04));
     il::publish_property(ctx, "high_temp", c::bit(p[12], 0x08));
     il::publish_property(ctx, "steam", c::bit(p[12], 0x80));
@@ -163,7 +164,7 @@ fn on_data(ctx, data) {
     c::pub_name(ctx, "remote_start_mode", t::name(remote_modes(), s.remote_start_mode));
     c::pub_name(ctx, "storage_time", t::name(storage_times(), s.storage_time));
     c::pub_name(ctx, "interior_light", t::name(interior_lights(), s.interior_light));
-    c::pub_name(ctx, "display_brightness", t::name(display_levels(), s.display_brightness));
+    c::pub_name(ctx, "brightness", t::name(brightness(), s.brightness));
     for k in switches().keys() { il::publish_property(ctx, k, c::on_off(s[k])); }
 }
 
@@ -172,13 +173,28 @@ fn write_settings(ctx, prop, code) {
     if r == () { return c::reject(ctx, prop, "settings not reported yet"); }
     if r.p0 != 1 { return c::reject(ctx, prop, "settings change only while on and idle"); }
     let s = settings(r);
+    // As H11: a code outside what the app offers is not sent back to the unit.
+    if s.rinse_level > 4 || s.salt_level > 4 || s.remote_start_mode == 0 || s.storage_time > 4
+       || s.interior_light > 2 {
+        return c::reject(ctx, prop, "settings not reported yet");
+    }
     s[prop] = code;
     let o1 = (if (r.p16 & 0x04) != 0 { 0x40 } else { 0 }) | (s.auto_dry << 5) | (s.time_display << 4)
            | (s.wash_complete_light << 3) | (((r.p15 >> 6) & 3) << 1);
     let o2 = (s.remote_start_mode << 6) | (if (r.p16 & 0x02) != 0 { 0x20 } else { 0 })
            | (s.interior_light << 2) | (s.filter_reminder << 1);
-    let o3 = (r.p19 & 0x07) | (s.sound << 7) | (s.display_brightness << 6) | (s.storage_time << 3);
+    let o3 = (r.p19 & 0x07) | (s.sound << 7) | (s.brightness << 6) | (s.storage_time << 3);
     w::command(ctx, [s.rinse_level, s.salt_level, o1, o2, o3, 0, 0, 0]);
+    // Keep the record in step with what was sent, so a second write before the unit's next record
+    // (an automation setting several at once) does not undo the first.
+    r.p11 = (r.p11 & 0xaf) | (s.wash_complete_light << 6) | (s.auto_dry << 4);
+    r.p13 = s.rinse_level;
+    r.p14 = s.salt_level;
+    r.p15 = (r.p15 & 0xf7) | (s.time_display << 3);
+    r.p16 = (r.p16 & 0x2f) | (s.remote_start_mode << 6) | (s.filter_reminder << 4);
+    r.p19 = o3;
+    r.p21 = (r.p21 & 0xfc) | s.interior_light;
+    ctx.state_set("record", r);
 }
 
 fn set_property(ctx, prop, value) {
@@ -189,7 +205,7 @@ fn set_property(ctx, prop, value) {
         "remote_start_mode" => write_settings(ctx, prop, t::code(remote_modes(), value)),
         "storage_time" => write_settings(ctx, prop, t::code(storage_times(), value)),
         "interior_light" => write_settings(ctx, prop, t::code(interior_lights(), value)),
-        "display_brightness" => write_settings(ctx, prop, t::code(display_levels(), value)),
+        "brightness" => write_settings(ctx, prop, t::code(brightness(), value)),
         "sound" | "filter_reminder" | "wash_complete_light" | "time_display" | "auto_dry" =>
             write_settings(ctx, prop, if c::to_bool(value) { 1 } else { 0 }),
         "target_course" | "target_high_temp" | "target_extra_dry" | "target_steam" => w::set_target(ctx, prop, value),

@@ -51,7 +51,7 @@ fn test_the_settings_are_read_as_the_app_showed_them() {
         status: "ready", power: "true", remote_start_mode: "one_time", rinse_level: "2",
         salt_level: "1", sound: "true", filter_reminder: "true", wash_complete_light: "false",
         time_display: "true", auto_dry: "true", storage_time: "4h", interior_light: "bright",
-        display_brightness: "bright"
+        brightness: "high"
     });
 }
 
@@ -63,13 +63,13 @@ fn test_each_setting_writes_what_the_app_writes() {
         ["filter_reminder", "false", "aa0ef02602017268e2000000d8bb"],
         ["auto_dry", "false", "aa0ef0260201526ae20000003abb"],
         ["sound", "false", "aa0ef0260201726a620000005abb"],
-        ["display_brightness", "dim", "aa0ef0260201726aa20000001abb"],
+        ["brightness", "low", "aa0ef0260201726aa20000001abb"],
         ["interior_light", "dim", "aa0ef02602017266e2000000debb"],
         ["interior_light", "off", "aa0ef02602017262e2000000d2bb"],
         ["storage_time", "off", "aa0ef0260201726ac20000003abb"],
         ["storage_time", "1h", "aa0ef0260201726aca00000022bb"],
         ["storage_time", "3h", "aa0ef0260201726ada000000d2bb"],
-        ["remote_start_mode", "always", "aa0ef026020172aae20000009abb"],
+        ["remote_start_mode", "permanent", "aa0ef026020172aae20000009abb"],
         ["remote_start_mode", "off", "aa0ef026020172eae20000005abb"],
         ["rinse_level", "4", "aa0ef0260401726ae2000000c4bb"],
         ["rinse_level", "0", "aa0ef0260001726ae2000000d8bb"],
@@ -93,6 +93,43 @@ fn test_a_write_back_to_the_same_value_is_the_idle_snapshot() {
 }
 
 // Captured: the app powered the unit on from storage with F0 26 16.
+// Writes in a row (an automation setting several at once) each keep the ones before them, even
+// before the unit's next record: the second write must not turn the sound back on.
+fn test_writes_in_a_row_keep_the_earlier_changes() {
+    let d = idle_device();
+    let n = d.sent().len();
+    d.set("sound", "false");
+    d.set("interior_light", "off");
+    d.set("brightness", "low");
+    d.set("wash_complete_light", "true");
+    d.set("remote_start_mode", "permanent");
+    d.set("rinse_level", "3");
+    expect_eq(d.sent().len(), n + 6);
+    expect_eq(hex_encode(d.sent()[n]), "aa0ef0260201726a620000005abb");
+    let body = |i| hex_encode(d.sent()[n + i]).sub_string(4, 18);
+    expect_eq(body.call(1), "f02602017262620000");
+    expect_eq(body.call(2), "f02602017262220000");
+    expect_eq(body.call(3), "f02602017a62220000");
+    expect_eq(body.call(4), "f02602017aa2220000");
+    expect_eq(body.call(5), "f02603017aa2220000");
+}
+
+// As H11: a setting the record carries outside what the app offers (rinse aid 9, remote mode 0)
+// is not written back, so no write is built from it.
+fn test_settings_out_of_range_block_writes() {
+    let eb = "aa3432eb001801000002021200020200005080020149964000e2000a000d0d010500080103ce003e0103ce003e0103ce003e31bb";
+    for swap in [["50800201", "50800901"], ["02014996", "02014916"]] {
+        let frame = eb;
+        frame.replace(swap[0], swap[1]);
+        let d = device();
+        d.start();
+        d.feed(frame);
+        let n = d.sent().len();
+        d.set("sound", "false");
+        expect_eq(d.sent().len(), n);
+    }
+}
+
 fn test_power_on_writes_what_the_app_writes() {
     let d = idle_device();
     let n = d.sent().len();
@@ -168,14 +205,14 @@ fn test_settings_are_refused_unless_on_and_idle() {
 }
 
 // Captured: on start the driver sends LG's status query and the idle unit answers with one EB
-// record (remote control always, wash complete light on), so settings can be written at once;
+// record (remote control permanent, wash complete light on), so settings can be written at once;
 // the write is the app's for those settings.
 fn test_start_queries_status_so_settings_can_be_written() {
     let d = device();
     d.start();
     expect_eq(hex_encode(d.sent()[0]), "aa0ef0ed1121010000001800b5bb");
     d.feed("aa3432eb001801000002021200020200005080020149964000e2000a000d0d010500080103ce003e0103ce003e0103ce003e31bb");
-    expect_props(d, #{ status: "ready", remote_start_mode: "always", wash_complete_light: "true" });
+    expect_props(d, #{ status: "ready", remote_start_mode: "permanent", wash_complete_light: "true" });
     let n = d.sent().len();
     d.set("time_display", "true");
     expect_eq(hex_encode(d.sent()[n]), "aa0ef02602017aaae200000082bb");
@@ -185,9 +222,9 @@ fn test_start_queries_status_so_settings_can_be_written() {
 fn test_off_is_power_off_in_both_states_and_hides_the_times() {
     for frame in [off(), off_later()] {
         let d = idle_device();
-        expect_props(d, #{ remaining_time: "", initial_time: "60" });
+        expect_props(d, #{ remaining_time: "", initial_time: "60", delay_start_time: "0" });
         d.feed(frame);
-        expect_props(d, #{ power: "false", remaining_time: "", initial_time: "" });
+        expect_props(d, #{ power: "false", remaining_time: "", initial_time: "", delay_start_time: "" });
     }
     let d = device();
     d.feed(off_later());
