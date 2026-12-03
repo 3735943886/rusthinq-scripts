@@ -19,7 +19,8 @@ fn state() {
     "c9009c40a88087ccac40e9c06640668066c067006740678067c068008f80f740ce807c818940938154c05500ee80" +
     "84805ef03c230f4b414bc14cc189c0"
 }
-// The unit's second state frame, which carries 0x0df (auto air purify) = 0.
+// The unit's second state frame, which carries 0x0df (auto air purify) = 0 and 0x1b5 (standby
+// display) = 1.
 fn state2() {
     "000004000000a70204004b92903c910191809801a300a3415940e8805f41d440498052c0534097808d80c8c0cdc1" +
     "7bc07c0082004600fa8039c03d005de005a06d4137c038013840388038c03730834258584036d0142bc4"
@@ -36,6 +37,7 @@ fn test_the_captured_state_becomes_il_properties() {
         available: "true", power: "false", mode: "fan_only", fan: "auto", temperature: "24",
         target: "26", humidity: "48", pm1: "6", "pm2.5": "6", pm10: "8", air_purify: "false",
         auto_air_purify: "false", display_light: "true", air_quality_light: "true",
+        standby_display: "true",
         filter_remaining: "9", filter_life: "2400", power_draw: "0", error: "0"
     });
 }
@@ -80,18 +82,18 @@ fn test_the_switches_are_read_from_their_tags() {
 
 // The app's writes: 0x0df 1 / 0 (01..0237C181E4 / 01..0237C091C5), 0x20f 1 / 0
 // (01..0283C1532D / 01..0283C0430C), 0x21f 11 / 12 (01..0287CB3EA3 / 01..0287CC4E44), 0x24e 0 / 1
-// (01..02938008BB / 01..029381189A).
+// (01..02938008BB / 01..029381189A), 0x1b5 0 / 1 (01..026D40E139 / 01..026D41F118).
 fn test_the_switches_write_what_the_app_writes() {
     let d = running();
     let n = d.sent().len();
     d.set("auto_air_purify", "true");
     d.set("auto_air_purify", "false");
-    d.set("display_light", "false");
-    d.set("display_light", "true");
     d.set("air_quality_light", "false");
     d.set("air_quality_light", "true");
+    d.set("standby_display", "false");
+    d.set("standby_display", "true");
     expect_eq(t::sent_since(d, n), [
-        [[0x0df, 1]], [[0x0df, 0]], [[0x21f, 11]], [[0x21f, 12]], [[0x24e, 0]], [[0x24e, 1]],
+        [[0x0df, 1]], [[0x0df, 0]], [[0x24e, 0]], [[0x24e, 1]], [[0x1b5, 0]], [[0x1b5, 1]],
     ]);
 }
 
@@ -126,4 +128,108 @@ fn test_reconnect_restores_availability() {
     d.start();
     expect_eq(d.property("available"), "true");
     expect_eq(d.script_error(), ());
+}
+
+// The app offers the display light only while the unit runs.
+fn test_the_display_light_is_written_only_while_the_unit_is_on() {
+    let d = running(); // off
+    let n = d.sent().len();
+    d.set("display_light", "false");
+    expect_eq(d.sent().len(), n);
+    expect(d.event("reject").contains("requires_unmet"), "a reject event says power is required");
+    d.feed(t::notify([[0x1f7, 1]]));
+    d.set("display_light", "false");
+    d.set("display_light", "true");
+    expect_eq(t::sent_since(d, n), [[[0x21f, 11]], [[0x21f, 12]]]);
+}
+
+fn test_the_standby_display_is_read_from_its_tag() {
+    let d = running();
+    d.feed(t::notify([[0x1b5, 0]]));
+    expect_eq(d.property("standby_display"), "false");
+}
+
+// The app's 상하 집중 회전 (top, middle, bottom), off again, the six fixed positions and 표준, as
+// captured: 0x321 = 14 (01..02C84EE27C), 25, 36, 0, 1 .. 6, 0.
+fn test_the_vane_position_writes_what_the_app_writes() {
+    let d = running();
+    d.feed(t::notify([[0x1f7, 1]]));
+    let n = d.sent().len();
+    for v in ["focus_top", "focus_middle", "focus_bottom", "standard", "1", "6"] { d.set("vane_position", v); }
+    expect_eq(t::sent_since(d, n), [
+        [[0x321, 14]], [[0x321, 25]], [[0x321, 36]], [[0x321, 0]], [[0x321, 1]], [[0x321, 6]],
+    ]);
+}
+
+// Captured: the unit's reply to the app's focused top sweep.
+fn test_the_vane_position_is_read_from_the_units_reply() {
+    let d = running();
+    d.feed("000004000000a702040016c84e81408181c940a380a3c0a400a440f540f580f5c0afb8");
+    expect_eq(d.property("vane_position"), "focus_top");
+    d.feed(t::notify([[0x321, 3]]));
+    expect_eq(d.property("vane_position"), "3");
+}
+
+// The app hides 바람 방향 while the unit is off (only 예약 and the purify switches are shown).
+fn test_the_vane_position_is_written_only_while_on() {
+    let d = running(); // off
+    let n = d.sent().len();
+    d.set("vane_position", "3");
+    expect_eq(d.sent().len(), n);
+}
+
+fn test_an_unknown_vane_position_is_refused() {
+    let d = running();
+    d.feed(t::notify([[0x1f7, 1]]));
+    let n = d.sent().len();
+    d.set("vane_position", "7");
+    d.set("vane_position", "off");
+    expect_eq(d.sent().len(), n);
+}
+
+// Captured in cool: 0x212 = 1 brings 0x1fa to 1, 35 to 4, 100 to 7 (power).
+fn test_the_fan_speed_is_read_with_the_units_step() {
+    let d = running();
+    d.feed("000004000000a70204000e7dc17e407f90247e817f50308481c148");
+    expect_props(d, #{ power: "true", mode: "cool", fan_speed: "1" });
+    d.feed("000004000000a70204000f7dc17e407f90247e847f503084902374ad");
+    expect_eq(d.property("fan_speed"), "35");
+    d.feed("000004000000a7020400117dc17e407f90247e877f5030849064c8c14047");
+    expect_eq(d.property("fan_speed"), "100");
+}
+
+fn test_the_fan_speed_is_written_only_while_on_and_snapped_to_the_apps_steps() {
+    let d = running(); // off
+    let n = d.sent().len();
+    d.set("fan_speed", "50");
+    expect_eq(d.sent().len(), n);
+    d.feed(t::notify([[0x1f7, 1], [0x1f9, 0]])); // on, cool
+    for v in ["1", "2", "5", "23", "100"] { d.set("fan_speed", v); }
+    expect_eq(t::sent_since(d, n), [
+        [[0x212, 1]], [[0x212, 1]], [[0x212, 5]], [[0x212, 25]], [[0x212, 100]],
+    ]);
+    let m = d.sent().len();
+    d.set("fan_speed", "120"); // above the descriptor's max
+    expect_eq(d.sent().len(), m);
+}
+
+// 100 is power fan, which takes the unit to cool; the app stops at 95 outside cool.
+fn test_the_fan_speed_stops_at_95_outside_cool() {
+    let d = running();
+    d.feed(t::notify([[0x1f7, 1]]));
+    let n = d.sent().len();
+    for mode in [1, 2, 3] {
+        d.feed(t::notify([[0x1f9, mode]]));
+        d.set("fan_speed", "100");
+    }
+    expect_eq(t::sent_since(d, n), [[[0x212, 95]], [[0x212, 95]], [[0x212, 95]]]);
+}
+
+// Until the unit has reported its mode, 100 might not be cool: the write stops at 95.
+fn test_the_fan_speed_stops_at_95_before_the_mode_is_known() {
+    let d = t::running(device(), caps(), t::notify([[0x1f7, 1]]));
+    expect_eq(d.property("power"), "true");
+    let n = d.sent().len();
+    d.set("fan_speed", "100");
+    expect_eq(t::sent_since(d, n), [[[0x212, 95]]]);
 }
