@@ -34,6 +34,7 @@ Each test file cites the captures its driver is checked against.
 | `2RES1VE600FWC` | refrigerator | AABB | captured |
 | `2RES1VE61NFWA` | refrigerator (alias of `2RES1VE600FWC`) | AABB | captured |
 | `2RES1VE61NFA2` | refrigerator | AABB | captured |
+| `2REFO1DBN3K_U` | refrigerator (setpoints, express freeze, door, energy, average power, fresh air filter, sounds, Smart Care+ and night glare guard; 65-byte records and 120-byte writes of `2ROFL2DBN3K_U`'s layout) | AABB | live |
 | `2ROFL1DBN3K_U` | refrigerator (read-only: setpoints, express freeze, door, energy; 96-byte variant of `2ROFL2DBN3K_U`) | AABB | captured |
 | `1WPU4CIGCR__2` | water purifier | AABB | captured |
 | `3REK2G03VI200S_2` | kimchi refrigerator (three compartment modes, one-touch deodorize, energy) | AABB | captured |
