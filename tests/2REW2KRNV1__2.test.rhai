@@ -20,7 +20,9 @@ fn temperature_2() { "aa4815ec0206ff070001ffff01ffffffffffffffffffffff01ff010aff
 fn temperature_3() { "aa4815ec0207ff070001ffff01ffffffffffffffffffffff01ff010aff01000078ffff37010207ff080001ffff01ffffffffffffffffffffff01ff010aff01000078ffff37013bbb" }
 fn temperature_4() { "aa4815ec0207ff080001ffff01ffffffffffffffffffffff01ff010aff01000078ffff37010207ff070001ffff01ffffffffffffffffffffff01ff010aff01000078ffff37013bbb" }
 
-// Single-current-record response captured 2026-11-15 during status queries.
+// Captured query/response, 2026-11-15 KST, wine-long-20261113-215725-
+// 885436.jsonl: TX 03:00:41.063 AA0EF0ED1211010000010400EBBB,
+// RX 03:00:41.409 below (one 33-byte current record, class 0x15 EB).
 fn single_status() { "aa2715eb0207ff070001ffff01ffffffffffffffffffffff01ff0100ff01000078ffff790090bb" }
 
 fn ready() {
@@ -77,10 +79,11 @@ fn test_descriptor() {
     expect_eq(desc["x-wine-energy"], ());
 }
 
-fn test_start_waits_for_values_and_disconnect_tracks_availability() {
+fn test_start_queries_state_and_disconnect_tracks_availability() {
     let d = device();
     d.start();
-    expect_eq(d.sent().len(), 0);
+    expect_eq(d.sent().len(), 1);
+    expect_eq(last_frame(d), "aa0ef0ed1211010000010400ebbb");
     expect_props(d, #{ available: "true" });
     for prop in ["upper_setpoint", "lower_setpoint", "door", "light_enabled", "energy"] {
         expect_eq(d.property(prop), ());
@@ -88,6 +91,8 @@ fn test_start_waits_for_values_and_disconnect_tracks_availability() {
     d.drop_device();
     expect_props(d, #{ available: "false" });
     d.start();
+    expect_eq(d.sent().len(), 2);
+    expect_eq(last_frame(d), "aa0ef0ed1211010000010400ebbb");
     expect_props(d, #{ available: "true" });
 }
 
@@ -220,18 +225,31 @@ fn test_bad_ranges_steps_types_and_readonly_writes_are_rejected() {
 }
 
 fn test_temperature_writes_wait_for_fresh_status() {
-    for prop in ["upper_setpoint", "lower_setpoint"] {
+    for row in [
+        ["upper_setpoint", "aa27f017ff07ffffffffffff01ffffffffffffffff00ffffffffffffffffffffff000000ff90bb"],
+        ["lower_setpoint", "aa27f017ffffff07ffffffff01ffffffffffffffff00ffffffffffffffffffffff000000ff90bb"],
+    ] {
+        let prop = row[0];
         let d = device();
         d.start();
         d.set(prop, "12");
-        expect_eq(d.sent().len(), 0);
+        expect_eq(d.sent().len(), 1); // only the status query
         expect(d.event("reject") != (), "fresh status required");
-        d.feed(lighting_70());
+        d.feed(single_status());
+        d.set(prop, "12");
+        expect_eq(d.sent().len(), 2);
+        expect_eq(last_frame(d), row[1]);
         d.drop_device();
         d.start();
         let n = d.sent().len();
+        expect_eq(n, 3);
+        expect_eq(last_frame(d), "aa0ef0ed1211010000010400ebbb");
         d.set(prop, "12");
         expect_eq(d.sent().len(), n);
+        d.feed(single_status());
+        d.set(prop, "12");
+        expect_eq(d.sent().len(), n + 1);
+        expect_eq(last_frame(d), row[1]);
     }
 }
 
@@ -277,8 +295,16 @@ fn test_reconnect_retains_values_without_assumed_defaults() {
     d.start();
     expect_props(d, #{ available: "true", door: "true", energy: "322", upper_setpoint: "12" });
     let n = d.sent().len();
+    expect_eq(last_frame(d), "aa0ef0ed1211010000010400ebbb");
     d.set("light_brightness", "30");
     expect_eq(d.sent().len(), n);
+    d.feed(single_status());
+    d.set("light_brightness", "30");
+    expect_eq(d.sent().len(), n); // disabled mode still blocks the slider
+    d.feed(lighting_70());
+    d.set("light_brightness", "30");
+    expect_eq(d.sent().len(), n + 1);
+    expect_eq(last_frame(d), "aa19f01008110001010d1e0000000000000000000000005cbb");
 }
 
 fn test_energy_reports_the_appliance_total_and_follows_96_to_1_reset() {

@@ -48,6 +48,8 @@ fn start(ctx) {
     ctx.state_set("lighting_ready", false);
     ctx.state_set("upper_ready", false);
     ctx.state_set("lower_ready", false);
+    // Captured 2026-11-15: AA0EF0ED1211010000010400EBBB -> class 0x15 EB.
+    ctx.send_raw(aabb_wrap(hex_decode("f0ed1211010000010400")));
 }
 
 fn publish_config(ctx) { il::publish_il(ctx, descriptor(ctx)); }
