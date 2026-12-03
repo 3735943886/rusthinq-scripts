@@ -10,7 +10,15 @@
 // So its codes 0/1 and 3/4 are swapped against these tables (rok_code), in both directions.
 // Its compartment writes are this family's frame (index 1 top, 3 middle, 4 bottom), byte for
 // byte the app's. The 3/4 swap was seen on 하칸 only; 상칸's 냉장 and 중칸's 야채·과일 follow
-// the same pattern untested. The one-touch deodorize filter stays read-only (no capture).
+// the same pattern untested. Also captured on that unit from the ThinQ app, for this model only:
+//   [6] 원터치 탈취 (one_touch_deodorize): written with the same frame, index 6, 1 on / 0 off.
+//   [38] 제품 버튼음 (button_sound, 1 on): written with the same frame, index 38.
+//   [11] 야간 눈부심 방지 (night_glare_guard, read-only): 0 off, 2 sunset to sunrise, 3 a set
+//        time; [10] counts its writes. The app writes it as F0 10 02, mode 0 / 1 / 2, start and
+//        end as Y M D h m s in UTC, a preview flag, the light %, then FF x6; for sunset to sunrise
+//        the LG cloud fills in the day's times, and the light % is not in the record.
+//   11 3E [2..3] is the Wh of the last 15 minutes (three reports 15 min apart: 1, 4, 1 against
+//        a running total of 49, 53, 54), so x4 is average_power in W, as for 2REFO1DBN3K_U.
 //
 // LG kimchi refrigerator 3REK2G04VK230D_2: device -> IL driver. Port of the owner's
 // rethink TypeScript driver (kimchi_3rek2g04vk230d.ts), whose record layout, mode
@@ -51,6 +59,8 @@ fn bottom_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (�
 fn three_compartment(ctx) { ctx.model_id() == "3ROK2G03VI240SL2" }
 
 // 3ROK2G03VI240SL2's wire code for a table code and back (its own inverse): 0/1 and 3/4 swap.
+fn night_glare_modes() { #{ "0": "off", "2": "sunset_to_sunrise", "3": "scheduled" } }
+
 fn rok_code(ctx, code) {
     if !three_compartment(ctx) { return code; }
     switch code { 0 => 1, 1 => 0, 3 => 4, 4 => 3, _ => code }
@@ -82,10 +92,14 @@ fn descriptor(ctx) {
         let renamed = #{};
         for k in props.keys() {
             let p = props[k];
-            if k == "one_touch_filter" { p.rw = false; }
             renamed[name_of(ctx, k)] = p;
         }
         renamed.top_compartment.label = "Top compartment mode";
+        renamed.average_power = #{ type: "number", class: "power", series: "gauge", unit: "W",
+                                   label: "Average power, last 15 min" };
+        renamed.button_sound = #{ type: "binary", rw: true, category: "config", label: "Button sound" };
+        renamed.night_glare_guard = #{ type: "select", options: ["off", "sunset_to_sunrise", "scheduled"],
+                                       category: "diagnostic", label: "Night glare guard" };
         props = renamed;
     }
     json_stringify(#{ il: 0, kind: "fridge", label: "Kimchi refrigerator", vendor: "LG",
@@ -105,7 +119,12 @@ fn on_data(ctx, data) {
     let inner = c::inner(data, 0x11);
     if inner == () { return; }
     if inner[1] == 0x3e {
-        if inner.len() == 7 { il::publish_property(ctx, "energy", (inner[4] * 256 + inner[5]).to_string()); }
+        if inner.len() == 7 {
+            if three_compartment(ctx) {
+                il::publish_property(ctx, "average_power", ((inner[2] * 256 + inner[3]) * 4).to_string());
+            }
+            il::publish_property(ctx, "energy", (inner[4] * 256 + inner[5]).to_string());
+        }
         return;
     }
     let o = c::common_status_offset(inner, 39);
@@ -123,6 +142,11 @@ fn record(ctx, r) {
     mode(ctx, "bottom_compartment", bottom_modes(), rok_code(ctx, r[4]));
     il::publish_property(ctx, name_of(ctx, "one_touch_filter"), c::on_off(r[6]));
     il::publish_property(ctx, "door", c::on_off(r[8]));
+    if three_compartment(ctx) {
+        if r[38] <= 1 { il::publish_property(ctx, "button_sound", c::on_off(r[38])); }
+        let glare = night_glare_modes()[r[11].to_string()];
+        if glare != () { il::publish_property(ctx, "night_glare_guard", glare); }
+    }
 }
 
 fn mode(ctx, prop, table, raw) {
@@ -154,6 +178,8 @@ fn set_property(ctx, prop, value) {
             "top_compartment" => set_compartment(ctx, prop, left_modes(), 1, value),
             "middle_compartment" => set_compartment(ctx, prop, middle_modes(), 3, value),
             "bottom_compartment" => set_compartment(ctx, prop, bottom_modes(), 4, value),
+            "one_touch_deodorize" => write_field(ctx, 6, if c::to_bool(value) { 1 } else { 0 }),
+            "button_sound" => write_field(ctx, 38, if c::to_bool(value) { 1 } else { 0 }),
             _ => { c::reject(ctx, prop, "unknown or read-only property"); }
         }
         return;

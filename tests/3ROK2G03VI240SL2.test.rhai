@@ -36,7 +36,7 @@ fn test_the_captured_ec_becomes_il_properties() {
     expect_eq(d.script_error(), ());
 }
 
-fn test_three_compartments_and_a_read_only_filter() {
+fn test_three_compartments_and_the_writable_properties() {
     let d = device();
     d.start();
     let props = runtime::descriptor(d).props;
@@ -46,13 +46,67 @@ fn test_three_compartments_and_a_read_only_filter() {
     expect_eq(props.top_compartment.rw, true);
     expect_eq(props.middle_compartment.rw, true);
     expect_eq(props.bottom_compartment.rw, true);
-    expect_eq(props.one_touch_deodorize.rw, false);
+    expect_eq(props.one_touch_deodorize.rw, true);
+    expect_eq(props.button_sound.rw, true);
+    expect_eq(props.night_glare_guard.rw, ());
     let sent = d.sent().len();
-    d.set("one_touch_deodorize", "true");
+    d.set("night_glare_guard", "off");
     d.set("right_compartment", "냉장 (중)");
     expect_eq(d.sent().len(), sent);
     expect(d.event("reject") != (), "a reject event is published");
     expect_eq(d.script_error(), ());
+}
+
+// Captured 2026-12-03 from the ThinQ app: 원터치 탈취 on and off, 제품 버튼음 off and on, each
+// write as the app sent it and the unit's 11 EC answer.
+fn test_deodorize_and_button_sound_write_as_the_app() {
+    let d = device();
+    d.start();
+    let cases = [
+        ["one_touch_deodorize", "true", "AA0FF0E5000201FF0100060001CDBB", "AA5411EC0201000104FF000100012D020000000000000000000000000000000000000000000000000078010201000104FF010100012D020000000000000000000000000000000000000000000000000078010BBB"],
+        ["one_touch_deodorize", "false", "AA0FF0E5000201FF0100060000C2BB", "AA5411EC0201000104FF010100012D020000000000000000000000000000000000000000000000000078010201000104FF000100012D020000000000000000000000000000000000000000000000000078010BBB"],
+        ["button_sound", "false", "AA0FF0E5000201FF0100260000E2BB", "AA5411EC0201000104FF0001000131020000000000000000000000000000000000000000000000000078010201000104FF00010001310200000000000000000000000000000000000000000000000000780031BB"],
+        ["button_sound", "true", "AA0FF0E5000201FF0100260001EDBB", "AA5411EC0201000104FF0001000131020000000000000000000000000000000000000000000000000078000201000104FF00010001310200000000000000000000000000000000000000000000000000780131BB"]
+    ];
+    for c in cases {
+        let n = d.sent().len();
+        d.set(c[0], c[1]);
+        expect_eq(d.sent().len(), n + 1);
+        expect_eq(hex_encode(d.sent()[n]).to_upper(), c[2]);
+        d.feed(c[3]);
+        expect_eq(d.property(c[0]), c[1]);
+    }
+    expect_eq(d.script_error(), ());
+}
+
+// Captured 2026-12-03: the app's 야간 눈부심 방지 set to 사용 안 함, 시간 설정, then back to
+// 일몰에서 일출까지; [11] followed and [10] counted each write.
+fn test_the_night_glare_guard_reads_as_the_app_set_it() {
+    let d = device();
+    d.feed("aa2d11eb0201000104ff000100012d02000000000000000000000000000000000000000000000000007801d1bb");
+    expect_eq(d.property("night_glare_guard"), "sunset_to_sunrise");
+    expect_eq(d.property("button_sound"), "true");
+    d.feed("AA5411EC0201000104FF000100012D020000000000000000000000000000000000000000000000000078010201000104FF000100012E0000000000000000000000000000000000000000000000000000780109BB");
+    expect_eq(d.property("night_glare_guard"), "off");
+    d.feed("AA5411EC0201000104FF000100012E000000000000000000000000000000000000000000000000000078010201000104FF000100012F030000000000000000000000000000000000000000000000000078010ABB");
+    expect_eq(d.property("night_glare_guard"), "scheduled");
+    d.feed("AA5411EC0201000104FF0001000130030000000000000000000000000000000000000000000000000078010201000104FF00010001310200000000000000000000000000000000000000000000000000780130BB");
+    expect_eq(d.property("night_glare_guard"), "sunset_to_sunrise");
+}
+
+// Three 11 3E reports captured 2026-12-03, 15 minutes apart: [2..3] is each step of the
+// running total [4..5] (49, 53, 54 Wh).
+fn test_the_power_reports_give_energy_and_average_power() {
+    let d = device();
+    d.feed("aa0b113e00010031141fbb");
+    expect_eq(d.property("energy"), "49");
+    expect_eq(d.property("average_power"), "4");
+    d.feed("aa0b113e000400351507bb");
+    expect_eq(d.property("energy"), "53");
+    expect_eq(d.property("average_power"), "16");
+    d.feed("aa0b113e000100361604bb");
+    expect_eq(d.property("energy"), "54");
+    expect_eq(d.property("average_power"), "4");
 }
 
 // Captured 2026-12-03: the ThinQ app's 상칸, 하칸 and 중칸 set to (강), (약), then back to (중),
