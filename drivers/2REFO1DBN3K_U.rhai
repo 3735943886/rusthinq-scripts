@@ -20,6 +20,10 @@
 //     writes it with F0 10 (02, mode 0 / 1 / 2, start and end as Y M D h m s in UTC, 00, interior
 //     light %, knock-on light %, light seconds, FF x4); for sunset to sunrise the LG cloud fills in
 //     the day's times, so it is read-only here. [26] counts each such write.
+//   - [40] 제품 버튼음 (button sound, 1 on, 0 off) and [42] 제품 알림음 (alarm sound, 0 기본음,
+//     1-4 알림음1-4): the app writes each as the app record with that one byte set, and the unit
+//     reports it back at the same offset. 추천 보관 기한 in the same settings page sends nothing to
+//     the unit (an LG cloud setting).
 //   - 10 3E is the energy report, read as on 2ROFL2DBN3K_U. 10 0A, 10 18, 10 67, 10 75 / 10 76
 //     frames are acknowledged but not decoded.
 import "aabb_common" as c;
@@ -31,6 +35,9 @@ fn descriptor(ctx) {
     props += #{
         express_freeze: #{ type: "binary", rw: true, label: "Express freeze" },
         energy: #{ type: "number", class: "energy", series: "counter", unit: "Wh", label: "Energy" },
+        button_sound: #{ type: "binary", rw: true, category: "config", label: "Button sound" },
+        alarm_sound: #{ type: "select", rw: true, options: alarm_sounds(), category: "config",
+                        label: "Alarm sound" },
         smart_care: #{ type: "binary", category: "diagnostic", label: "Smart Care+" },
         night_glare_guard: #{ type: "select", options: ["off", "sunset_to_sunrise", "scheduled"], category: "diagnostic",
                               label: "Night glare guard" }
@@ -46,6 +53,8 @@ fn start(ctx) { }
 
 fn on_drop(ctx) { il::publish_property(ctx, "available", "false"); }
 
+fn alarm_sounds() { ["default", "sound_1", "sound_2", "sound_3", "sound_4"] }
+
 fn night_glare_modes() { #{ "0": "off", "2": "sunset_to_sunrise", "3": "scheduled" } }
 
 fn on_data(ctx, data) {
@@ -53,6 +62,8 @@ fn on_data(ctx, data) {
     let s = f::record(data, 65);
     if s == () || s[8] != 1 { return; }
     if s[17] <= 1 { il::publish_property(ctx, "smart_care", c::on_off(s[17])); }
+    if s[40] <= 1 { il::publish_property(ctx, "button_sound", c::on_off(s[40])); }
+    if s[42] <= 4 { il::publish_property(ctx, "alarm_sound", alarm_sounds()[s[42]]); }
     let mode = night_glare_modes()[s[30].to_string()];
     if mode != () { il::publish_property(ctx, "night_glare_guard", mode); }
 }
@@ -82,6 +93,16 @@ fn set_property(ctx, prop, value) {
         "express_freeze" => {
             let base = app();
             base[3] = if c::to_bool(value) { 2 } else { 1 };
+            f::send(ctx, base);
+        }
+        "button_sound" => {
+            let base = app();
+            base[40] = if c::to_bool(value) { 1 } else { 0 };
+            f::send(ctx, base);
+        }
+        "alarm_sound" => {
+            let base = app();
+            base[42] = alarm_sounds().index_of(value);
             f::send(ctx, base);
         }
         _ => { c::reject(ctx, prop, "unknown or read-only property"); }

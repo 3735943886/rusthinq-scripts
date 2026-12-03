@@ -125,3 +125,45 @@ fn test_the_night_glare_guard_is_read_only() {
     d.set("night_glare_guard", "off");
     expect_eq(d.sent().len(), n);
 }
+
+// Captured: the app's 제품 버튼음 off then on, and the unit's record after each.
+fn test_button_sound_writes_and_reads_as_the_app() {
+    let d = device();
+    d.start();
+    d.feed(eb());
+    expect_eq(d.property("button_sound"), "true");
+    let n = d.sent().len();
+    d.set("button_sound", "false");
+    expect_eq(hex_encode(d.sent()[n]).to_upper(), "AA7EF017FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFF0000FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBCBB");
+    d.feed("aa8810ec0205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff00780205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff00ff00ffffffffffffffffffffffffffffffffffffffff007814bb");
+    expect_eq(d.property("button_sound"), "false");
+    let n = d.sent().len();
+    d.set("button_sound", "true");
+    expect_eq(hex_encode(d.sent()[n]).to_upper(), "AA7EF017FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFF0100FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFBB");
+    d.feed("aa8810ec0205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff00ff00ffffffffffffffffffffffffffffffffffffffff00780205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff007814bb");
+    expect_eq(d.property("button_sound"), "true");
+}
+
+// Captured: the app's 제품 알림음 set to 알림음1, 알림음4 and back to 기본음.
+fn test_alarm_sound_writes_and_reads_as_the_app() {
+    let d = device();
+    d.start();
+    d.feed(eb());
+    expect_eq(d.property("alarm_sound"), "default");
+    let cases = [
+        ["sound_1", "AA7EF017FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF0001FFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFBB", "aa8810ec0205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff00780205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff01ff01ffffffffffffffffffffffffffffffffffffffff007816bb"],
+        ["sound_4", "AA7EF017FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF0004FFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB8BB", "aa8810ec0205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff01ff01ffffffffffffffffffffffffffffffffffffffff00780205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff01ff04ffffffffffffffffffffffffffffffffffffffff007812bb"],
+        ["default", "AA7EF017FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF0000FFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBCBB", "aa8810ec0205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff01ff04ffffffffffffffffffffffffffffffffffffffff00780205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff007813bb"],
+    ];
+    for c in cases {
+        let n = d.sent().len();
+        d.set("alarm_sound", c[0]);
+        expect_eq(d.sent().len(), n + 1);
+        expect_eq(hex_encode(d.sent()[n]).to_upper(), c[1]);
+        d.feed(c[2]);
+        expect_eq(d.property("alarm_sound"), c[0]);
+    }
+    let n = d.sent().len();
+    d.set("alarm_sound", "sound_5");
+    expect_eq(d.sent().len(), n);
+}
