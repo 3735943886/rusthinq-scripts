@@ -229,3 +229,22 @@ fn test_each_multi_purpose_mode_is_written_with_its_byte() {
     }
     expect_eq(d.script_error(), ());
 }
+
+// The unit of the 2026-11-25 frames above (#32; firmware clip_ble_v2.9.244), captured again on
+// 2026-12-03 with rusthinqctl capture while the ThinQ app showed 상칸 (중), 중칸 (중) and
+// 하칸 (강). The app's 상칸 was set to (강) and back to (중); the LG cloud reported
+// kmcState.room1Temp 0 and then 1. The first frame is the unit's answer to the return to (중):
+// its earlier record still holds [1] 0 (the app's (강)), its later record [1] 1. The second frame
+// is a door event with nothing else changed. This unit agrees with the table of #39.
+fn test_the_first_unit_reads_as_its_app_showed() {
+    let d = device();
+    d.feed("AA5411EC0200000403FF0001010104030000000000000000000000000000000000000000000000000078010201000403FF00010101040300000000000000000000000000000000000000000000000000780147BB");
+    expect_props(d, #{
+        top_compartment: "맛지킴 김치 (중)",
+        middle_compartment: "야채/과일 (중)",
+        bottom_compartment: "야채/과일 (강)"
+    });
+    d.feed("AA5411EC0201000403FF0001010104030000000000000000000000000000000000000000000000000078010201000403FF00010001040300000000000000000000000000000000000000000000000000780147BB");
+    expect_eq(d.property("top_compartment"), "맛지킴 김치 (중)");
+    expect_eq(d.script_error(), ());
+}
