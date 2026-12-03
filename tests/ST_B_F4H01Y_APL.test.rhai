@@ -151,8 +151,9 @@ fn test_steam_dry_is_course_40_on_the_f4() {
     expect_eq(d.script_error(), ());
 }
 
-// 31 72 pushes as the unit sent them (2026-12-03): course end, the door opened mid-course (error,
-// then remote start off), switched on at the unit. Each is acked; an unknown code is not published.
+// 31 72 pushes as the unit sent them (2026-12-03): course end, course end with 보관 (the app said
+// the course had ended and storage was running), the door opened mid-course (error, then remote
+// start off), switched on at the unit. Each is acked; an unknown code is not published.
 fn test_pushes_are_notification_events() {
     let d = device();
     d.start();
@@ -160,6 +161,8 @@ fn test_pushes_are_notification_events() {
     expect_eq(runtime::descriptor(d).props.notification.type, "event");
     d.feed("aa09317200000003bb");
     expect_eq(d.event("notification"), "course_complete");
+    d.feed("aa09317200010002bb");
+    expect_eq(d.event("notification"), "course_complete_storing");
     d.feed("aa0c317200640300000095bb");
     expect_eq(d.event("notification"), "error");
     d.feed("aa09317200c8004bbb");

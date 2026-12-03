@@ -93,11 +93,13 @@ fn melodies() {
 
 // 31 72 is a push: a 16-bit code, LG's model file numbers in decimal (Push, group 20301:
 // PUSH_ST_COMPLETE 0000, REMOTE_ANOTHER_ID 0001, ERROR 0100, REMOTE_START_OFF 0200,
-// REMOTE_START_ON 0201). Seen on the F4 2026-12-03: 0 as a course ended, 100 and 200 as the
-// door opened mid-course (an open door turns remote start off), 201 as it was switched on at the
-// unit. The ERROR push carried 03 00 00 00 after the code; its meaning is not known.
+// REMOTE_START_ON 0201). Seen on the F4 2026-12-03: 0 as a course ended, 1 as a course with
+// night_dry_on_start ended and storing began (the ThinQ app's notification for it read "the
+// course has ended and storage is running", so 1 is not what LG's name says), 100 and 200 as
+// the door opened mid-course (an open door turns remote start off), 201 as it was switched on
+// at the unit. The ERROR push carried 03 00 00 00 after the code; its meaning is not known.
 fn pushes() {
-    #{ "0": "course_complete", "1": "remote_another_id", "100": "error",
+    #{ "0": "course_complete", "1": "course_complete_storing", "100": "error",
        "200": "remote_start_off", "201": "remote_start_on" }
 }
 
