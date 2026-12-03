@@ -360,6 +360,10 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "ST_B_F4H01Y_APL": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "ST_R_ETH01Y_": {
     "contract": "il",
     "transport": "thinq2"

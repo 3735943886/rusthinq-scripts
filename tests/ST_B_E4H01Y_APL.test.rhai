@@ -1340,3 +1340,21 @@ fn test_pr_115_91() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
+
+// 스팀건조 (course 40) is offered only on ST_B_F4H01Y_APL.
+fn test_steam_dry_is_not_offered() {
+    let d = device();
+    d.start();
+    expect_eq(runtime::descriptor(d).props.course_select.options.contains("steam_dry"), false);
+}
+
+// Seen on ST_B_F4H01Y_APL only, so the E4 refuses it and sends nothing.
+fn test_night_dry_on_start_is_not_offered() {
+    let d = device();
+    d.start();
+    expect_eq(runtime::descriptor(d).props.contains("night_dry_on_start"), false);
+    let n = d.sent().len();
+    d.set("night_dry_on_start", "true");
+    expect_eq(d.sent().len(), n);
+    expect(d.event("reject") != (), "refused");
+}
