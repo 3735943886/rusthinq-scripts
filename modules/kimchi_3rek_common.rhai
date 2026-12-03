@@ -11,10 +11,14 @@
 // (약▼) 21), so it has its own tables (rok_*_modes), with the app's names and order; each code
 // was chosen in the app on 2026-12-03 and echoed by the unit (유산균 김치+ and 익힘 on 상칸 only,
 // 중칸 assumed the same). Its compartment writes are this family's frame (index 1 top, 3 middle,
-// 4 bottom), byte for byte the app's, except that the 다목적 보관 modes (맥주/소주 46,
-// 우유/요거트 47, 주스/탄산/소스 48, 야채 샐러드 31 - the app's list on that unit, which the user
-// can edit) carry 04 where the others carry 00. The app lists only some modes at a time (in a
-// 냉장 mode just 냉장 and 다목적 보관); the driver offers them all. Also captured on that unit from
+// 4 bottom), byte for byte the app's, except that each 다목적 보관 mode (codes 31-48) carries its
+// own byte (3-6, rok_flags) where the others carry 00. The user picks up to five of those per
+// compartment in the app; their codes and bytes came from the app's F0 0B save of the lists
+// (AA FF F0 0B ... 01 n (byte code)... 02 00 03 n ... 04 n ...: 상칸, 중칸, 하칸), and 과일 (사과)
+// was then chosen on 중칸 and echoed. The app lists only some modes at a time (in a 냉장 mode
+// just 냉장 and the 다목적 보관 list); the driver offers every mode the compartment can take.
+// The unit takes a 다목적 보관 mode that is not in the compartment's list: 잎 채소 and 과일 (바나나)
+// written to an empty 하칸 list were echoed, and the app showed them. Also captured on that unit from
 // the ThinQ app, for this model only:
 //   [6] 원터치 탈취 (one_touch_deodorize): written with the same frame, index 6, 1 on / 0 off.
 //   [38] 제품 버튼음 (button_sound, 1 on): written with the same frame, index 38.
@@ -71,17 +75,32 @@ fn rok_kimchi() {
     [[22, "맛지킴 김치 (강▲)"], [0, "맛지킴 김치 (강)"], [1, "맛지킴 김치 (중)"], [2, "맛지킴 김치 (약)"],
      [21, "맛지킴 김치 (약▼)"]]
 }
+// 다목적 보관 modes (each compartment's list in the app is the user's pick of these, at most five;
+// all were added in the app's editor and saved on one unit, 2026-12-03). The app shows the fruit
+// ones as 과일 (<fruit>) and writes each with its own byte before the code (rok_flags).
+fn rok_drinks() { [[46, "맥주/소주"], [47, "우유/요거트"], [48, "주스/탄산/소스"], [45, "막걸리"]] }
+fn rok_produce(bottom) {
+    let fruit = [[32, "과일 (사과)"], [33, "과일 (배)"], [34, "과일 (복숭아)"], [35, "과일 (멜론)"]];
+    if bottom { fruit += [[36, "과일 (바나나)"]]; }
+    fruit += [[37, "과일 (포도/자두)"], [38, "과일 (키위)"], [39, "과일 (수박)"], [40, "과일 (딸기/오렌지)"]];
+    let veg = if bottom { [[41, "호박/가지"]] } else { [] };
+    [[31, "야채 샐러드"]] + fruit + veg + [[42, "잎 채소"], [43, "줄기 채소"], [44, "뿌리 채소"]]
+}
 fn rok_top_modes() {
     rok_kimchi() + [[3, "냉장 (강)"], [4, "냉장 (중)"], [5, "냉장 (약)"], [10, "냉동"], [11, "유산균 김치+"],
-                    [13, "익힘"], [46, "맥주/소주"], [47, "우유/요거트"], [48, "주스/탄산/소스"]]
+                    [13, "익힘"]] + rok_drinks()
 }
 fn rok_middle_modes() {
     rok_kimchi() + [[3, "야채/과일 (강)"], [4, "야채/과일 (중)"], [5, "야채/과일 (약)"], [6, "구입 김치"],
-                    [11, "유산균 김치+"], [13, "익힘"], [31, "야채 샐러드"]]
+                    [11, "유산균 김치+"], [13, "익힘"]] + rok_produce(false)
 }
-fn rok_bottom_modes() { [[3, "야채/과일 (강)"], [4, "야채/과일 (중)"], [5, "야채/과일 (약)"]] }
-// 다목적 보관 modes: the app writes them with 04 before the code (00 for the others).
-fn rok_multi_purpose() { [31, 46, 47, 48] }
+fn rok_bottom_modes() { [[3, "야채/과일 (강)"], [4, "야채/과일 (중)"], [5, "야채/과일 (약)"]] + rok_produce(true) }
+// The byte the app writes before each 다목적 보관 code (00 for the other modes), as listed in
+// the app's F0 0B save of the lists: the same for a mode in every compartment.
+fn rok_flags() {
+    #{ "31": 4, "32": 3, "33": 3, "34": 3, "35": 5, "36": 6, "37": 4, "38": 3, "39": 5, "40": 4,
+       "41": 6, "42": 4, "43": 4, "44": 3, "45": 5, "46": 4, "47": 4, "48": 4 }
+}
 
 fn pairs_table(pairs) {
     let m = #{};
@@ -194,7 +213,7 @@ fn mode(ctx, prop, table, raw) {
 // The single-field write: constant header, then <record index> 00 <value>.
 fn write_field(ctx, index, value) { write_field_flag(ctx, index, 0, value); }
 
-// The same frame with `flag` in place of the 00 (3ROK2G03VI240SL2's 다목적 보관 modes use 04).
+// The same frame with `flag` in place of the 00 (3ROK2G03VI240SL2's 다목적 보관 modes, rok_flags).
 fn write_field_flag(ctx, index, flag, value) {
     let msg = hex_decode("f0e5000201ff0100");
     msg.push(index);
@@ -206,7 +225,7 @@ fn write_field_flag(ctx, index, flag, value) {
 fn set_compartment(ctx, prop, table, index, value) {
     let code = t::code(table, value);
     if code == () { c::reject(ctx, prop, "unknown compartment mode"); return; }
-    let flag = if three_compartment(ctx) && rok_multi_purpose().contains(code) { 4 } else { 0 };
+    let flag = if three_compartment(ctx) { rok_flags()[code.to_string()] ?? 0 } else { 0 };
     write_field_flag(ctx, index, flag, code);
 }
 

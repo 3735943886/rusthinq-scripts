@@ -151,7 +151,7 @@ fn test_the_start_answer_reads_as_the_app_showed() {
 }
 
 // Captured 2026-12-03: every other mode the ThinQ app offered on 상칸 and 중칸, chosen in the app
-// and then set back to (중); each write as the app sent it (다목적 보관 modes with 04) and the
+// and then set back to (중); each write as the app sent it (다목적 보관 modes with their own byte) and the
 // unit's 11 EC answer.
 fn more_app_changes() {
     [
@@ -173,7 +173,9 @@ fn more_app_changes() {
         ["middle_compartment", "야채 샐러드", "AA0FF0E5000201FF010003041FE2BB", "AA5411EC0201000604FF0001000134020000000000000000000000000000000000000000000000000078010201001F04FF000100013402000000000000000000000000000000000000000000000000007801DBBB"],
         ["middle_compartment", "야채/과일 (강)", "AA0FF0E5000201FF0100030003C2BB", "AA5411EC0201001F04FF0001000134020000000000000000000000000000000000000000000000000078010201000304FF000100013402000000000000000000000000000000000000000000000000007801DEBB"],
         ["middle_compartment", "야채 샐러드", "AA0FF0E5000201FF010003041FE2BB", "AA5411EC0201000304FF0001000134020000000000000000000000000000000000000000000000000078010201001F04FF000100013402000000000000000000000000000000000000000000000000007801DEBB"],
-        ["middle_compartment", "맛지킴 김치 (중)", "AA0FF0E5000201FF0100030001C0BB", "AA5411EC0201001F04FF0001000134020000000000000000000000000000000000000000000000000078010201000104FF000100013402000000000000000000000000000000000000000000000000007801DCBB"]
+        ["middle_compartment", "맛지킴 김치 (중)", "AA0FF0E5000201FF0100030001C0BB", "AA5411EC0201001F04FF0001000134020000000000000000000000000000000000000000000000000078010201000104FF000100013402000000000000000000000000000000000000000000000000007801DCBB"],
+        ["middle_compartment", "과일 (사과)", "AA0FF0E5000201FF0100030320E2BB", "AA5411EC0201000104FF0001000134020000000000000000000000000000000000000000000000000078010201002004FF000100013402000000000000000000000000000000000000000000000000007801DFBB"],
+        ["middle_compartment", "맛지킴 김치 (중)", "AA0FF0E5000201FF0100030001C0BB", "AA5411EC0201002004FF0001000134020000000000000000000000000000000000000000000000000078010201000104FF000100013402000000000000000000000000000000000000000000000000007801DFBB"]
     ]
 }
 
@@ -195,7 +197,35 @@ fn test_the_options_are_the_apps_in_its_order() {
     let d = device();
     d.start();
     let props = runtime::descriptor(d).props;
-    expect_eq(props.top_compartment.options, ["맛지킴 김치 (강▲)", "맛지킴 김치 (강)", "맛지킴 김치 (중)", "맛지킴 김치 (약)", "맛지킴 김치 (약▼)", "냉장 (강)", "냉장 (중)", "냉장 (약)", "냉동", "유산균 김치+", "익힘", "맥주/소주", "우유/요거트", "주스/탄산/소스"]);
-    expect_eq(props.middle_compartment.options, ["맛지킴 김치 (강▲)", "맛지킴 김치 (강)", "맛지킴 김치 (중)", "맛지킴 김치 (약)", "맛지킴 김치 (약▼)", "야채/과일 (강)", "야채/과일 (중)", "야채/과일 (약)", "구입 김치", "유산균 김치+", "익힘", "야채 샐러드"]);
-    expect_eq(props.bottom_compartment.options, ["야채/과일 (강)", "야채/과일 (중)", "야채/과일 (약)"]);
+    expect_eq(props.top_compartment.options, ["맛지킴 김치 (강▲)", "맛지킴 김치 (강)", "맛지킴 김치 (중)", "맛지킴 김치 (약)", "맛지킴 김치 (약▼)", "냉장 (강)", "냉장 (중)", "냉장 (약)", "냉동", "유산균 김치+", "익힘", "맥주/소주", "우유/요거트", "주스/탄산/소스", "막걸리"]);
+    expect_eq(props.middle_compartment.options, ["맛지킴 김치 (강▲)", "맛지킴 김치 (강)", "맛지킴 김치 (중)", "맛지킴 김치 (약)", "맛지킴 김치 (약▼)", "야채/과일 (강)", "야채/과일 (중)", "야채/과일 (약)", "구입 김치", "유산균 김치+", "익힘", "야채 샐러드", "과일 (사과)", "과일 (배)", "과일 (복숭아)", "과일 (멜론)", "과일 (포도/자두)", "과일 (키위)", "과일 (수박)", "과일 (딸기/오렌지)", "잎 채소", "줄기 채소", "뿌리 채소"]);
+    expect_eq(props.bottom_compartment.options, ["야채/과일 (강)", "야채/과일 (중)", "야채/과일 (약)", "야채 샐러드", "과일 (사과)", "과일 (배)", "과일 (복숭아)", "과일 (멜론)", "과일 (바나나)", "과일 (포도/자두)", "과일 (키위)", "과일 (수박)", "과일 (딸기/오렌지)", "호박/가지", "잎 채소", "줄기 채소", "뿌리 채소"]);
+}
+
+// The app's F0 0B save of the 다목적 보관 lists (2026-12-03) gives each mode's byte and code,
+// e.g. AAFFF00B003700550C000109020025040104042E042F0430052D02000305041F0320032103220523040506
+// 2406290425032605276DCEBB, that is (byte, code in decimal): 상칸 (4, 46) (4, 47) (4, 48) (5, 45),
+// 중칸 (4, 31) (3, 32) (3, 33) (3, 34) (5, 35), 하칸 (6, 36) (6, 41) (4, 37) (3, 38) (5, 39); another
+// save gave (4, 40) (4, 42) (4, 43) (3, 44). A write carries the same pair (as 과일 (사과) did above).
+fn test_each_multi_purpose_mode_is_written_with_its_byte() {
+    let d = device();
+    d.start();
+    let cases = [
+        ["top_compartment", "01", "막걸리", "052D"], ["top_compartment", "01", "주스/탄산/소스", "0430"],
+        ["middle_compartment", "03", "과일 (멜론)", "0523"], ["middle_compartment", "03", "과일 (딸기/오렌지)", "0428"],
+        ["middle_compartment", "03", "잎 채소", "042A"], ["middle_compartment", "03", "줄기 채소", "042B"],
+        ["middle_compartment", "03", "뿌리 채소", "032C"], ["bottom_compartment", "04", "야채 샐러드", "041F"],
+        ["bottom_compartment", "04", "과일 (바나나)", "0624"], ["bottom_compartment", "04", "과일 (포도/자두)", "0425"],
+        ["bottom_compartment", "04", "과일 (키위)", "0326"], ["bottom_compartment", "04", "과일 (수박)", "0527"],
+        ["bottom_compartment", "04", "호박/가지", "0629"], ["bottom_compartment", "04", "과일 (배)", "0321"],
+        ["bottom_compartment", "04", "과일 (복숭아)", "0322"]
+    ];
+    for c in cases {
+        let n = d.sent().len();
+        d.set(c[0], c[2]);
+        expect_eq(d.sent().len(), n + 1);
+        let sent = hex_encode(d.sent()[n]).to_upper();
+        expect_eq(sent.sub_string(0, 26), "AA0FF0E5000201FF0100" + c[1] + c[3]);
+    }
+    expect_eq(d.script_error(), ());
 }
