@@ -17,14 +17,15 @@
 //     to 6 (bottom) fixed, and the app's focused vertical sweep ("상하 집중 회전") as 14 top,
 //     25 middle, 36 bottom (the two ends of each sweep). The app writes the absolute position on
 //     each of its up / down steps, so a select stands in for them. Written from Home Assistant
-//     and the vane followed. The full vertical and the horizontal sweeps are cst_common's 0x205 /
+//     and the vane followed. The app hides it while the unit is off, so a write requires power. The full vertical and the horizontal sweeps are cst_common's 0x205 /
 //     0x206, which the app also writes.
 //   - fan_speed from TLV 0x212 ("바람 세기"): the app's 1-100 slider, 1 and then 5 to 100 in
 //     steps of 5. The unit follows with its own 0x1fa step: 1-10 very low (1), 15-30 low (2),
 //     35-55 medium (4), 60-95 high (6), 100 power (7). The app's auto writes 0x1fa = 8 and leaves
-//     0x212 as it was. A write is snapped to the values the app offers and needs power. Only cool
-//     goes to 100: in dry, fan and auto the app stops at 95, and 100 (power fan) takes the unit to
-//     cool, so a write is capped at 95 there.
+//     0x212 as it was. A write is snapped to the values the app offers (the descriptor's step stays
+//     1, so 23 picked on a Home Assistant slider comes back as 25) and needs power. Only cool goes
+//     to 100: in dry, fan and auto the app stops at 95, and 100 (power fan) takes the unit to cool,
+//     so a write is capped at 95 there, and also while the mode has not been reported yet.
 //   - air_quality_light from TLV 0x24e ("공기청정도 조명", the air-quality indicator): 0 off, 1 on.
 //   - filter_remaining is TLV 0x355 as a percentage: the unit reported 9 while the app and the
 //     official lg_thinq integration both showed 9 %. cst_common reads 0x355 as hours left of
@@ -58,7 +59,7 @@ fn extra_props(ctx) {
     props.display_light = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x21f" }, label: "Display light", requires: "power" };
     props.standby_display = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x1b5" }, label: "Standby display" };
     props.vane_position = #{ type: "select", rw: true, src: #{ tlv_tag: "0x321" },
-                             options: t::options(vane_positions()) };
+                             options: t::options(vane_positions()), requires: "power" };
     props.fan_speed = #{ type: "number", rw: true, src: #{ tlv_tag: "0x212" }, min: 1, max: 100, step: 1,
                          unit: "%", requires: "power" };
     props.air_quality_light = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x24e" }, label: "Air quality light" };
@@ -119,7 +120,7 @@ fn set_extra(ctx, prop, value) {
             let n = n.round().to_int();
             // the app offers 1 and then multiples of 5, and 100 only in cool
             let wire = if n < 3 { 1 } else { ((n + 2) / 5) * 5 };
-            let top = if c::get(ctx, 0x1f9) == cool() { 100 } else { 95 };
+            let top = if ctx.state_get("t" + 0x1f9) == cool() { 100 } else { 95 };
             c::write(ctx, 0x212, if wire > top { top } else { wire }, []);
         }
         _ => { return cst_set_extra(ctx, prop, value); }

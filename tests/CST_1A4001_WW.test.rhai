@@ -153,6 +153,7 @@ fn test_the_standby_display_is_read_from_its_tag() {
 // captured: 0x321 = 14 (01..02C84EE27C), 25, 36, 0, 1 .. 6, 0.
 fn test_the_vane_position_writes_what_the_app_writes() {
     let d = running();
+    d.feed(t::notify([[0x1f7, 1]]));
     let n = d.sent().len();
     for v in ["focus_top", "focus_middle", "focus_bottom", "standard", "1", "6"] { d.set("vane_position", v); }
     expect_eq(t::sent_since(d, n), [
@@ -169,8 +170,17 @@ fn test_the_vane_position_is_read_from_the_units_reply() {
     expect_eq(d.property("vane_position"), "3");
 }
 
+// The app hides 바람 방향 while the unit is off (only 예약 and the purify switches are shown).
+fn test_the_vane_position_is_written_only_while_on() {
+    let d = running(); // off
+    let n = d.sent().len();
+    d.set("vane_position", "3");
+    expect_eq(d.sent().len(), n);
+}
+
 fn test_an_unknown_vane_position_is_refused() {
     let d = running();
+    d.feed(t::notify([[0x1f7, 1]]));
     let n = d.sent().len();
     d.set("vane_position", "7");
     d.set("vane_position", "off");
@@ -213,4 +223,13 @@ fn test_the_fan_speed_stops_at_95_outside_cool() {
         d.set("fan_speed", "100");
     }
     expect_eq(t::sent_since(d, n), [[[0x212, 95]], [[0x212, 95]], [[0x212, 95]]]);
+}
+
+// Until the unit has reported its mode, 100 might not be cool: the write stops at 95.
+fn test_the_fan_speed_stops_at_95_before_the_mode_is_known() {
+    let d = t::running(device(), caps(), t::notify([[0x1f7, 1]]));
+    expect_eq(d.property("power"), "true");
+    let n = d.sent().len();
+    d.set("fan_speed", "100");
+    expect_eq(t::sent_since(d, n), [[[0x212, 95]]]);
 }
