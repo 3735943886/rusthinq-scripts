@@ -48,9 +48,9 @@ fn test_three_compartments_and_the_writable_properties() {
     expect_eq(props.bottom_compartment.rw, true);
     expect_eq(props.one_touch_deodorize.rw, true);
     expect_eq(props.button_sound.rw, true);
-    expect_eq(props.night_glare_guard.rw, ());
+    expect_eq(props.night_glare.rw, ());
     let sent = d.sent().len();
-    d.set("night_glare_guard", "off");
+    d.set("night_glare", "off");
     d.set("right_compartment", "냉장 (중)");
     expect_eq(d.sent().len(), sent);
     expect(d.event("reject") != (), "a reject event is published");
@@ -81,17 +81,17 @@ fn test_deodorize_and_button_sound_write_as_the_app() {
 
 // Captured 2026-12-03: the app's 야간 눈부심 방지 set to 사용 안 함, 시간 설정, then back to
 // 일몰에서 일출까지; [11] followed and [10] counted each write.
-fn test_the_night_glare_guard_reads_as_the_app_set_it() {
+fn test_the_night_glare_reads_as_the_app_set_it() {
     let d = device();
     d.feed("aa2d11eb0201000104ff000100012d02000000000000000000000000000000000000000000000000007801d1bb");
-    expect_eq(d.property("night_glare_guard"), "sunset_to_sunrise");
+    expect_eq(d.property("night_glare"), "sunset_to_sunrise");
     expect_eq(d.property("button_sound"), "true");
     d.feed("AA5411EC0201000104FF000100012D020000000000000000000000000000000000000000000000000078010201000104FF000100012E0000000000000000000000000000000000000000000000000000780109BB");
-    expect_eq(d.property("night_glare_guard"), "off");
+    expect_eq(d.property("night_glare"), "off");
     d.feed("AA5411EC0201000104FF000100012E000000000000000000000000000000000000000000000000000078010201000104FF000100012F030000000000000000000000000000000000000000000000000078010ABB");
-    expect_eq(d.property("night_glare_guard"), "scheduled");
+    expect_eq(d.property("night_glare"), "custom_schedule");
     d.feed("AA5411EC0201000104FF0001000130030000000000000000000000000000000000000000000000000078010201000104FF00010001310200000000000000000000000000000000000000000000000000780130BB");
-    expect_eq(d.property("night_glare_guard"), "sunset_to_sunrise");
+    expect_eq(d.property("night_glare"), "sunset_to_sunrise");
 }
 
 // Three 11 3E reports captured 2026-12-03, 15 minutes apart: [2..3] is each step of the

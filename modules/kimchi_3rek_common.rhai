@@ -22,7 +22,7 @@
 // the ThinQ app, for this model only:
 //   [6] 원터치 탈취 (one_touch_deodorize): written with the same frame, index 6, 1 on / 0 off.
 //   [38] 제품 버튼음 (button_sound, 1 on): written with the same frame, index 38.
-//   [11] 야간 눈부심 방지 (night_glare_guard, read-only): 0 off, 2 sunset to sunrise, 3 a set
+//   [11] 야간 눈부심 방지 (night_glare, read-only): 0 off, 2 sunset to sunrise, 3 a set
 //        time; [10] counts its writes. The app writes it as F0 10 02, mode 0 / 1 / 2, start and
 //        end as Y M D h m s in UTC, a preview flag, the light %, then FF x6; for sunset to sunrise
 //        the LG cloud fills in the day's times, and the light % is not in the record.
@@ -67,7 +67,7 @@ fn bottom_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (�
 // 3ROK2G03VI240SL2 has three compartments (no right one).
 fn three_compartment(ctx) { ctx.model_id() == "3ROK2G03VI240SL2" }
 
-fn night_glare_modes() { #{ "0": "off", "2": "sunset_to_sunrise", "3": "scheduled" } }
+fn night_glare_modes() { #{ "0": "off", "2": "sunset_to_sunrise", "3": "custom_schedule" } }
 
 // 3ROK2G03VI240SL2's own wire codes, as [code, name] in the ThinQ app's order and with its names
 // (each chosen in the app on one unit, 2026-12-03, and echoed in the 11 EC record).
@@ -151,7 +151,7 @@ fn descriptor(ctx) {
         renamed.average_power = #{ type: "number", class: "power", series: "gauge", unit: "W",
                                    label: "Average power, last 15 min" };
         renamed.button_sound = #{ type: "binary", rw: true, category: "config", label: "Button sound" };
-        renamed.night_glare_guard = #{ type: "select", options: ["off", "sunset_to_sunrise", "scheduled"],
+        renamed.night_glare = #{ type: "select", options: ["off", "sunset_to_sunrise", "custom_schedule"],
                                        category: "diagnostic", label: "Night glare guard" };
         props = renamed;
     }
@@ -198,7 +198,7 @@ fn record(ctx, r) {
     if three_compartment(ctx) {
         if r[38] <= 1 { il::publish_property(ctx, "button_sound", c::on_off(r[38])); }
         let glare = night_glare_modes()[r[11].to_string()];
-        if glare != () { il::publish_property(ctx, "night_glare_guard", glare); }
+        if glare != () { il::publish_property(ctx, "night_glare", glare); }
     }
 }
 
