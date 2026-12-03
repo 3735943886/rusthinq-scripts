@@ -106,7 +106,6 @@ fn test_smart_care_is_read_as_the_app_set_it() {
     expect_eq(d.property("smart_care"), "true");
 }
 
-// The app keeps its own copy of 스마트케어+, so a write from here would leave it out of step.
 // Captured: lg_thinq's 청정 공기 필터 went auto and back to Smart safe storage with these records.
 fn test_the_fresh_air_filter_is_read_as_lg_thinq_showed_it() {
     let d = device();
@@ -127,6 +126,7 @@ fn test_the_fresh_air_filter_is_read_only() {
     expect_eq(d.sent().len(), n);
 }
 
+// The app keeps its own copy of 스마트케어+, so a write from here would leave it out of step.
 fn test_smart_care_is_read_only() {
     let d = device();
     d.start();
@@ -137,24 +137,24 @@ fn test_smart_care_is_read_only() {
 }
 
 // Captured: the app's 야간 눈부심 방지 set to 사용 안 함, 시간 설정 and back to 일몰에서 일출까지.
-fn test_the_night_glare_guard_is_read_as_the_app_showed_it() {
+fn test_the_night_glare_is_read_as_the_app_showed_it() {
     let d = device();
     d.feed(eb());
-    expect_eq(d.property("night_glare_guard"), "sunset_to_sunrise");
+    expect_eq(d.property("night_glare"), "sunset_to_sunrise");
     d.feed("aa8810ec0205040107ffff00010001ffffffffffff01ffffffffffffffff220101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff00780205040107ffff00010001ffffffffffff01ffffffffffffffff230101ff00ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff00786cbb");
-    expect_eq(d.property("night_glare_guard"), "off");
+    expect_eq(d.property("night_glare"), "off");
     d.feed("aa8810ec0205040107ffff00010001ffffffffffff01ffffffffffffffff240101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff00780205040107ffff00010001ffffffffffff01ffffffffffffffff250101ff03ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff007815bb");
-    expect_eq(d.property("night_glare_guard"), "scheduled");
+    expect_eq(d.property("night_glare"), "custom_schedule");
     d.feed("aa8810ec0205040107ffff00010001ffffffffffff01ffffffffffffffff250101ff03ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff00780205040107ffff00010001ffffffffffff01ffffffffffffffff260101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff007817bb");
-    expect_eq(d.property("night_glare_guard"), "sunset_to_sunrise");
+    expect_eq(d.property("night_glare"), "sunset_to_sunrise");
 }
 
-fn test_the_night_glare_guard_is_read_only() {
+fn test_the_night_glare_is_read_only() {
     let d = device();
     d.start();
     d.feed(eb());
     let n = d.sent().len();
-    d.set("night_glare_guard", "off");
+    d.set("night_glare", "off");
     expect_eq(d.sent().len(), n);
 }
 

@@ -46,7 +46,7 @@ fn descriptor(ctx) {
                         label: "Alarm sound" },
         fresh_air_filter: #{ type: "select", options: fresh_air_filters(), label: "Fresh air filter" },
         smart_care: #{ type: "binary", category: "diagnostic", label: "Smart Care+" },
-        night_glare_guard: #{ type: "select", options: ["off", "sunset_to_sunrise", "scheduled"], category: "diagnostic",
+        night_glare: #{ type: "select", options: ["off", "sunset_to_sunrise", "custom_schedule"], category: "diagnostic",
                               label: "Night glare guard" }
     };
     json_stringify(#{ il: 0, kind: "fridge", label: "Refrigerator", vendor: "LG",
@@ -64,7 +64,7 @@ fn alarm_sounds() { ["default", "sound_1", "sound_2", "sound_3", "sound_4"] }
 
 fn fresh_air_filters() { ["off", "auto", "power", "replace", "smart_power", "smart_off", "smart_on"] }
 
-fn night_glare_modes() { #{ "0": "off", "2": "sunset_to_sunrise", "3": "scheduled" } }
+fn night_glare_modes() { #{ "0": "off", "2": "sunset_to_sunrise", "3": "custom_schedule" } }
 
 fn on_data(ctx, data) {
     f::on_data_celsius(ctx, data, 65);
@@ -80,7 +80,7 @@ fn on_data(ctx, data) {
     if s[40] <= 1 { il::publish_property(ctx, "button_sound", c::on_off(s[40])); }
     if s[42] <= 4 { il::publish_property(ctx, "alarm_sound", alarm_sounds()[s[42]]); }
     let mode = night_glare_modes()[s[30].to_string()];
-    if mode != () { il::publish_property(ctx, "night_glare_guard", mode); }
+    if mode != () { il::publish_property(ctx, "night_glare", mode); }
 }
 
 // fridge_common's app record and the two bytes this model adds.
