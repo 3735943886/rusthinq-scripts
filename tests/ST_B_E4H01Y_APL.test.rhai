@@ -36,7 +36,7 @@ fn test_exactly_the_captured_commands_are_writable() {
     let props = runtime::descriptor(d).props;
     let writable = ["power", "buzzer", "end_melody", "keep_last_course", "smart_care_finedust", "smart_care_humidity",
                     "smart_care_nightcare", "night_care_start", "night_care_end", "remote_maintain", "course_select",
-                    "start_course", "pause_course", "resume_course"];
+                    "start_course", "pause_course", "resume_course", "night_dry_on_start"];
     for name in props.keys() {
         let p = props[name];
         let w = (p.rw ?? false) || p.type == "trigger";
@@ -1339,4 +1339,11 @@ fn test_pr_115_91() {
     expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "425", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
+}
+
+// 스팀건조 (course 40) is offered only on ST_B_F4H01Y_APL.
+fn test_steam_dry_is_not_offered() {
+    let d = device();
+    d.start();
+    expect_eq(runtime::descriptor(d).props.course_select.options.contains("steam_dry"), false);
 }

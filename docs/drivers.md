@@ -86,6 +86,7 @@ Each test file cites the captures its driver is checked against.
 | `RD20_S` | dryer (power, drum light auto-on) | AABB | captured |
 | `S3BF_POD_DN4` | styler | AABB monitoring | captured |
 | `ST_B_E4H01Y_APL` | styler | AABB | captured |
+| `ST_B_F4H01Y_APL` | styler (ST_B_E4H01Y_APL with 46-byte records) | AABB | captured |
 | `S5MPC` | styler | AABB | captured |
 | `STUDIO_HOOD` | range hood | AABB | captured |
 | `WBEY3GT` | cooktop | AABB | captured |
