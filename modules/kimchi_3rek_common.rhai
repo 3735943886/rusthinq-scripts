@@ -7,10 +7,15 @@
 // ThinQ app's own choices captured with `rusthinqctl capture`) 상칸, 중칸 and 하칸 sent
 // 맛지킴 김치 (강) as 0, (중) as 1 and (약) as 2, and 하칸 sent 야채/과일 (강) as 3, (중) as 4,
 // (약) as 5; the unit echoed each in its 11 EC record and the app showed (중) for 1 and 4.
-// So its codes 0/1 and 3/4 are swapped against these tables (rok_code), in both directions.
-// Its compartment writes are this family's frame (index 1 top, 3 middle, 4 bottom), byte for
-// byte the app's. The 3/4 swap was seen on 하칸 only; 상칸's 냉장 and 중칸's 야채·과일 follow
-// the same pattern untested. Also captured on that unit from the ThinQ app, for this model only:
+// Its other codes differ from these tables too (냉동 10, 유산균 김치+ 11, 익힘 13, (강▲) 22,
+// (약▼) 21), so it has its own tables (rok_*_modes), with the app's names and order; each code
+// was chosen in the app on 2026-12-03 and echoed by the unit (유산균 김치+ and 익힘 on 상칸 only,
+// 중칸 assumed the same). Its compartment writes are this family's frame (index 1 top, 3 middle,
+// 4 bottom), byte for byte the app's, except that the 다목적 보관 modes (맥주/소주 46,
+// 우유/요거트 47, 주스/탄산/소스 48, 야채 샐러드 31 - the app's list on that unit, which the user
+// can edit) carry 04 where the others carry 00. The app lists only some modes at a time (in a
+// 냉장 mode just 냉장 and 다목적 보관); the driver offers them all. Also captured on that unit from
+// the ThinQ app, for this model only:
 //   [6] 원터치 탈취 (one_touch_deodorize): written with the same frame, index 6, 1 on / 0 off.
 //   [38] 제품 버튼음 (button_sound, 1 on): written with the same frame, index 38.
 //   [11] 야간 눈부심 방지 (night_glare_guard, read-only): 0 off, 2 sunset to sunrise, 3 a set
@@ -58,12 +63,38 @@ fn bottom_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (�
 // 3ROK2G03VI240SL2 has three compartments (no right one).
 fn three_compartment(ctx) { ctx.model_id() == "3ROK2G03VI240SL2" }
 
-// 3ROK2G03VI240SL2's wire code for a table code and back (its own inverse): 0/1 and 3/4 swap.
 fn night_glare_modes() { #{ "0": "off", "2": "sunset_to_sunrise", "3": "scheduled" } }
 
-fn rok_code(ctx, code) {
-    if !three_compartment(ctx) { return code; }
-    switch code { 0 => 1, 1 => 0, 3 => 4, 4 => 3, _ => code }
+// 3ROK2G03VI240SL2's own wire codes, as [code, name] in the ThinQ app's order and with its names
+// (each chosen in the app on one unit, 2026-12-03, and echoed in the 11 EC record).
+fn rok_kimchi() {
+    [[22, "맛지킴 김치 (강▲)"], [0, "맛지킴 김치 (강)"], [1, "맛지킴 김치 (중)"], [2, "맛지킴 김치 (약)"],
+     [21, "맛지킴 김치 (약▼)"]]
+}
+fn rok_top_modes() {
+    rok_kimchi() + [[3, "냉장 (강)"], [4, "냉장 (중)"], [5, "냉장 (약)"], [10, "냉동"], [11, "유산균 김치+"],
+                    [13, "익힘"], [46, "맥주/소주"], [47, "우유/요거트"], [48, "주스/탄산/소스"]]
+}
+fn rok_middle_modes() {
+    rok_kimchi() + [[3, "야채/과일 (강)"], [4, "야채/과일 (중)"], [5, "야채/과일 (약)"], [6, "구입 김치"],
+                    [11, "유산균 김치+"], [13, "익힘"], [31, "야채 샐러드"]]
+}
+fn rok_bottom_modes() { [[3, "야채/과일 (강)"], [4, "야채/과일 (중)"], [5, "야채/과일 (약)"]] }
+// 다목적 보관 modes: the app writes them with 04 before the code (00 for the others).
+fn rok_multi_purpose() { [31, 46, 47, 48] }
+
+fn pairs_table(pairs) {
+    let m = #{};
+    for e in pairs { m[e[0].to_string()] = e[1]; }
+    m
+}
+
+// The code table of compartment `which` ("left"/"top", "middle", "bottom") for this model.
+fn modes(ctx, which) {
+    if three_compartment(ctx) {
+        return pairs_table(switch which { "middle" => rok_middle_modes(), "bottom" => rok_bottom_modes(), _ => rok_top_modes() });
+    }
+    switch which { "middle" => middle_modes(), "bottom" => bottom_modes(), _ => left_modes() }
 }
 
 // The published name of a property: the three-compartment unit uses 3REK2G03VI200S_2's names.
@@ -95,6 +126,9 @@ fn descriptor(ctx) {
             renamed[name_of(ctx, k)] = p;
         }
         renamed.top_compartment.label = "Top compartment mode";
+        renamed.top_compartment.options = rok_top_modes().map(|e| e[1]);
+        renamed.middle_compartment.options = rok_middle_modes().map(|e| e[1]);
+        renamed.bottom_compartment.options = rok_bottom_modes().map(|e| e[1]);
         renamed.average_power = #{ type: "number", class: "power", series: "gauge", unit: "W",
                                    label: "Average power, last 15 min" };
         renamed.button_sound = #{ type: "binary", rw: true, category: "config", label: "Button sound" };
@@ -136,10 +170,10 @@ fn record(ctx, r) {
     // Alignment guard: the family constants must hold (the TS driver's rule).
     if r[0] != 0x02 || r[5] != 0xff { return; }
     il::publish_property(ctx, "available", "true");
-    mode(ctx, name_of(ctx, "left_compartment"), left_modes(), rok_code(ctx, r[1]));
+    mode(ctx, name_of(ctx, "left_compartment"), modes(ctx, "left"), r[1]);
     if !three_compartment(ctx) { mode(ctx, "right_compartment", left_modes(), r[2]); }
-    mode(ctx, "middle_compartment", middle_modes(), rok_code(ctx, r[3]));
-    mode(ctx, "bottom_compartment", bottom_modes(), rok_code(ctx, r[4]));
+    mode(ctx, "middle_compartment", modes(ctx, "middle"), r[3]);
+    mode(ctx, "bottom_compartment", modes(ctx, "bottom"), r[4]);
     il::publish_property(ctx, name_of(ctx, "one_touch_filter"), c::on_off(r[6]));
     il::publish_property(ctx, "door", c::on_off(r[8]));
     if three_compartment(ctx) {
@@ -158,10 +192,13 @@ fn mode(ctx, prop, table, raw) {
 }
 
 // The single-field write: constant header, then <record index> 00 <value>.
-fn write_field(ctx, index, value) {
+fn write_field(ctx, index, value) { write_field_flag(ctx, index, 0, value); }
+
+// The same frame with `flag` in place of the 00 (3ROK2G03VI240SL2's 다목적 보관 modes use 04).
+fn write_field_flag(ctx, index, flag, value) {
     let msg = hex_decode("f0e5000201ff0100");
     msg.push(index);
-    msg.push(0);
+    msg.push(flag);
     msg.push(value);
     ctx.send_raw(aabb_wrap(msg));
 }
@@ -169,15 +206,16 @@ fn write_field(ctx, index, value) {
 fn set_compartment(ctx, prop, table, index, value) {
     let code = t::code(table, value);
     if code == () { c::reject(ctx, prop, "unknown compartment mode"); return; }
-    write_field(ctx, index, rok_code(ctx, code));
+    let flag = if three_compartment(ctx) && rok_multi_purpose().contains(code) { 4 } else { 0 };
+    write_field_flag(ctx, index, flag, code);
 }
 
 fn set_property(ctx, prop, value) {
     if three_compartment(ctx) {
         switch prop {
-            "top_compartment" => set_compartment(ctx, prop, left_modes(), 1, value),
-            "middle_compartment" => set_compartment(ctx, prop, middle_modes(), 3, value),
-            "bottom_compartment" => set_compartment(ctx, prop, bottom_modes(), 4, value),
+            "top_compartment" => set_compartment(ctx, prop, modes(ctx, "top"), 1, value),
+            "middle_compartment" => set_compartment(ctx, prop, modes(ctx, "middle"), 3, value),
+            "bottom_compartment" => set_compartment(ctx, prop, modes(ctx, "bottom"), 4, value),
             "one_touch_deodorize" => write_field(ctx, 6, if c::to_bool(value) { 1 } else { 0 }),
             "button_sound" => write_field(ctx, 38, if c::to_bool(value) { 1 } else { 0 }),
             _ => { c::reject(ctx, prop, "unknown or read-only property"); }
