@@ -60,6 +60,18 @@ fn test_energy_is_read_from_the_report() {
     expect_eq(d.property("energy"), "577");
 }
 
+// Captured: four reports 15 minutes apart. The first field is always the total's step.
+fn test_the_average_power_is_the_last_15_minutes_times_4() {
+    let d = device();
+    let reports = [["aa0b103e000e024131d0bb", "56", "577"], ["aa0b103e000f025032c3bb", "60", "592"],
+                   ["aa0b103e000a025a33c9bb", "40", "602"], ["aa0b103e0013026d34ecbb", "76", "621"]];
+    for r in reports {
+        d.feed(r[0]);
+        expect_eq(d.property("average_power"), r[1]);
+        expect_eq(d.property("energy"), r[2]);
+    }
+}
+
 // Captured: the app's express freeze on, the template with [3] = 2 and no zone selector, and the
 // unit's record after it.
 fn test_express_freeze_writes_and_reads_as_the_app() {
@@ -95,6 +107,26 @@ fn test_smart_care_is_read_as_the_app_set_it() {
 }
 
 // The app keeps its own copy of 스마트케어+, so a write from here would leave it out of step.
+// Captured: lg_thinq's 청정 공기 필터 went auto and back to Smart safe storage with these records.
+fn test_the_fresh_air_filter_is_read_as_lg_thinq_showed_it() {
+    let d = device();
+    d.feed(eb());
+    expect_eq(d.property("fresh_air_filter"), "smart_on");
+    d.feed("aa8810ec0205040107ffff00010001ffffffffffff01ffffffffffffffff220101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff00780205040102ffff00010001ffffffffffff00ffffffffffffffff220101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff007861bb");
+    expect_eq(d.property("fresh_air_filter"), "auto");
+    d.feed("aa8810ec0205040102ffff00010001ffffffffffff00ffffffffffffffff220101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff00780205040107ffff00010001ffffffffffff01ffffffffffffffff220101ff02ffffffffffffffffff01ff00ffffffffffffffffffffffffffffffffffffffff007861bb");
+    expect_eq(d.property("fresh_air_filter"), "smart_on");
+}
+
+fn test_the_fresh_air_filter_is_read_only() {
+    let d = device();
+    d.start();
+    d.feed(eb());
+    let n = d.sent().len();
+    d.set("fresh_air_filter", "auto");
+    expect_eq(d.sent().len(), n);
+}
+
 fn test_smart_care_is_read_only() {
     let d = device();
     d.start();
