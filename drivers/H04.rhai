@@ -56,7 +56,8 @@ fn courses() {
     m
 }
 
-// H11's downloaded courses plus 젖병 케어 (baby bottle, 16) and 스팀 리프레시 (steam refresh, 9),
+// H11's downloaded courses plus 젖병 케어 (baby bottle, 16), 스팀 리프레시 (steam refresh, 9),
+// 플라스틱 (plastic, 12; H11's plastic wash is 15) and 취향 맞춤 (personalized, 14),
 // each read back with that code after the app put it into a slot and started it, and 상단 급속 (upper express, 1): started from the ThinQ app on
 // 2026-12-04 with F0 26 10 0B 00 00 00 20 00 and read back as downloaded course 1 (course byte 8,
 // 0:30). The app started it with opt4 0x20 where the driver's download cycle sends H11's 0x40;
@@ -64,31 +65,43 @@ fn downloads() {
     let m = h::downloads();
     m["1"] = "upper_express";
     m["9"] = "steam_refresh";
+    m["12"] = "plastic";
+    m["14"] = "personalized";
     m["16"] = "baby_bottle";
     m
 }
 
-// The app starts a downloaded course with course 0x0B and an opt3/opt4 pair of the course's own,
-// and the unit runs the installed course with that pair: nothing else was sent before each start
-// (2026-12-04, each started, stopped and its drain stopped):
-//   통살균 (13)          F0 26 10 0B 00 00 80 02 00   read back as downloaded 13, course byte 9
-//   상단 급속 (1)         F0 26 10 0B 00 00 00 20 00   read back as downloaded 1, course byte 8
-//   기름기 많은 식기 (5)   F0 26 10 0B 00 00 08 41 00   read back as downloaded 5, course byte 18
-//   냄비와 프라이팬 (2)    F0 26 10 0B 00 00 80 01 00   read back as downloaded 2, course byte 14
-//   젖병 케어 (16)        F0 26 10 0B 00 00 00 02 00   read back as downloaded 16, course byte 11
-//   스팀 리프레시 (9)      F0 26 10 0B 00 00 80 20 00   read back as downloaded 9, course byte 7
-// The pair is part of the course's definition: putting 냄비와 프라이팬 into the app's first slot
-// sent F0 25 03 00 0E 02 00 00 80 01 00 ... (course byte 14, downloaded code 2, then the same
-// pair), 젖병 케어 F0 25 03 00 0B 10 00 00 00 02 ... and 스팀 리프레시 (second slot)
-// F0 25 03 00 07 09 00 00 80 20 ..., so it follows the course, not its slot. 통살균 and 젖병 케어,
-// and 스팀 리프레시 and 상단 급속, differ only in opt3 0x80, so the pair looks like the course's default
-// options, which the unit matches against the installed courses. It is not derived from the
-// code, so only these six are offered, sent as the app sent them, and such a start means something only while that
-// course is installed on the unit. The staged options are not applied to them. H11's generic
-// download cycle start (opt4 0x40) is kept as it was and is not verified on this unit.
+// The app starts a downloaded course with course 0x0B and an opt3/opt4 pair, and the unit runs
+// the installed downloaded course whose options are that pair; nothing else is sent before the
+// start. Each course below was put into a slot from the ThinQ app (F0 25 03 00 <course byte>
+// <code> 00 00 <opt3> <opt4> ...), started, stopped and its drain stopped (2026-12-04); every start
+// carried the pair of its install and was read back with its code:
+//   code  course                course byte  pair    the app's default options
+//    1    상단 급속                  8         00 20
+//    2    냄비와 프라이팬            14         80 01
+//    3    유리 및 와인잔             18         80 58   스팀 on, 헹굼 3회
+//    4    고기류 구이                 2         08 41   살균 on, 열풍 40
+//    5    기름기 많은 식기           18         08 41
+//    6    단단하게 눌어붙은 식기     14         08 41   살균 on, 열풍 40
+//    7    생선 요리                   2         80 41   스팀 on, 열풍 40
+//    8    섬세                       18         00 40   all off
+//    9    스팀 리프레시               7         80 20
+//   10    헹굼전용                    6         00 40   열풍 off
+//   12    플라스틱                   11         00 42   열풍 60
+//   13    통살균                      9         80 02
+//   14    취향 맞춤                  11         00 40
+//   16    젖병 케어                  11         00 02
+// The pair is the course's options (opt3 0x80 스팀, 0x08 살균; opt4 bits 3-5 the extra rinses,
+// bits 0-1 열풍 1 = 40, 2 = 60; 0x40 and 0x20 not decoded), not an identifier: 고기류 구이, 기름기
+// 많은 식기 and 단단하게 눌어붙은 식기 share one, as do 섬세, 헹굼전용 and 취향 맞춤. A start therefore
+// means the course only while it is installed and no other installed course has the same pair;
+// with two such courses installed, which one the unit runs is not known. Each course is sent with
+// the app's default pair; the staged options are not applied. H11's generic download cycle start
+// (opt4 0x40) is kept as it was and is not verified on this unit.
 fn download_starts() {
-    #{ "13": [0x80, 0x02], "1": [0x00, 0x20], "5": [0x08, 0x41], "2": [0x80, 0x01], "16": [0x00, 0x02],
-       "9": [0x80, 0x20] }
+    #{ "1": [0x00, 0x20], "2": [0x80, 0x01], "3": [0x80, 0x58], "4": [0x08, 0x41], "5": [0x08, 0x41],
+       "6": [0x08, 0x41], "7": [0x80, 0x41], "8": [0x00, 0x40], "9": [0x80, 0x20], "10": [0x00, 0x40],
+       "12": [0x00, 0x42], "13": [0x80, 0x02], "14": [0x00, 0x40], "16": [0x00, 0x02] }
 }
 
 // The courses offered to start: the course table's, then the captured downloaded ones. 통살균 has

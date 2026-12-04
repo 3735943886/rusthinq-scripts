@@ -302,12 +302,17 @@ fn test_upper_express_reads_as_the_app_showed_it() {
 }
 
 // 2026-12-04: 상단 급속 (22:27), 통살균 and 기름기 많은 식기 (22:36) and 냄비와 프라이팬 (22:39,
-// after the app put it into its first slot) 젖병 케어 (22:43) and 스팀 리프레시 (22:44, second slot) started from the ThinQ
+// after the app put it into its first slot) 젖병 케어 (22:43) 스팀 리프레시 (22:44, second slot) and eight more
+// put into the third slot from ThinQ web (22:47-22:53) started from the ThinQ
 // app; each frame is the app's own.
 fn test_downloaded_courses_start_as_the_app_starts_them() {
     for c in [["machine_clean", "AA0DF026100B00008002003FBB"], ["upper_express", "AA0DF026100B00000020005DBB"],
               ["greasy_tableware", "AA0DF026100B000008410064BB"], ["pots_and_pans", "AA0DF026100B00008001003CBB"],
-              ["baby_bottle", "AA0DF026100B0000000200BFBB"], ["steam_refresh", "AA0DF026100B0000802000DDBB"]] {
+              ["baby_bottle", "AA0DF026100B0000000200BFBB"], ["steam_refresh", "AA0DF026100B0000802000DDBB"],
+              ["glassware_and_wine_glasses", "AA0DF026100B000080580095BB"], ["grilled_meat", "AA0DF026100B000008410064BB"],
+              ["dishes_with_baked_on_food", "AA0DF026100B000008410064BB"], ["fish_dishes", "AA0DF026100B0000804100FCBB"],
+              ["delicate", "AA0DF026100B00000040007DBB"], ["rinse_only", "AA0DF026100B00000040007DBB"],
+              ["plastic", "AA0DF026100B00000042007FBB"], ["personalized", "AA0DF026100B00000040007DBB"]] {
         let d = device();
         d.start();
         d.feed(armed());
@@ -344,4 +349,16 @@ fn test_steam_refresh_reads_as_the_app_showed_it() {
     let d = device();
     d.feed(steam_refresh_running());
     expect_props(d, #{ status: "running", process: "rinsing", course: "steam_refresh" });
+}
+
+// 2026-12-04, 22:52:48 and 22:53:33: 플라스틱 (downloaded 12) and 취향 맞춤 (downloaded 14) running.
+fn plastic_running() { "AA6232EC001801000002210B0102210000500002016B964000E20C0A000C10090C000C0103CE003E0103CE003E0103CE003E001802020002210B0102210000500002016B964000E20C0A000C10090C000C0103CE003E0103CE003E0103CE003EA0BB" }
+fn personalized_running() { "AA6232EC001801000001020B0101020000500002014B964000E20E0A000E10090E000C0103CE003E0103CE003E0103CE003E001802020001020B0101020000500002014B964000E20E0A000E10090E000C0103CE003E0103CE003E0103CE003E14BB" }
+
+fn test_plastic_and_personalized_read_as_the_app_showed_them() {
+    let d = device();
+    d.feed(plastic_running());
+    expect_props(d, #{ status: "running", course: "plastic" });
+    d.feed(personalized_running());
+    expect_props(d, #{ status: "running", course: "personalized" });
 }
