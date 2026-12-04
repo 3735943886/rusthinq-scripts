@@ -59,12 +59,35 @@ fn courses() {
 // H11's downloaded courses plus 상단 급속 (upper express, 1): started from the ThinQ app on
 // 2026-12-04 with F0 26 10 0B 00 00 00 20 00 and read back as downloaded course 1 (course byte 8,
 // 0:30). The app started it with opt4 0x20 where the driver's download cycle sends H11's 0x40;
-// it was the second of the three downloaded courses the app lists, so the high nibble may pick
-// the slot, but one capture does not show that, and the driver's start is left as it was.
 fn downloads() {
     let m = h::downloads();
     m["1"] = "upper_express";
     m
+}
+
+// The app starts a downloaded course with course 0x0B and opt3/opt4 bytes of the course's own,
+// and the unit runs the course those bytes name: nothing else was sent before each start
+// (2026-12-04, three downloaded courses, each started, stopped and its drain stopped):
+//   통살균 (13)          F0 26 10 0B 00 00 80 02 00   read back as downloaded 13
+//   상단 급속 (1)         F0 26 10 0B 00 00 00 20 00   read back as downloaded 1
+//   기름기 많은 식기 (5)   F0 26 10 0B 00 00 08 41 00   read back as downloaded 5
+// No rule ties the bytes to the course (they are not the course code or its place in the app's
+// list, which the user can change), so only these three are offered, sent as the app sent them,
+// and only while the course is installed on the unit does such a start mean anything. The staged
+// options are not applied to them. H11's generic download cycle start (opt4 0x40) is kept as it
+// was and is not verified on this unit.
+fn download_starts() { #{ "13": [0x80, 0x02], "1": [0x00, 0x20], "5": [0x08, 0x41] } }
+
+// The courses offered to start: the course table's, then the captured downloaded ones. 통살균 has
+// the same name as H11's machine clean course (9), which this unit's app does not list; that name
+// now starts the downloaded 통살균 as the app does.
+fn startable_courses() {
+    let o = t::options(courses()).filter(|n| n != "off");
+    for k in download_starts().keys() {
+        let n = t::name(downloads(), k.parse_int());
+        if !o.contains(n) { o.push(n); }
+    }
+    o
 }
 
 fn remote_modes() { #{ "1": "one_time", "2": "permanent", "3": "off" } }
@@ -86,7 +109,7 @@ fn descriptor(ctx) {
     let course_options = t::options(courses());
     for n in t::options(downloads()) { if !course_options.contains(n) { course_options.push(n); } }
     let props = w::props(course_options);
-    props += w::control_props(t::options(courses()).filter(|n| n != "off"));
+    props += w::control_props(startable_courses());
     let level = #{ type: "number", rw: true, min: 0, max: 4, step: 1, category: "config" };
     let config = #{ type: "select", rw: true, category: "config" };
     props += #{
@@ -232,7 +255,14 @@ fn set_property(ctx, prop, value) {
         "target_course" | "target_high_temp" | "target_extra_dry" | "target_steam" => w::set_target(ctx, prop, value),
         "target_delay" | "target_extra_rinse" => w::set_target(ctx, prop, c::to_number(value).to_int().to_string()),
         "start_course" => {
-            let course = t::code(courses(), w::target(ctx, "target_course", "auto"));
+            let name = w::target(ctx, "target_course", "auto");
+            for k in download_starts().keys() {
+                if t::name(downloads(), k.parse_int()) == name {
+                    let b = download_starts()[k];
+                    return w::start_course(ctx, 0x0b, b[0], b[1]);
+                }
+            }
+            let course = t::code(courses(), name);
             let opt3 = w::opt(ctx, "target_steam", 0x80) | w::opt(ctx, "target_high_temp", 0x08)
                      | w::opt(ctx, "target_extra_dry", 0x04);
             let opt4 = w::target(ctx, "target_extra_rinse", "0").parse_int() << 3;

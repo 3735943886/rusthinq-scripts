@@ -300,3 +300,28 @@ fn test_upper_express_reads_as_the_app_showed_it() {
     expect_props(d, #{ status: "running", process: "washing", course: "upper_express", remaining_time: "30" });
     expect_eq(d.script_error(), ());
 }
+
+// 2026-12-04, 22:36: 통살균 and 기름기 많은 식기 (downloaded courses) started from the ThinQ app;
+// with 상단 급속 at 22:27, each start frame is the app's own.
+fn test_downloaded_courses_start_as_the_app_starts_them() {
+    for c in [["machine_clean", "AA0DF026100B00008002003FBB"], ["upper_express", "AA0DF026100B00000020005DBB"],
+              ["greasy_tableware", "AA0DF026100B000008410064BB"]] {
+        let d = device();
+        d.start();
+        d.feed(armed());
+        d.set("target_course", c[0]);
+        d.set("target_steam", "true");
+        let n = d.sent().len();
+        d.set("start_course", "");
+        expect_eq(d.sent().len(), n + 1);
+        expect_eq(hex_encode_upper(d.sent()[n]), c[1]);
+    }
+}
+
+fn test_the_captured_downloaded_courses_can_be_staged() {
+    let d = device();
+    d.start();
+    d.set("target_course", "greasy_tableware");
+    expect_eq(d.event("reject"), ());
+    expect_props(d, #{ target_course: "greasy_tableware" });
+}
