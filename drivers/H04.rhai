@@ -56,11 +56,11 @@ fn courses() {
     m
 }
 
-// H11's downloaded courses plus 젖병 케어 (baby bottle, 16), 스팀 리프레시 (steam refresh, 9),
-// 플라스틱 (plastic, 12; H11's plastic wash is 15) and 취향 맞춤 (personalized, 14),
-// each read back with that code after the app put it into a slot and started it, and 상단 급속 (upper express, 1): started from the ThinQ app on
-// 2026-12-04 with F0 26 10 0B 00 00 00 20 00 and read back as downloaded course 1 (course byte 8,
-// 0:30). The app started it with opt4 0x20 where the driver's download cycle sends H11's 0x40;
+// H11's downloaded courses plus 상단 급속 (upper express, 1), 스팀 리프레시 (steam refresh, 9),
+// 플라스틱 (plastic, 12; H11's plastic wash is 15), 취향 맞춤 (personalized, 14) and 젖병 케어
+// (baby bottle, 16), each read back with that code after the app put it into a slot and started
+// it (2026-12-04). 상단 급속 was started with F0 26 10 0B 00 00 00 20 00 (course byte 8, 0:30):
+// opt4 0x20, where H11's download cycle start sends 0x40; see download_starts().
 fn downloads() {
     let m = h::downloads();
     m["1"] = "upper_express";
