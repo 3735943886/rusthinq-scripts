@@ -330,6 +330,7 @@ fn test_a_reload_keeps_the_staged_cook() {
 fn test_staged_numbers_are_published_whole() {
     let d = armed_device();
     d.set("target_cook_temperature", "200");
+    d.set("target_cook_mode", "defrost");
     d.set("target_defrost_weight", "0.5");
     expect_props(d, #{ target_cook_temperature: "200", target_defrost_weight: "0.5" });
 }
@@ -353,4 +354,35 @@ fn test_an_unknown_cook_mode_is_named_by_its_code() {
     body[2 + 95 + 5] = 0x08;
     d.feed(a::framed(body));
     expect_props(d, #{ cook_mode: "unknown_8", oven_state: "cooking" });
+}
+
+// Home Assistant offers a staged value only for the modes that take it.
+fn test_staged_values_require_a_mode_that_takes_them() {
+    let d = armed_device();
+    let p = runtime::descriptor(d).props;
+    expect_eq(p.target_cook_temperature.requires["in"], ["oven", "steam_oven", "dehydrate", "air_fry", "air_sous_vide"]);
+    expect_eq(p.target_microwave_power.requires["in"], ["microwave", "steam_microwave"]);
+    expect_eq(p.target_defrost_weight.requires["in"], ["defrost"]);
+    expect(!p.target_cook_time.requires["in"].contains("defrost"), "defrost takes no time");
+    d.set("target_cook_mode", "ferment");
+    d.set("target_cook_temperature", "40");
+    expect(d.event("reject").contains("requires_unmet"), "fermentation takes no temperature");
+    expect_props(d, #{ target_cook_temperature: "180" });
+}
+
+// A mode change replaces a staged temperature or time the new mode cannot take.
+fn test_a_mode_change_fits_the_staged_cook_to_the_mode() {
+    let d = armed_device();
+    // 180 C is too hot for dehydrating; 10 minutes is a time it takes, so it stays.
+    d.set("target_cook_mode", "dehydrate");
+    expect_props(d, #{ target_cook_temperature: "40", target_cook_time: "600" });
+    d.set("target_cook_mode", "air_sous_vide");
+    expect_props(d, #{ target_cook_temperature: "40" });
+    d.set("target_cook_mode", "oven");
+    expect_props(d, #{ target_cook_temperature: "180", target_cook_time: "600" });
+    d.set("target_cook_time", "130");
+    d.set("target_cook_mode", "air_fry");
+    expect_props(d, #{ target_cook_time: "130" });
+    d.set("target_cook_mode", "ferment");
+    expect_props(d, #{ target_cook_time: "1800" });
 }

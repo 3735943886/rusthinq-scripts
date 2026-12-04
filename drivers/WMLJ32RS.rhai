@@ -49,6 +49,10 @@
 //
 // The staged cook (target_*) lives in driver state: a reload keeps it, a reconnect resets it
 // to the defaults below, which `start` publishes so Home Assistant shows what a start sends.
+// Each staged value `requires` a mode that takes it (no temperature for fermentation, no
+// time for defrost, ...), so Home Assistant offers only the ones the chosen mode uses, and
+// a mode change replaces a staged temperature or time the new mode cannot take with its app
+// default.
 //
 // 40 3E <a16> <b16> comes at the end or cancel of a cook; b is the cook's energy in Wh (a
 // 10 s oven cook: 5, an 18 s one: 9; a and b were equal in every capture; the frame ends with
@@ -87,19 +91,33 @@ fn volume_names() { #{ "0": "mute", "1": "low", "3": "high" } }
 
 fn standby_names() { #{ "0": "in_use", "1": "standby" } }
 
-// What each startable mode takes. temp: [min, max, step] or (); time: [max s, step s] or ().
+// What each startable mode takes. temp: [min, max, step, app default] or (); time: [max s,
+// step s, app default s] or (). The defaults are what the app's pickers open at (the oven
+// family's 10 s is raised to 10 minutes).
 fn modes() {
-    let microwave = #{ op: 0x20, power: true, time: [5400, 10] };
-    let hot = #{ op: 0x25, temp: [100, 230, 5], time: [5400, 10] };
-    let long = #{ op: 0x25, time: [32400, 300] };
+    let microwave = #{ op: 0x20, power: true, time: [5400, 10, 60] };
+    let hot = #{ op: 0x25, temp: [100, 230, 5, 180], time: [5400, 10, 600] };
+    let long = #{ op: 0x25, time: [32400, 300, 1800] };
     #{
         "1": microwave, "2": microwave, "21": #{ op: 0x20, weight: true },
-        "3": #{ op: 0x25, time: [5400, 10] }, "6": #{ op: 0x25, time: [5400, 10] },
+        "3": #{ op: 0x25, time: [5400, 10, 1200] }, "6": #{ op: 0x25, time: [5400, 10, 600] },
         "4": hot, "5": hot, "11": hot,
-        "7": long + #{ temp: [40, 90, 10] }, "13": long + #{ temp: [40, 90, 1] },
+        "7": #{ op: 0x25, temp: [40, 90, 10, 40], time: [32400, 300, 21600] },
+        "13": #{ op: 0x25, temp: [40, 90, 1, 60], time: [32400, 300, 7200] },
         "9": long, "10": long
     }
 }
+
+// The startable modes (names, in code order) that take `key`: a staged value of that kind is
+// offered in Home Assistant only while one of them is the mode to start.
+fn modes_with(key) {
+    let m = mode_names();
+    startable().filter(|n| modes()[t::code(m, n).to_string()][key] != ())
+}
+
+fn in_range(v, lim) { v >= lim[0] && v <= lim[1] && (v - lim[0]) % lim[2] == 0 }
+
+fn time_ok(s, lim) { s >= lim[1] && s <= lim[0] && s % lim[1] == 0 }
 
 // A text property: a code the table lacks reads unknown_<n> rather than a guessed name.
 fn name(table, v) { t::name(table, v) ?? ("unknown_" + v.to_string()) }
@@ -139,13 +157,17 @@ fn descriptor(ctx) {
                          category: "config", label: l.alarm_volume },
         target_cook_mode: #{ type: "select", rw: true, options: startable(), label: l.target_cook_mode },
         target_cook_temperature: #{ type: "number", rw: true, min: 40, max: 230, step: 1,
-                                    unit: "°C", label: l.target_cook_temperature },
+                                    unit: "°C", label: l.target_cook_temperature,
+                                    requires: #{ prop: "target_cook_mode", "in": modes_with("temp") } },
         target_cook_time: #{ type: "number", rw: true, min: 10, max: 32400, step: 10,
-                             unit: "s", label: l.target_cook_time },
+                             unit: "s", label: l.target_cook_time,
+                             requires: #{ prop: "target_cook_mode", "in": modes_with("time") } },
         target_microwave_power: #{ type: "number", rw: true, min: 300, max: 1000, step: 100,
-                                   unit: "W", label: l.target_microwave_power },
+                                   unit: "W", label: l.target_microwave_power,
+                                   requires: #{ prop: "target_cook_mode", "in": modes_with("power") } },
         target_defrost_weight: #{ type: "number", rw: true, min: 0.2, max: 1.2, step: 0.1,
-                                  unit: "kg", label: l.target_defrost_weight },
+                                  unit: "kg", label: l.target_defrost_weight,
+                                  requires: #{ prop: "target_cook_mode", "in": modes_with("weight") } },
         start_cook: #{ type: "trigger", label: l.start_cook },
         cancel: #{ type: "trigger", label: l.cancel }
     };
@@ -267,7 +289,7 @@ fn start_cook(ctx) {
     if spec.temp != () {
         let t = target(ctx, "target_cook_temperature").parse_float().to_int();
         let lim = spec.temp;
-        if t < lim[0] || t > lim[1] || (t - lim[0]) % lim[2] != 0 {
+        if !in_range(t, lim) {
             return c::reject(ctx, "start_cook", mode_name + " takes " + lim[0] + "-" + lim[1]
                              + " C in steps of " + lim[2]);
         }
@@ -283,7 +305,7 @@ fn start_cook(ctx) {
     if spec.time != () {
         let s = target(ctx, "target_cook_time").parse_float().to_int();
         let lim = spec.time;
-        if s < lim[1] || s > lim[0] || s % lim[1] != 0 {
+        if !time_ok(s, lim) {
             return c::reject(ctx, "start_cook", mode_name + " takes up to " + lim[0]
                              + " s in steps of " + lim[1]);
         }
@@ -294,6 +316,24 @@ fn start_cook(ctx) {
     let msg = [0x43, spec.op, 0x18];
     msg += cmd;
     send(ctx, "start_cook", msg);
+}
+
+fn stage(ctx, prop, v) {
+    ctx.state_set(prop, v);
+    il::publish_property(ctx, prop, v);
+}
+
+// A staged temperature or time the new mode cannot take is set to that mode's app default,
+// so a start after a mode change does not fail on a value Home Assistant no longer offers.
+fn fit_to_mode(ctx, mode_name) {
+    let spec = modes()[t::code(mode_names(), mode_name).to_string()];
+    if spec == () { return; }
+    if spec.temp != () && !in_range(target(ctx, "target_cook_temperature").parse_float().to_int(), spec.temp) {
+        stage(ctx, "target_cook_temperature", spec.temp[3].to_string());
+    }
+    if spec.time != () && !time_ok(target(ctx, "target_cook_time").parse_float().to_int(), spec.time) {
+        stage(ctx, "target_cook_time", spec.time[2].to_string());
+    }
 }
 
 fn set_property(ctx, prop, value) {
@@ -307,8 +347,8 @@ fn set_property(ctx, prop, value) {
             // il_common gives numbers as floats ("180.0"); keep whole ones whole.
             let n = c::to_number(value);
             let v = if n != () && n == n.floor() { n.to_int().to_string() } else { value };
-            ctx.state_set(prop, v);
-            il::publish_property(ctx, prop, v);
+            stage(ctx, prop, v);
+            if prop == "target_cook_mode" { fit_to_mode(ctx, v); }
         }
         _ => c::reject(ctx, prop, "unknown or read-only property")
     }
