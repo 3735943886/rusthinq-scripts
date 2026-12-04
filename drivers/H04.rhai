@@ -46,6 +46,27 @@ import "dishwasher_h11_common" as h;
 import "table_common" as t;
 import "il_common" as il;
 
+// H11's courses plus 건조단독 (dry only, 15): chosen in the ThinQ app on 2026-12-04, started with
+// F0 26 10 0F 00 00 00 02 00 (opt4 02, where the other captured starts carry 00) and read back
+// as course 15 with phase 4 (drying) and a 1:00 time. This unit's app lists 자동, 강력, 일반,
+// 건조단독, 조용 and 1시간; H11's express (8) and machine clean (9) are kept from its table.
+fn courses() {
+    let m = h::courses();
+    m["15"] = "dry_only";
+    m
+}
+
+// H11's downloaded courses plus 상단 급속 (upper express, 1): started from the ThinQ app on
+// 2026-12-04 with F0 26 10 0B 00 00 00 20 00 and read back as downloaded course 1 (course byte 8,
+// 0:30). The app started it with opt4 0x20 where the driver's download cycle sends H11's 0x40;
+// it was the second of the three downloaded courses the app lists, so the high nibble may pick
+// the slot, but one capture does not show that, and the driver's start is left as it was.
+fn downloads() {
+    let m = h::downloads();
+    m["1"] = "upper_express";
+    m
+}
+
 fn remote_modes() { #{ "1": "one_time", "2": "permanent", "3": "off" } }
 fn storage_times() { #{ "0": "off", "1": "1h", "2": "2h", "3": "3h", "4": "4h" } }
 fn interior_lights() { #{ "0": "off", "1": "dim", "2": "bright" } }
@@ -62,10 +83,10 @@ fn switches() {
 }
 
 fn descriptor(ctx) {
-    let course_options = t::options(h::courses());
-    for n in t::options(h::downloads()) { if !course_options.contains(n) { course_options.push(n); } }
+    let course_options = t::options(courses());
+    for n in t::options(downloads()) { if !course_options.contains(n) { course_options.push(n); } }
     let props = w::props(course_options);
-    props += w::control_props(t::options(h::courses()).filter(|n| n != "off"));
+    props += w::control_props(t::options(courses()).filter(|n| n != "off"));
     let level = #{ type: "number", rw: true, min: 0, max: 4, step: 1, category: "config" };
     let config = #{ type: "select", rw: true, category: "config" };
     props += #{
@@ -143,7 +164,7 @@ fn on_data(ctx, data) {
     }
     il::publish_property(ctx, "door", c::bit(p[11], 0x02));
     il::publish_property(ctx, "power", if on { "true" } else { "false" });
-    let course = if p[20] != 0 { t::name(h::downloads(), p[20]) } else { t::name(h::courses(), p[5]) };
+    let course = if p[20] != 0 { t::name(downloads(), p[20]) } else { t::name(courses(), p[5]) };
     c::pub_name(ctx, "course", course);
     if on { il::publish_property(ctx, "initial_time", w::minutes(p, 3).to_string()); }
     else { il::publish_absent(ctx, "initial_time"); }
@@ -211,11 +232,13 @@ fn set_property(ctx, prop, value) {
         "target_course" | "target_high_temp" | "target_extra_dry" | "target_steam" => w::set_target(ctx, prop, value),
         "target_delay" | "target_extra_rinse" => w::set_target(ctx, prop, c::to_number(value).to_int().to_string()),
         "start_course" => {
-            let course = t::code(h::courses(), w::target(ctx, "target_course", "auto"));
+            let course = t::code(courses(), w::target(ctx, "target_course", "auto"));
             let opt3 = w::opt(ctx, "target_steam", 0x80) | w::opt(ctx, "target_high_temp", 0x08)
                      | w::opt(ctx, "target_extra_dry", 0x04);
             let opt4 = w::target(ctx, "target_extra_rinse", "0").parse_int() << 3;
-            w::start_course(ctx, course, opt3, if course == 0x0b { opt4 | 0x40 } else { opt4 });
+            // Download cycle carries 0x40 (H11), dry only 0x02 (the app's start of it).
+            let extra = switch course { 0x0b => 0x40, 0x0f => 0x02, _ => 0 };
+            w::start_course(ctx, course, opt3, opt4 | extra);
         }
         _ => c::reject(ctx, prop, "unknown or read-only property")
     }

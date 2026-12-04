@@ -264,3 +264,39 @@ fn test_reconnect_restores_availability() {
     expect_eq(d.property("available"), "true");
     expect_eq(d.script_error(), ());
 }
+
+// 2026-12-04, 22:25-22:26: 건조단독 chosen and started in the ThinQ app, stopped, then the drain
+// stopped (F0 26 11 twice). The unit read it back as course 15.
+fn dry_only_started() { "AA6232EC00180100000219120002190000508002015B964000E2000A000D0D010500080103CE003E0103CE003E0103CE003E001802040001000F0001000000500002016B964000E2000A000D0D010500080103CE003E0103CE003E0103CE003E8FBB" }
+fn dry_only_idle() { "AA6232EC00180263000100000000010000500002014B944000E2000A000D0D010500080103CE003E0103CE003E0103CE003E001801000001000F0001000000500002016B964000E2000A000D0D010500080103CE003E0103CE003E0103CE003E34BB" }
+
+fn test_dry_only_reads_as_the_app_showed_it() {
+    let d = device();
+    d.feed(dry_only_started());
+    expect_props(d, #{ status: "running", process: "drying", course: "dry_only", initial_time: "60" });
+    d.feed(dry_only_idle());
+    expect_props(d, #{ status: "ready", course: "dry_only" });
+    expect_eq(d.script_error(), ());
+}
+
+fn test_dry_only_starts_as_the_app_starts_it() {
+    let d = device();
+    d.start();
+    d.feed(armed());
+    d.set("target_course", "dry_only");
+    let n = d.sent().len();
+    d.set("start_course", "");
+    expect_eq(d.sent().len(), n + 1);
+    expect_eq(hex_encode_upper(d.sent()[n]), "AA0DF026100F0000000200BBBB");
+}
+
+// 2026-12-04, 22:28:00: 상단 급속 (a downloaded course) started from the ThinQ app; the unit's
+// answer to the status query reads downloaded course 1.
+fn upper_express_running() { "AA3432EB0018020200001E0801001E0000500002014B964000E2010A00010D0105000A0103CE003E0103CE003E0103CE003E5EBB" }
+
+fn test_upper_express_reads_as_the_app_showed_it() {
+    let d = device();
+    d.feed(upper_express_running());
+    expect_props(d, #{ status: "running", process: "washing", course: "upper_express", remaining_time: "30" });
+    expect_eq(d.script_error(), ());
+}
