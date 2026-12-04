@@ -65,18 +65,22 @@ fn downloads() {
     m
 }
 
-// The app starts a downloaded course with course 0x0B and opt3/opt4 bytes of the course's own,
-// and the unit runs the course those bytes name: nothing else was sent before each start
-// (2026-12-04, three downloaded courses, each started, stopped and its drain stopped):
-//   통살균 (13)          F0 26 10 0B 00 00 80 02 00   read back as downloaded 13
-//   상단 급속 (1)         F0 26 10 0B 00 00 00 20 00   read back as downloaded 1
-//   기름기 많은 식기 (5)   F0 26 10 0B 00 00 08 41 00   read back as downloaded 5
-// No rule ties the bytes to the course (they are not the course code or its place in the app's
-// list, which the user can change), so only these three are offered, sent as the app sent them,
-// and only while the course is installed on the unit does such a start mean anything. The staged
-// options are not applied to them. H11's generic download cycle start (opt4 0x40) is kept as it
-// was and is not verified on this unit.
-fn download_starts() { #{ "13": [0x80, 0x02], "1": [0x00, 0x20], "5": [0x08, 0x41] } }
+// The app starts a downloaded course with course 0x0B and an opt3/opt4 pair of the course's own,
+// and the unit runs the installed course with that pair: nothing else was sent before each start
+// (2026-12-04, each started, stopped and its drain stopped):
+//   통살균 (13)          F0 26 10 0B 00 00 80 02 00   read back as downloaded 13, course byte 9
+//   상단 급속 (1)         F0 26 10 0B 00 00 00 20 00   read back as downloaded 1, course byte 8
+//   기름기 많은 식기 (5)   F0 26 10 0B 00 00 08 41 00   read back as downloaded 5, course byte 18
+//   냄비와 프라이팬 (2)    F0 26 10 0B 00 00 80 01 00   read back as downloaded 2, course byte 14
+// The pair is part of the course's definition: putting 냄비와 프라이팬 into the app's first slot
+// sent F0 25 03 00 0E 02 00 00 80 01 00 ... (course byte 14, downloaded code 2, then the same
+// pair), so it follows the course, not its slot. It is not derived from the code, so only these
+// four are offered, sent as the app sent them, and such a start means something only while that
+// course is installed on the unit. The staged options are not applied to them. H11's generic
+// download cycle start (opt4 0x40) is kept as it was and is not verified on this unit.
+fn download_starts() {
+    #{ "13": [0x80, 0x02], "1": [0x00, 0x20], "5": [0x08, 0x41], "2": [0x80, 0x01] }
+}
 
 // The courses offered to start: the course table's, then the captured downloaded ones. 통살균 has
 // the same name as H11's machine clean course (9), which this unit's app does not list; that name

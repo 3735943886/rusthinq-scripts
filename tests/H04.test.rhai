@@ -301,11 +301,11 @@ fn test_upper_express_reads_as_the_app_showed_it() {
     expect_eq(d.script_error(), ());
 }
 
-// 2026-12-04, 22:36: 통살균 and 기름기 많은 식기 (downloaded courses) started from the ThinQ app;
-// with 상단 급속 at 22:27, each start frame is the app's own.
+// 2026-12-04: 상단 급속 (22:27), 통살균 and 기름기 많은 식기 (22:36) and 냄비와 프라이팬 (22:39,
+// after the app put it into its first slot) started from the ThinQ app; each frame is the app's own.
 fn test_downloaded_courses_start_as_the_app_starts_them() {
     for c in [["machine_clean", "AA0DF026100B00008002003FBB"], ["upper_express", "AA0DF026100B00000020005DBB"],
-              ["greasy_tableware", "AA0DF026100B000008410064BB"]] {
+              ["greasy_tableware", "AA0DF026100B000008410064BB"], ["pots_and_pans", "AA0DF026100B00008001003CBB"]] {
         let d = device();
         d.start();
         d.feed(armed());
