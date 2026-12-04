@@ -56,12 +56,15 @@ fn courses() {
     m
 }
 
-// H11's downloaded courses plus 상단 급속 (upper express, 1): started from the ThinQ app on
+// H11's downloaded courses plus 젖병 케어 (baby bottle, 16) and 스팀 리프레시 (steam refresh, 9),
+// each read back with that code after the app put it into a slot and started it, and 상단 급속 (upper express, 1): started from the ThinQ app on
 // 2026-12-04 with F0 26 10 0B 00 00 00 20 00 and read back as downloaded course 1 (course byte 8,
 // 0:30). The app started it with opt4 0x20 where the driver's download cycle sends H11's 0x40;
 fn downloads() {
     let m = h::downloads();
     m["1"] = "upper_express";
+    m["9"] = "steam_refresh";
+    m["16"] = "baby_bottle";
     m
 }
 
@@ -72,14 +75,20 @@ fn downloads() {
 //   상단 급속 (1)         F0 26 10 0B 00 00 00 20 00   read back as downloaded 1, course byte 8
 //   기름기 많은 식기 (5)   F0 26 10 0B 00 00 08 41 00   read back as downloaded 5, course byte 18
 //   냄비와 프라이팬 (2)    F0 26 10 0B 00 00 80 01 00   read back as downloaded 2, course byte 14
+//   젖병 케어 (16)        F0 26 10 0B 00 00 00 02 00   read back as downloaded 16, course byte 11
+//   스팀 리프레시 (9)      F0 26 10 0B 00 00 80 20 00   read back as downloaded 9, course byte 7
 // The pair is part of the course's definition: putting 냄비와 프라이팬 into the app's first slot
 // sent F0 25 03 00 0E 02 00 00 80 01 00 ... (course byte 14, downloaded code 2, then the same
-// pair), so it follows the course, not its slot. It is not derived from the code, so only these
-// four are offered, sent as the app sent them, and such a start means something only while that
+// pair), 젖병 케어 F0 25 03 00 0B 10 00 00 00 02 ... and 스팀 리프레시 (second slot)
+// F0 25 03 00 07 09 00 00 80 20 ..., so it follows the course, not its slot. 통살균 and 젖병 케어,
+// and 스팀 리프레시 and 상단 급속, differ only in opt3 0x80, so the pair looks like the course's default
+// options, which the unit matches against the installed courses. It is not derived from the
+// code, so only these six are offered, sent as the app sent them, and such a start means something only while that
 // course is installed on the unit. The staged options are not applied to them. H11's generic
 // download cycle start (opt4 0x40) is kept as it was and is not verified on this unit.
 fn download_starts() {
-    #{ "13": [0x80, 0x02], "1": [0x00, 0x20], "5": [0x08, 0x41], "2": [0x80, 0x01] }
+    #{ "13": [0x80, 0x02], "1": [0x00, 0x20], "5": [0x08, 0x41], "2": [0x80, 0x01], "16": [0x00, 0x02],
+       "9": [0x80, 0x20] }
 }
 
 // The courses offered to start: the course table's, then the captured downloaded ones. 통살균 has

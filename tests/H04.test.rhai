@@ -302,10 +302,12 @@ fn test_upper_express_reads_as_the_app_showed_it() {
 }
 
 // 2026-12-04: 상단 급속 (22:27), 통살균 and 기름기 많은 식기 (22:36) and 냄비와 프라이팬 (22:39,
-// after the app put it into its first slot) started from the ThinQ app; each frame is the app's own.
+// after the app put it into its first slot) 젖병 케어 (22:43) and 스팀 리프레시 (22:44, second slot) started from the ThinQ
+// app; each frame is the app's own.
 fn test_downloaded_courses_start_as_the_app_starts_them() {
     for c in [["machine_clean", "AA0DF026100B00008002003FBB"], ["upper_express", "AA0DF026100B00000020005DBB"],
-              ["greasy_tableware", "AA0DF026100B000008410064BB"], ["pots_and_pans", "AA0DF026100B00008001003CBB"]] {
+              ["greasy_tableware", "AA0DF026100B000008410064BB"], ["pots_and_pans", "AA0DF026100B00008001003CBB"],
+              ["baby_bottle", "AA0DF026100B0000000200BFBB"], ["steam_refresh", "AA0DF026100B0000802000DDBB"]] {
         let d = device();
         d.start();
         d.feed(armed());
@@ -324,4 +326,22 @@ fn test_the_captured_downloaded_courses_can_be_staged() {
     d.set("target_course", "greasy_tableware");
     expect_eq(d.event("reject"), ());
     expect_props(d, #{ target_course: "greasy_tableware" });
+}
+
+// 2026-12-04, 22:43:47: 젖병 케어 (downloaded 16) running after the app started it.
+fn baby_bottle_running() { "AA6232EC001801000001380B0101380000500002016B964000E2100A001010010500080103CE003E0103CE003E0103CE003E001802020001380B0101380000500002016B964000E2100A001010010500080103CE003E0103CE003E0103CE003E62BB" }
+
+fn test_baby_bottle_reads_as_the_app_showed_it() {
+    let d = device();
+    d.feed(baby_bottle_running());
+    expect_props(d, #{ status: "running", process: "washing", course: "baby_bottle", initial_time: "116" });
+}
+
+// 2026-12-04, 22:44:47: 스팀 리프레시 (downloaded 9) rinsing after the app started it.
+fn steam_refresh_running() { "AA6232EC0018010000012C0701012C0000508002014B964000E2090A0009100905000A0103CE003E0103CE003E0103CE003E0018020300012C0701012C0000508002014B964000E2090A0009100905000A0103CE003E0103CE003E0103CE003EEDBB" }
+
+fn test_steam_refresh_reads_as_the_app_showed_it() {
+    let d = device();
+    d.feed(steam_refresh_running());
+    expect_props(d, #{ status: "running", process: "rinsing", course: "steam_refresh" });
 }
