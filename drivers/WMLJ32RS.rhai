@@ -35,14 +35,17 @@
 //         offered for microwave, steam microwave and defrost); op 0x25 starts it at once
 //         (every other mode). On this unit remote control was armed for every accepted start;
 //         the first unit's cloud cook reached ready_to_start with [3] 00, so the driver does
-//         not require the bit and reports the unit's own refusal instead. Status 0x41 came back for
-//         fermentation, steam fermentation and air sous vide right after several hot cooks.
+//         not require the bit and reports the unit's own refusal instead. Status 0x41 came back four
+//         times for fermentation, steam fermentation and air sous vide (20:29-20:56); the same
+//         frames were accepted a minute or two later, from the app and from this driver, so
+//         what the unit refused them for is not known.
 //   cancel F0 44 00 (refused with 0x40 once the cook was already done)
 //   alarm volume F0 43 51 01 <0|1|3>, display brightness F0 43 52 01 <% / 10>
 // The app's pause and resume exist only on the unit's panel. Sent from this driver through
 // Home Assistant on 2026-12-04, matching the app byte for byte and followed by the unit:
 // brightness 90/100, alarm volume low/high, a microwave cook sent and cancelled, a 10 s oven
-// cook at 180 C started and cancelled. The other modes' starts are the app's frames only.
+// cook at 180 C started and cancelled; fermentation, steam fermentation and air sous vide
+// (60 C) started and cancelled. The other modes' starts are the app's frames only.
 //
 // The staged cook (target_*) lives in driver state: a reload keeps it, a reconnect resets it
 // to the defaults below, which `start` publishes so Home Assistant shows what a start sends.

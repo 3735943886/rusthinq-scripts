@@ -280,8 +280,8 @@ fn test_a_start_outside_the_mode_range_is_rejected() {
     }
 }
 
-// 40 00 <command> <status>: 0 accepted; 0x41 refused (fermentation after hot cooks), 0x40 a
-// cancel after the cook was done.
+// 40 00 <command> <status>: 0 accepted; 0x41 refused (fermentation, accepted again a minute
+// later), 0x40 a cancel after the cook was done.
 fn test_a_refused_command_is_reported() {
     let d = armed_device();
     d.feed("AA084000430060BB");
