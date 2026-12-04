@@ -46,6 +46,76 @@ import "dishwasher_h11_common" as h;
 import "table_common" as t;
 import "il_common" as il;
 
+// H11's courses plus 건조단독 (dry only, 15): chosen in the ThinQ app on 2026-12-04, started with
+// F0 26 10 0F 00 00 00 02 00 (opt4 02, where the other captured starts carry 00) and read back
+// as course 15 with phase 4 (drying) and a 1:00 time. This unit's app lists 자동, 강력, 일반,
+// 건조단독, 조용 and 1시간; H11's express (8) and machine clean (9) are kept from its table.
+fn courses() {
+    let m = h::courses();
+    m["15"] = "dry_only";
+    m
+}
+
+// H11's downloaded courses plus 상단 급속 (upper express, 1), 스팀 리프레시 (steam refresh, 9),
+// 플라스틱 (plastic, 12; H11's plastic wash is 15), 취향 맞춤 (personalized, 14) and 젖병 케어
+// (baby bottle, 16), each read back with that code after the app put it into a slot and started
+// it (2026-12-04). 상단 급속 was started with F0 26 10 0B 00 00 00 20 00 (course byte 8, 0:30):
+// opt4 0x20, where H11's download cycle start sends 0x40; see download_starts().
+fn downloads() {
+    let m = h::downloads();
+    m["1"] = "upper_express";
+    m["9"] = "steam_refresh";
+    m["12"] = "plastic";
+    m["14"] = "personalized";
+    m["16"] = "baby_bottle";
+    m
+}
+
+// The app starts a downloaded course with course 0x0B and an opt3/opt4 pair, and the unit runs
+// the installed downloaded course whose options are that pair; nothing else is sent before the
+// start. Each course below was put into a slot from the ThinQ app (F0 25 03 00 <course byte>
+// <code> 00 00 <opt3> <opt4> ...), started, stopped and its drain stopped (2026-12-04); every start
+// carried the pair of its install and was read back with its code:
+//   code  course                course byte  pair    the app's default options
+//    1    상단 급속                  8         00 20
+//    2    냄비와 프라이팬            14         80 01
+//    3    유리 및 와인잔             18         80 58   스팀 on, 헹굼 3회
+//    4    고기류 구이                 2         08 41   살균 on, 열풍 40
+//    5    기름기 많은 식기           18         08 41
+//    6    단단하게 눌어붙은 식기     14         08 41   살균 on, 열풍 40
+//    7    생선 요리                   2         80 41   스팀 on, 열풍 40
+//    8    섬세                       18         00 40   all off
+//    9    스팀 리프레시               7         80 20
+//   10    헹굼전용                    6         00 40   열풍 off
+//   12    플라스틱                   11         00 42   열풍 60
+//   13    통살균                      9         80 02
+//   14    취향 맞춤                  11         00 40
+//   16    젖병 케어                  11         00 02
+// The pair is the course's options (opt3 0x80 스팀, 0x08 살균; opt4 bits 3-5 the extra rinses,
+// bits 0-1 열풍 1 = 40, 2 = 60; 0x40 and 0x20 not decoded), not an identifier: 고기류 구이, 기름기
+// 많은 식기 and 단단하게 눌어붙은 식기 share one, as do 섬세, 헹굼전용 and 취향 맞춤. A start therefore
+// means the course only while it is installed and no other installed course has the same pair;
+// with two such courses installed, which one the unit runs is not known. Each course is sent with
+// the app's default pair; the staged options are not applied. H11's generic download cycle start
+// (opt4 0x40) is kept as it was and is not verified on this unit.
+fn download_starts() {
+    #{ "1": [0x00, 0x20], "2": [0x80, 0x01], "3": [0x80, 0x58], "4": [0x08, 0x41], "5": [0x08, 0x41],
+       "6": [0x08, 0x41], "7": [0x80, 0x41], "8": [0x00, 0x40], "9": [0x80, 0x20], "10": [0x00, 0x40],
+       "12": [0x00, 0x42], "13": [0x80, 0x02], "14": [0x00, 0x40], "16": [0x00, 0x02] }
+}
+
+// The courses offered to start: the course table's, then the captured downloaded ones. 통살균 has
+// the same name as H11's machine clean course (9), which this unit's app does not list; that name
+// now starts the downloaded 통살균 as the app does.
+fn startable_courses() {
+    let o = t::options(courses()).filter(|n| n != "off");
+    for k in download_starts().keys() {
+        let n = t::name(downloads(), k.parse_int());
+        if !o.contains(n) { o.push(n); }
+    }
+    o
+}
+
 fn remote_modes() { #{ "1": "one_time", "2": "permanent", "3": "off" } }
 fn storage_times() { #{ "0": "off", "1": "1h", "2": "2h", "3": "3h", "4": "4h" } }
 fn interior_lights() { #{ "0": "off", "1": "dim", "2": "bright" } }
@@ -62,10 +132,10 @@ fn switches() {
 }
 
 fn descriptor(ctx) {
-    let course_options = t::options(h::courses());
-    for n in t::options(h::downloads()) { if !course_options.contains(n) { course_options.push(n); } }
+    let course_options = t::options(courses());
+    for n in t::options(downloads()) { if !course_options.contains(n) { course_options.push(n); } }
     let props = w::props(course_options);
-    props += w::control_props(t::options(h::courses()).filter(|n| n != "off"));
+    props += w::control_props(startable_courses());
     let level = #{ type: "number", rw: true, min: 0, max: 4, step: 1, category: "config" };
     let config = #{ type: "select", rw: true, category: "config" };
     props += #{
@@ -143,7 +213,7 @@ fn on_data(ctx, data) {
     }
     il::publish_property(ctx, "door", c::bit(p[11], 0x02));
     il::publish_property(ctx, "power", if on { "true" } else { "false" });
-    let course = if p[20] != 0 { t::name(h::downloads(), p[20]) } else { t::name(h::courses(), p[5]) };
+    let course = if p[20] != 0 { t::name(downloads(), p[20]) } else { t::name(courses(), p[5]) };
     c::pub_name(ctx, "course", course);
     if on { il::publish_property(ctx, "initial_time", w::minutes(p, 3).to_string()); }
     else { il::publish_absent(ctx, "initial_time"); }
@@ -211,11 +281,20 @@ fn set_property(ctx, prop, value) {
         "target_course" | "target_high_temp" | "target_extra_dry" | "target_steam" => w::set_target(ctx, prop, value),
         "target_delay" | "target_extra_rinse" => w::set_target(ctx, prop, c::to_number(value).to_int().to_string()),
         "start_course" => {
-            let course = t::code(h::courses(), w::target(ctx, "target_course", "auto"));
+            let name = w::target(ctx, "target_course", "auto");
+            for k in download_starts().keys() {
+                if t::name(downloads(), k.parse_int()) == name {
+                    let b = download_starts()[k];
+                    return w::start_course(ctx, 0x0b, b[0], b[1]);
+                }
+            }
+            let course = t::code(courses(), name);
             let opt3 = w::opt(ctx, "target_steam", 0x80) | w::opt(ctx, "target_high_temp", 0x08)
                      | w::opt(ctx, "target_extra_dry", 0x04);
             let opt4 = w::target(ctx, "target_extra_rinse", "0").parse_int() << 3;
-            w::start_course(ctx, course, opt3, if course == 0x0b { opt4 | 0x40 } else { opt4 });
+            // Download cycle carries 0x40 (H11), dry only 0x02 (the app's start of it).
+            let extra = switch course { 0x0b => 0x40, 0x0f => 0x02, _ => 0 };
+            w::start_course(ctx, course, opt3, opt4 | extra);
         }
         _ => c::reject(ctx, prop, "unknown or read-only property")
     }

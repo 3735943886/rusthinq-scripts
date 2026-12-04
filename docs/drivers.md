@@ -62,7 +62,7 @@ Each test file cites the captures its driver is checked against.
 | `D30` | dishwasher (read-only) | AABB | captured |
 | `H11` | dishwasher | AABB | captured |
 | `H05` | dishwasher (alias of `H11`; writes not exercised) | AABB | captured |
-| `H04` | dishwasher (KR; H11's status and commands, own settings, steam, storage dry) | AABB | live |
+| `H04` | dishwasher (KR; H11's status and commands, own settings, steam, storage dry, dry only, every downloaded course but the H11-only ones) | AABB | live |
 | `H01` | dishwasher (power, six settings; course start and energy unverified) | AABB | captured |
 | `N17` | dishwasher | AABB | captured |
 | `DHUM_056905_WW` | dehumidifier | TLV | captured |
