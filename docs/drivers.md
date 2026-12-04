@@ -94,6 +94,7 @@ Each test file cites the captures its driver is checked against.
 | `WFV474PGV` | double oven range | AABB | captured |
 | `WLREL6323S` | electric range (read-only) | AABB | captured |
 | `WLSI_633_` | induction range (read-only) | AABB | captured |
+| `WMLJ32RS` | combi oven (KR; cook start and cancel, display brightness, alarm volume, cook energy per session; sent live: settings, microwave send and cancel, oven start and cancel; other modes match the app's frames; pause/resume only on the panel) | AABB | live |
 | `WMVEL2137` | microwave/hood | AABB | captured |
 | `WMVEM1825` | microwave | AABB | captured |
 | `ML32PWFOTA` | lightwave oven (read-only; polls status every 30 s) | AABB | captured |
