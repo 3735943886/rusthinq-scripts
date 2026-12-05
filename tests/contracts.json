@@ -400,6 +400,10 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "WBEI3_WHOLE": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "WBEY3GT": {
     "contract": "il",
     "transport": "thinq2"
