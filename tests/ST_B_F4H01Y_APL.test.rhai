@@ -45,7 +45,7 @@ fn test_a_frame_whose_length_disagrees_with_its_header_is_ignored() {
     let f = hex_decode(standby());
     f.remove(20);
     d.feed(f);
-    expect_eq(d.property("status"), ());
+    expect_eq(d.property("status"), "");   // still absent, as the new session left it
 }
 
 // 스타일링 표준 started from the ThinQ app (its frame is the driver's), then paused and resumed
@@ -204,13 +204,16 @@ fn test_average_power_is_cleared_when_idle_or_switched_off() {
     expect_props(d, #{ average_power: "", energy: "211" });
 }
 
-// The broker may still hold a choice published under its canonical name by an earlier driver
-// version. A new session clears the writable selections it does not know; the idle record does
-// not name one, so course_select stays absent until chosen.
-fn test_a_new_session_clears_the_selections_it_does_not_hold() {
+// The broker may still hold values an earlier driver version published under their canonical
+// names. A new session clears every property with shown names (the styler asks for no record on
+// start); the idle record restores what it reports, and does not name a course to start, so
+// course_select stays absent until chosen.
+fn test_a_new_session_clears_the_values_it_does_not_hold() {
     let d = device();
     d.start();
-    expect_eq(d.published("rusthinq/test-device/course_select"), "");
+    for prop in ["course_select", "status", "previous_status", "course", "smart_course", "error_message", "buzzer"] {
+        expect_eq(d.published("rusthinq/test-device/" + prop), "");
+    }
     d.feed(standby());
     expect_eq(d.property("course_select"), "");
 }

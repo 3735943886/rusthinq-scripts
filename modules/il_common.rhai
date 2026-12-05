@@ -99,15 +99,14 @@ fn publish_il(ctx, text) {
     ctx.publish_raw(ctx.device_topic() + "/descriptor", json_stringify(doc), true);
     // The broker keeps each property's last value, which a driver version without shown names
     // published under its canonical name. A reload keeps the published values: such a value is
-    // republished as its shown name. A new session knows none of them: each writable select with
-    // shown names is cleared, as the device's next record restores what it reports and a choice
-    // only the last session held is gone with it.
+    // republished as its shown name. A new session knows none of them: each property with shown
+    // names is cleared, as the device's next record restores what it reports and a choice only
+    // the last session held is gone with it.
     let values = ctx.state_get("__il_values");
     if is_def_fn("shown_names", 1) && doc.props != () {
         if values == () {
             for prop in doc.props.keys() {
-                let definition = doc.props[prop];
-                if definition.type == "select" && definition.rw == true && names_for(prop) != () { publish_absent(ctx, prop); }
+                if doc.props[prop].type != "event" && names_for(prop) != () { publish_absent(ctx, prop); }
             }
         } else {
             for prop in values.keys() {

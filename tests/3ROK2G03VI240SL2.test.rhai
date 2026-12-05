@@ -84,14 +84,14 @@ fn test_deodorize_and_button_sound_write_as_the_app() {
 fn test_the_night_glare_reads_as_the_app_set_it() {
     let d = device();
     d.feed("aa2d11eb0201000104ff000100012d02000000000000000000000000000000000000000000000000007801d1bb");
-    expect_eq(d.property("night_glare"), "sunset_to_sunrise");
+    expect_eq(d.property("night_glare"), "일몰에서 일출까지");
     expect_eq(d.property("button_sound"), "true");
     d.feed("AA5411EC0201000104FF000100012D020000000000000000000000000000000000000000000000000078010201000104FF000100012E0000000000000000000000000000000000000000000000000000780109BB");
-    expect_eq(d.property("night_glare"), "off");
+    expect_eq(d.property("night_glare"), "사용 안 함");
     d.feed("AA5411EC0201000104FF000100012E000000000000000000000000000000000000000000000000000078010201000104FF000100012F030000000000000000000000000000000000000000000000000078010ABB");
-    expect_eq(d.property("night_glare"), "custom_schedule");
+    expect_eq(d.property("night_glare"), "시간 설정");
     d.feed("AA5411EC0201000104FF0001000130030000000000000000000000000000000000000000000000000078010201000104FF00010001310200000000000000000000000000000000000000000000000000780130BB");
-    expect_eq(d.property("night_glare"), "sunset_to_sunrise");
+    expect_eq(d.property("night_glare"), "일몰에서 일출까지");
 }
 
 // Three 11 3E reports captured 2026-12-03, 15 minutes apart: [2..3] is each step of the
@@ -247,4 +247,18 @@ fn test_the_first_unit_reads_as_its_app_showed() {
     d.feed("AA5411EC0201000403FF0001010104030000000000000000000000000000000000000000000000000078010201000403FF00010001040300000000000000000000000000000000000000000000000000780147BB");
     expect_eq(d.property("top_compartment"), "맛지킴 김치 (중)");
     expect_eq(d.script_error(), ());
+}
+
+fn test_the_descriptor_carries_the_apps_names() {
+    let d = device();
+    d.start();
+    let p = runtime::descriptor(d).props;
+    expect_eq(p.night_glare.options, ["사용 안 함", "일몰에서 일출까지", "시간 설정"]);
+    for k in ["top_compartment", "middle_compartment", "bottom_compartment", "one_touch_deodorize", "door",
+              "energy", "button_sound", "night_glare", "average_power"] {
+        expect(p[k] != (), "no property " + k);
+    }
+    expect_eq(p.night_glare.label, "야간 눈부심 방지");
+    expect_eq(p.top_compartment.label, "상칸");
+    expect_eq(p.average_power.label, "평균 전력 (15분)");
 }

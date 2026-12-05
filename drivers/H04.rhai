@@ -133,8 +133,8 @@ fn switches() {
 
 // The ThinQ app's Korean names and labels (the web app's language pack and settings screen,
 // 2026-12-04), published by il_common; the driver and its modules keep the canonical names.
-// The course table also names courses this unit reports once its dry-only and downloaded
-// courses are read (12 is the app's 플라스틱; H11's plastic wash, 15, is not in this app).
+// 12 is the app's 플라스틱; H11's plastic wash (15), which this app does not list, keeps a plain
+// translation so the two stay apart.
 fn shown_names(prop) {
     switch prop {
         "status" => #{

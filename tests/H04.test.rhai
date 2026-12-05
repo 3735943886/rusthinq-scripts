@@ -273,9 +273,9 @@ fn dry_only_idle() { "AA6232EC00180263000100000000010000500002014B944000E2000A00
 fn test_dry_only_reads_as_the_app_showed_it() {
     let d = device();
     d.feed(dry_only_started());
-    expect_props(d, #{ status: "running", process: "drying", course: "dry_only", initial_time: "60" });
+    expect_props(d, #{ status: "세척 중", process: "건조 중", course: "건조단독", initial_time: "60" });
     d.feed(dry_only_idle());
-    expect_props(d, #{ status: "ready", course: "dry_only" });
+    expect_props(d, #{ status: "대기 중", course: "건조단독" });
     expect_eq(d.script_error(), ());
 }
 
@@ -283,7 +283,7 @@ fn test_dry_only_starts_as_the_app_starts_it() {
     let d = device();
     d.start();
     d.feed(armed());
-    d.set("target_course", "dry_only");
+    d.set("target_course", "건조단독");
     let n = d.sent().len();
     d.set("start_course", "");
     expect_eq(d.sent().len(), n + 1);
@@ -297,7 +297,7 @@ fn upper_express_running() { "AA3432EB0018020200001E0801001E0000500002014B964000
 fn test_upper_express_reads_as_the_app_showed_it() {
     let d = device();
     d.feed(upper_express_running());
-    expect_props(d, #{ status: "running", process: "washing", course: "upper_express", remaining_time: "30" });
+    expect_props(d, #{ status: "세척 중", process: "세척 중", course: "상단 급속", remaining_time: "30" });
     expect_eq(d.script_error(), ());
 }
 
@@ -306,13 +306,13 @@ fn test_upper_express_reads_as_the_app_showed_it() {
 // put into the third slot from ThinQ web (22:47-22:53) started from the ThinQ
 // app; each frame is the app's own.
 fn test_downloaded_courses_start_as_the_app_starts_them() {
-    for c in [["machine_clean", "AA0DF026100B00008002003FBB"], ["upper_express", "AA0DF026100B00000020005DBB"],
-              ["greasy_tableware", "AA0DF026100B000008410064BB"], ["pots_and_pans", "AA0DF026100B00008001003CBB"],
-              ["baby_bottle", "AA0DF026100B0000000200BFBB"], ["steam_refresh", "AA0DF026100B0000802000DDBB"],
-              ["glassware_and_wine_glasses", "AA0DF026100B000080580095BB"], ["grilled_meat", "AA0DF026100B000008410064BB"],
-              ["dishes_with_baked_on_food", "AA0DF026100B000008410064BB"], ["fish_dishes", "AA0DF026100B0000804100FCBB"],
-              ["delicate", "AA0DF026100B00000040007DBB"], ["rinse_only", "AA0DF026100B00000040007DBB"],
-              ["plastic", "AA0DF026100B00000042007FBB"], ["personalized", "AA0DF026100B00000040007DBB"]] {
+    for c in [["통살균", "AA0DF026100B00008002003FBB"], ["상단 급속", "AA0DF026100B00000020005DBB"],
+              ["기름기 많은 식기", "AA0DF026100B000008410064BB"], ["냄비와 프라이팬", "AA0DF026100B00008001003CBB"],
+              ["젖병 케어", "AA0DF026100B0000000200BFBB"], ["스팀 리프레시", "AA0DF026100B0000802000DDBB"],
+              ["유리 및 와인잔", "AA0DF026100B000080580095BB"], ["고기류 구이", "AA0DF026100B000008410064BB"],
+              ["단단하게 눌어붙은 식기", "AA0DF026100B000008410064BB"], ["생선 요리", "AA0DF026100B0000804100FCBB"],
+              ["섬세", "AA0DF026100B00000040007DBB"], ["헹굼전용", "AA0DF026100B00000040007DBB"],
+              ["플라스틱", "AA0DF026100B00000042007FBB"], ["취향 맞춤", "AA0DF026100B00000040007DBB"]] {
         let d = device();
         d.start();
         d.feed(armed());
@@ -328,9 +328,9 @@ fn test_downloaded_courses_start_as_the_app_starts_them() {
 fn test_the_captured_downloaded_courses_can_be_staged() {
     let d = device();
     d.start();
-    d.set("target_course", "greasy_tableware");
+    d.set("target_course", "기름기 많은 식기");
     expect_eq(d.event("reject"), ());
-    expect_props(d, #{ target_course: "greasy_tableware" });
+    expect_props(d, #{ target_course: "기름기 많은 식기" });
 }
 
 // 2026-12-04, 22:43:47: 젖병 케어 (downloaded 16) running after the app started it.
@@ -339,7 +339,7 @@ fn baby_bottle_running() { "AA6232EC001801000001380B0101380000500002016B964000E2
 fn test_baby_bottle_reads_as_the_app_showed_it() {
     let d = device();
     d.feed(baby_bottle_running());
-    expect_props(d, #{ status: "running", process: "washing", course: "baby_bottle", initial_time: "116" });
+    expect_props(d, #{ status: "세척 중", process: "세척 중", course: "젖병 케어", initial_time: "116" });
 }
 
 // 2026-12-04, 22:44:47: 스팀 리프레시 (downloaded 9) rinsing after the app started it.
@@ -348,7 +348,7 @@ fn steam_refresh_running() { "AA6232EC0018010000012C0701012C0000508002014B964000
 fn test_steam_refresh_reads_as_the_app_showed_it() {
     let d = device();
     d.feed(steam_refresh_running());
-    expect_props(d, #{ status: "running", process: "rinsing", course: "steam_refresh" });
+    expect_props(d, #{ status: "세척 중", process: "헹굼 중", course: "스팀 리프레시" });
 }
 
 // 2026-12-04, 22:52:48 and 22:53:33: 플라스틱 (downloaded 12) and 취향 맞춤 (downloaded 14) running.
@@ -358,7 +358,7 @@ fn personalized_running() { "AA6232EC001801000001020B0101020000500002014B964000E
 fn test_plastic_and_personalized_read_as_the_app_showed_them() {
     let d = device();
     d.feed(plastic_running());
-    expect_props(d, #{ status: "running", course: "plastic" });
+    expect_props(d, #{ status: "세척 중", course: "플라스틱" });
     d.feed(personalized_running());
-    expect_props(d, #{ status: "running", course: "personalized" });
+    expect_props(d, #{ status: "세척 중", course: "취향 맞춤" });
 }
