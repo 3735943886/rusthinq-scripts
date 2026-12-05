@@ -68,16 +68,23 @@ fn descriptor(ctx) {
                       model: ctx.model_id(), props: props })
 }
 
-fn publish_config(ctx) { il::publish_il(ctx, descriptor(ctx)); }
+// The host calls this before start. Without a record from this session (none kept, or kept from
+// before a drop) remote_start is cleared first, so a retained true from before never shows next
+// to available=true.
+fn publish_config(ctx) {
+    if !remote_trusted(ctx) { forget_remote_start(ctx); }
+    il::publish_il(ctx, descriptor(ctx));
+}
 
-// The cooktop reports on change; a reload re-decodes the kept record and sends nothing. A fresh
-// session has no record: a remote_start kept from before could enable power_off in HA although
-// the panel may have withdrawn it, so it is cleared until the cooktop reports. The same holds
-// after a drop, even if the record was kept: it is not trusted for remote start until a new one.
+fn remote_trusted(ctx) { ctx.state_get("last_record") != () && ctx.state_get("dropped") != true }
+
+// The cooktop reports on change; a reload re-decodes the kept record and sends nothing. A
+// remote_start from before a drop could enable power_off in HA although the panel may have
+// withdrawn it meanwhile, so a record kept from before a drop is replayed without it; it stays
+// absent until the cooktop reports.
 fn start(ctx) {
     let kept = ctx.state_get("last_record");
     if kept != () { publish_record(ctx, hex_decode(kept)); }
-    if kept == () || ctx.state_get("dropped") == true { forget_remote_start(ctx); }
 }
 
 fn on_drop(ctx) {
@@ -108,9 +115,11 @@ fn minutes_up(r, at) { minutes_down(r, at) + if r[at] > 0 { 1 } else { 0 } }
 
 fn publish_record(ctx, r) {
     il::publish_property(ctx, "available", "true");
-    let remote = (r[0] & 0x02) != 0;
-    ctx.state_set("remote", remote);
-    il::publish_property(ctx, "remote_start", if remote { "true" } else { "false" });
+    if ctx.state_get("dropped") != true {
+        let remote = (r[0] & 0x02) != 0;
+        ctx.state_set("remote", remote);
+        il::publish_property(ctx, "remote_start", if remote { "true" } else { "false" });
+    }
     let any_on = false;
     let any_unknown = false;
     for b in burners() {
