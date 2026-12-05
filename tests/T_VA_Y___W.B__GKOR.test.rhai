@@ -154,4 +154,9 @@ fn test_the_descriptor() {
     expect_eq(p.setting_course.options, ["boil", "bedding", "standard", "quick_14min", "tub_sterilize", "wool"]);
     expect_eq(p.resume.type, "trigger");
     expect_eq(p.setting_spin.options, ["off", "delicate", "low", "mid", "high", "max", "drain_only"]);
+    // The model file's Course list, none and download, and its error codes.
+    expect_eq(p.course.options, ["none", "boil", "bedding", "standard", "quick_14min", "tub_sterilize", "wool",
+                                 "downloaded_course"]);
+    expect_eq(p.error.options.len(), 19);
+    expect(p.error.options.contains("abnormal_voltage"), "19 is PS");
 }

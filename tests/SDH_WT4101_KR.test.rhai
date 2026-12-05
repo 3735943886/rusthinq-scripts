@@ -126,6 +126,9 @@ fn test_the_descriptor() {
     expect_eq(p.resume.type, "trigger");
     expect_eq(p.setting_dry_level.options, ["off", "delicate", "standard", "intensive"]);
     expect_eq(p.setting_eco_hybrid.options, ["energy", "auto", "speed"]);
+    // The model file's Course list, none and download.
+    expect_eq(p.course.options, ["none", "bedding", "standard", "small_quick", "wool_delicate", "bedding_shake",
+                                 "condenser_care", "tub_sterilize", "padding_refresh", "timed_dry", "downloaded_course"]);
     expect(!p.contains("setting_steam"), "no steam on this model");
     // The model file's error codes only; 18 is ERROR_NOFILTER, a missing filter.
     expect(p.error.options.contains("filter_missing"), "18 is a missing filter");
