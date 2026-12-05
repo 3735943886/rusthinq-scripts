@@ -155,7 +155,7 @@ fn test_the_vane_position_writes_what_the_app_writes() {
     let d = running();
     d.feed(t::notify([[0x1f7, 1]]));
     let n = d.sent().len();
-    for v in ["focus_top", "focus_middle", "focus_bottom", "standard", "1", "6"] { d.set("vane_position", v); }
+    for v in ["focus_top", "focus_middle", "focus_bottom", "표준", "1", "6"] { d.set("vane_position", v); }
     expect_eq(t::sent_since(d, n), [
         [[0x321, 14]], [[0x321, 25]], [[0x321, 36]], [[0x321, 0]], [[0x321, 1]], [[0x321, 6]],
     ]);
@@ -232,4 +232,25 @@ fn test_the_fan_speed_stops_at_95_before_the_mode_is_known() {
     let n = d.sent().len();
     d.set("fan_speed", "100");
     expect_eq(t::sent_since(d, n), [[[0x212, 95]]]);
+}
+
+// The app's Korean names (CST_1A4001_WW.rhai's shown names): the descriptor lists them, the unit's
+// wind-mode flags come out as them, and a write in them reaches the unit as cst_common's flags.
+fn test_the_app_names_are_the_options() {
+    let d = running();
+    let props = runtime::descriptor(d).props;
+    expect_eq(props.wind_mode.label, "바람모드");
+    expect_eq(props.wind_mode.options, ["off", "매너 바람", "롱파워 바람", "스터디 바람", "자동온도 바람"]);
+    expect_eq(props.vane_position.label, "바람 방향");
+    expect_eq(props.vane_position.options[0], "표준");
+    expect_eq(props.auto_air_purify.label, "공기청정 ON");
+    expect_eq(props.auto_dry.options, ["off", "10min", "30min", "60min", "smart"]);
+
+    d.feed(t::notify([[0x3d7, 1]]));
+    expect_eq(d.property("wind_mode"), "롱파워 바람");
+    let n = d.sent().len();
+    d.set("wind_mode", "매너 바람");
+    d.set("wind_mode", "manner"); // the canonical name is not an option
+    expect_eq(t::sent_since(d, n), [[[0x290, 0], [0x291, 0], [0x3d5, 0], [0x3d6, 1], [0x3d7, 0]]]);
+    expect_eq(d.property("wind_mode"), "매너 바람");
 }

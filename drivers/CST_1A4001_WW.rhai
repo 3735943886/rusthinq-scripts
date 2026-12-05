@@ -47,6 +47,26 @@ fn vane_positions() { #{ "0": "standard", "1": "1", "2": "2", "3": "3", "4": "4"
                          "14": "focus_top", "25": "focus_middle", "36": "focus_bottom" } }
 fn cool() { 0 }
 
+// The ThinQ app's Korean names (il_common's shown names). The wind modes are the app's
+// @AC_MAIN_WIND_MODE_*_1WAY_W names, which its AC module shows for manner / longPower / study /
+// autoTemperature, and "바람모드" its @AC_MAIN_WIND_MODE_TITLE_W (Korean AC language pack 140.0,
+// 2026-12-05). The other labels are the app's names captured with each tag above. Auto dry keeps
+// its names: this unit's app shows it as "AI 건조", and which of its choices 0x20e's values are
+// has not been captured.
+fn shown_names(prop) {
+    switch prop {
+        "wind_mode" => #{ manner: "매너 바람", long_power: "롱파워 바람", study: "스터디 바람", auto_temp: "자동온도 바람" },
+        "vane_position" => #{ standard: "표준" },
+        _ => ()
+    }
+}
+
+fn shown_labels() {
+    #{ air_purify: "공기청정", auto_air_purify: "공기청정 ON", display_light: "디스플레이 밝기",
+       standby_display: "대기 화면", vane_position: "바람 방향", fan_speed: "바람 세기",
+       air_quality_light: "공기청정도 조명", wind_mode: "바람모드" }
+}
+
 fn extra_props(ctx) {
     let props = cst_extra_props(ctx);
     props.remove("display");
