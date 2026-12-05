@@ -79,11 +79,18 @@ fn shown_labels() {
        ai_dry_time: "건조 설정" }
 }
 
+// cst_common properties this model drops (il-mqtt M-13): their retained values, published by
+// earlier versions of this driver, are cleared before the descriptor that no longer lists them.
+fn removed_props() { ["auto_dry", "display", "filter_used"] }
+
+fn publish_config(ctx) {
+    for prop in removed_props() { il::publish_absent(ctx, prop); }
+    il::publish_il(ctx, descriptor(ctx));
+}
+
 fn extra_props(ctx) {
     let props = cst_extra_props(ctx);
-    props.remove("display");
-    props.remove("filter_used");
-    props.remove("auto_dry");
+    for prop in removed_props() { props.remove(prop); }
     props.ai_dry = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x20e" } };
     props.ai_dry_time = #{ type: "select", rw: true, category: "config", src: #{ tlv_tag: "0x0e7" },
                            options: ai_dry_times() };

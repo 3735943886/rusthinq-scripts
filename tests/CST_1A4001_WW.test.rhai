@@ -300,3 +300,14 @@ fn test_the_time_before_any_was_set_is_automatic() {
     d.feed(t::notify([[0x0f4, 0]]));
     expect_eq(d.property("ai_dry_time"), "");
 }
+
+// The cst_common properties this model drops are cleared on start, before its descriptor, so a
+// value an earlier version retained (auto_dry before AI 건조) does not outlive the property.
+fn test_the_dropped_properties_are_cleared() {
+    let d = device();
+    d.start();
+    for prop in ["auto_dry", "display", "filter_used"] {
+        expect_eq(d.published("rusthinq/test-device/" + prop), "");
+        expect_eq(runtime::descriptor(d).props[prop], ());
+    }
+}
