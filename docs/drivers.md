@@ -118,6 +118,7 @@ Each test file cites the captures its driver is checked against.
 | `RC90V9_AUS` | heat pump dryer (read-only; alias of `RC90U2_WW`) | AABB | captured |
 | `WTL_FXU_BDV_NA_01` | WashTower (washer and dryer) | AABB | captured |
 | `FAKPK21021` | Korean WashTower washer | AABB envelope | captured |
+| `T_VA_Y___W.B__GKOR` | Korean WashTower washer (FAKPK21021's record; start, pause, resume and power through the F0 E5 key/value channel; six panel courses; downloaded courses read only) | AABB envelope | live |
 | `BDH_D39301_KR` | Korean WashTower dryer | AABB envelope | captured |
 | `WTDN3` | washer-dryer | ThinQ1 | captured |
 | `WTWN3` | washer | ThinQ1 | captured |
