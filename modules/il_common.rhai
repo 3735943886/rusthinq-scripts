@@ -97,6 +97,15 @@ fn publish_il(ctx, text) {
     }
     ctx.state_set("__il_descriptor", doc);
     ctx.publish_raw(ctx.device_topic() + "/descriptor", json_stringify(doc), true);
+    // A reload keeps the published values. One published under its canonical name (by a driver
+    // version without shown names) is republished as its shown name, so it stays an option.
+    let values = ctx.state_get("__il_values");
+    if values != () && is_def_fn("shown_names", 1) {
+        for prop in values.keys() {
+            let table = names_for(prop);
+            if table != () && table[values[prop]] != () { publish_property(ctx, prop, values[prop]); }
+        }
+    }
     // The host initializes drivers only for online devices. Reinitialization
     // restores availability without waiting for an appliance state report.
     if doc.props != () {
