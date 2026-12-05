@@ -261,7 +261,8 @@ fn set_property(ctx,prop,value) {
   ctx.send_raw(aabb_wrap([0xf0,0x24,4,1,0]));return;
  }
  if prop=="resume" {
-  if model().uniStart==() || state!=2 || (obs.remoteStart!=1 && obs.remoteMaintain!=1) {rejected(ctx,prop);return;}
+  // Paused is 2 on the washer and 3 on the dryer: the state table names it.
+  if model().uniStart==() || t::name(field("state").values,state)!="pause" || (obs.remoteStart!=1 && obs.remoteMaintain!=1) {rejected(ctx,prop);return;}
   ctx.send_raw(aabb_wrap(uni_frame([[0x03,0x03]])));return;
  }
  rejected(ctx,prop);
