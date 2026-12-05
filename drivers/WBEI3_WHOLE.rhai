@@ -97,7 +97,11 @@ fn descriptor(ctx) {
 // The host calls this before start. Without a record from this session (none kept, or kept from
 // before a drop) remote_start is cleared first, so a retained true from before never shows next
 // to available=true.
+// Holds are armed before anything is published: the host applies a callback's outputs in order
+// and stops at the first that fails, and a hold without its timeout would never lift while a
+// burner stays lit.
 fn publish_config(ctx) {
+    arm_holds(ctx);
     if !remote_trusted(ctx) { forget_remote_start(ctx); }
     il::publish_il(ctx, descriptor(ctx));
 }
@@ -111,22 +115,29 @@ fn remote_trusted(ctx) { ctx.state_get("last_record") != () && ctx.state_get("dr
 // A reload keeps state but may drop the timers an interrupted callback set (rusthinq
 // docs/0.2-operations.md), so writes in flight stay held with their timeout armed again, and
 // no record counts as current until the next one arrives.
-// The driver before writes_version() 1 sent power_off without a hold. A record it kept
-// may sit right after such a power_off, so the first start over its state holds burner writes as
-// if a power_off were in flight; ordinary reloads keep only the holds they recorded.
 fn start(ctx) {
+    arm_holds(ctx);
+    for b in burners() {
+        ctx.state_set("fresh_" + b.key, false);
+        ctx.cancel_timer("fresh_" + b.key);
+    }
+    let kept = ctx.state_get("last_record");
+    if kept != () { publish_record(ctx, hex_decode(kept)); }
+}
+
+// The driver before writes_version() 1 sent power_off without a hold. A record it kept may sit
+// right after such a power_off, so the first start over its state holds burner writes as if a
+// power_off were in flight; ordinary reloads keep only the holds they recorded. Arming again
+// (publish_config, then start) only restarts the timeouts.
+fn arm_holds(ctx) {
     if ctx.state_get("writes_version") != writes_version() {
         if ctx.state_get("last_record") != () { ctx.state_set("pending_all", true); }
         ctx.state_set("writes_version", writes_version());
     }
     if ctx.state_get("pending_all") != () { ctx.set_timer("pending_all", pending_ms()); }
     for b in burners() {
-        ctx.state_set("fresh_" + b.key, false);
-        ctx.cancel_timer("fresh_" + b.key);
         if ctx.state_get("pending_" + b.key) != () { ctx.set_timer("pending_" + b.key, pending_ms()); }
     }
-    let kept = ctx.state_get("last_record");
-    if kept != () { publish_record(ctx, hex_decode(kept)); }
 }
 
 fn on_drop(ctx) {
