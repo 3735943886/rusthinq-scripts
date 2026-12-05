@@ -1,5 +1,10 @@
 // Korean split WashTower protocol. Models supply only their verified fields and course rules.
 // State has AA FF length/CRC framing; controls use short byte-sum AABB frames.
+// A model with `uniStart` (LG's "uniProtocol" models, such as T_VA_Y___W.B__GKOR) is driven
+// through the F0 E5 key/value channel the power commands already use:
+// F0 E5 00 02 01 FF <n> then n (<key> <value>) items. A start is the model's uniStart keys,
+// each a draft setting or a fixed value, then operation 03 = 01; pause is 03 = 02, resume
+// 03 = 03, and power off 02 = 00.
 import "aabb_common" as c;
 import "table_common" as t;
 import "il_common" as il;
@@ -32,12 +37,14 @@ fn descriptor(ctx) {
  let props=#{available:#{type:"binary",role:"available"},power:#{type:"binary",rw:true},
  power_transition:#{type:"select",category:"diagnostic",options:["standby","turning_on","turning_off","command_accepted","complete","timeout"]},
  wake:#{type:"trigger"},pause:#{type:"trigger"},start:#{type:"trigger"},remote_maintain:#{type:"binary",rw:true}};
+ if model().uniStart!=() {props.resume=#{type:"trigger"};}
  if model().hidePowerOff!=true {props.power_off=#{type:"trigger"};}
  for key in public_keys() {let f=field(key);if f!=() {props[entity(key)]=definition(f);}}
  for key in settings() {
   let f=field(key);if f==() || f.values==() {continue;}
   let options=t::options(f.values);
   if key=="course" {options=[];for id in rules().keys() {options.push(f.values[id]);}}
+  else {let codes=rule_codes(key);if codes!=() {options=options.filter(|n| codes.contains(t::code(f.values,n)));}}
   props["setting_"+entity(key)]=#{type:"select",rw:true,options:options};
  }
  json_stringify(#{il:0,kind:if model().tag==0x33 {"washer"} else {"dryer"},label:model().deviceName,vendor:"LG",model:ctx.model_id(),props:props})
@@ -87,7 +94,7 @@ fn power_response(ctx,data) {
  let reply=hex_encode(data.extract(4,7));
  if reply=="000201ff010200" && ctx.state_get("pending_power")==true && ctx.state_get("power_refresh")!=true {
   ctx.state_set("power_refresh",true);
- } else if reply=="000001ff010200" && ctx.state_get("pending_off")==true && ctx.state_get("off_accepted")!=true {
+ } else if (reply=="000001ff010200" || (model().uniStart!=() && reply=="000201ff010200")) && ctx.state_get("pending_off")==true && ctx.state_get("off_accepted")!=true {
   ctx.state_set("off_accepted",true);
  } else {return;}
  il::publish_property(ctx,"power_transition","command_accepted");
@@ -106,6 +113,14 @@ fn record(data) {
 fn raw_value(r,f) {
  let raw=0;for i in 0..f.length {raw=raw*256+r[f.offset+i];}
  if f.bit!=() {raw=(raw>>f.bit) & ((1<<(f.bits ?? 1))-1);}raw
+}
+// With optionsFromRules, every code some course's rule allows for a setting: only those are
+// offered and staged. () otherwise, or when no rule names the setting (the whole table then).
+fn rule_codes(key) {
+ if model().optionsFromRules!=true {return ();}
+ let out=[];let named=false;
+ for rule in rules().values() {let r=rule[key];if r==() {continue;}named=true;for c in [r[0]]+(if r.len()>1 {r[1]} else {[]}) {if !out.contains(c) {out.push(c);}}}
+ if named {out} else {()}
 }
 fn observed(ctx) {ctx.state_get("observed") ?? #{}}
 fn draft(ctx) {ctx.state_get("draft") ?? #{}}
@@ -127,13 +142,18 @@ fn on_data(ctx,data) {
  power_response(ctx,data);
  let r=record(data);if r==() {return;}
  let obs=observed(ctx);let d=draft(ctx);let dirty=dirty(ctx);
+ // A unit that keeps its last course and times in the record after power off (clearOnPowerOff):
+ // those values mean nothing once it is off, so they are published absent instead.
+ let off_clear=if model().clearOnPowerOff==true && raw_value(r,field("state"))==0 {["course","reserveTimeMinute","remainTimeMinute","initialTimeMinute"]} else {[]};
  for f in model().fields {
   if f.offset+f.length>r.len() {continue;}
   let raw=raw_value(r,f);obs[f.key]=raw;if dirty[f.key]!=true {d[f.key]=raw;}
   if public_keys().contains(f.key) || f.key=="remoteMaintain" {
    let prop=entity(f.key);
-   if ["childLock","doorLock","remoteStart","remoteMaintain"].contains(f.key) {il::publish_property(ctx,prop,c::on_off(raw));}
+   if off_clear.contains(f.key) {il::publish_absent(ctx,prop);}
+   else if ["childLock","doorLock","remoteStart","remoteMaintain"].contains(f.key) {il::publish_property(ctx,prop,c::on_off(raw));}
    else if f.key=="doorClose" {il::publish_property(ctx,prop,if raw==0 {"true"} else {"false"});}
+   else if f.def!=() && f.def.type=="binary" {il::publish_property(ctx,prop,c::on_off(raw));}
    else if f.values!=() {let value=t::name(f.values,raw);if value==() {il::publish_absent(ctx,prop);} else {il::publish_property(ctx,prop,value);}}
    else {il::publish_property(ctx,prop,raw.to_string());}
   }
@@ -166,6 +186,23 @@ fn valid_draft(d) {
  } else if (d.steam ?? 0)==1 && ((d.dryLevel ?? 0)==1 || ((d.dryLevel ?? 0)==3 && (d.ecoHybrid ?? 0)==2)) {return false;}
  true
 }
+fn uni_frame(items) {
+ let msg=[0xf0,0xe5,0,2,1,0xff,items.len()];
+ for item in items {msg+=item;}
+ msg
+}
+// The start of a uniStart model: each key with its draft setting (a field key) or its fixed
+// bytes, then operation 03 = 01.
+fn uni_start(d) {
+ let items=[];
+ for e in model().uniStart {
+  let v=e[1];
+  let bytes=if type_of(v)=="string" {[d[v] ?? 0]} else if type_of(v)=="array" {v} else {[v]};
+  items.push([e[0]]+bytes);
+ }
+ items.push([0x03,0x01]);
+ uni_frame(items)
+}
 fn start_payload(d) {
  let course=d.course ?? 0;
  if model().tag==0x33 {
@@ -181,6 +218,7 @@ fn set_property(ctx,prop,value) {
    if "setting_"+entity(key)!=prop {continue;}
    let f=field(key);let code=t::code(f.values,value);if code==() {rejected(ctx,prop);return;}
    if key=="course" {if !course_defaults(ctx,code,false) {rejected(ctx,prop);}return;}
+   let codes=rule_codes(key);if codes!=() && !codes.contains(code) {rejected(ctx,prop);return;}
    let d=draft(ctx);let dirty=dirty(ctx);d[key]=code;dirty[key]=true;
    ctx.state_set("draft",d);ctx.state_set("dirty",dirty);il::publish_property(ctx,prop,value);return;
   }
@@ -202,6 +240,7 @@ fn set_property(ctx,prop,value) {
  if prop=="start" {
   let d=draft(ctx);
   if state!=1 || obs.remoteStart!=1 || (model().tag==0x33 && (obs.reserveTimeMinute ?? 0)!=0) || !valid_draft(d) {rejected(ctx,prop);return;}
+  if model().uniStart!=() {ctx.send_raw(aabb_wrap(uni_start(d)));return;}
   ctx.send_raw(aabb_wrap([0xf0,0x26]+start_payload(d)));return;
  }
  if prop=="power_off" || (prop=="power" && !c::to_bool(value)) {
@@ -211,14 +250,19 @@ fn set_property(ctx,prop,value) {
   // remote start. Tracked like power on: turning_off -> command_accepted -> complete, or
   // timeout. A repeated request resends and restarts the wait; an OFF supersedes a pending ON.
   if state==0 {rejected(ctx,prop);return;}
-  ctx.send_raw(aabb_wrap(hex_decode("f0e5000001ff010200")));
+  ctx.send_raw(aabb_wrap(hex_decode(if model().uniStart!=() {"f0e5000201ff010200"} else {"f0e5000001ff010200"})));
   ctx.state_remove("pending_power");ctx.state_remove("power_refresh");ctx.cancel_timer("power_on_timeout");ctx.cancel_timer("status_refresh");
   ctx.state_set("pending_off",true);ctx.state_set("off_accepted",false);ctx.state_set("transition_seen",true);
   ctx.set_timer("power_off_timeout",60000);il::publish_property(ctx,"power_transition","turning_off");return;
  }
  if prop=="pause" {
   if state==0 || (obs.remoteStart!=1 && obs.remoteMaintain!=1) {rejected(ctx,prop);return;}
+  if model().uniStart!=() {ctx.send_raw(aabb_wrap(uni_frame([[0x03,0x02]])));return;}
   ctx.send_raw(aabb_wrap([0xf0,0x24,4,1,0]));return;
+ }
+ if prop=="resume" {
+  if model().uniStart==() || state!=2 || (obs.remoteStart!=1 && obs.remoteMaintain!=1) {rejected(ctx,prop);return;}
+  ctx.send_raw(aabb_wrap(uni_frame([[0x03,0x03]])));return;
  }
  rejected(ctx,prop);
 }
