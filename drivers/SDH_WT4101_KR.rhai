@@ -33,12 +33,68 @@ fn model() {
         "hidePowerOff": true,
         "clearOnPowerOff": true,
         "optionsFromRules": true,
+        // The ThinQ app's Korean names (its language pack, @WM_MP_<model>_*, @WM_STATE_* and the
+        // error titles) and labels, published by il_common; the driver keeps the canonical names.
+        "names": #{
+            "dryLevel": #{
+                "off": "꺼짐", "delicate": "섬세", "standard": "표준", "intensive": "강력"
+            },
+            "ecoHybrid": #{
+                "off": "꺼짐", "energy": "에너지", "auto": "자동", "speed": "스피드"
+            },
+            "course": #{
+                "none": "없음", "bedding": "이불", "standard": "표준", "small_quick": "소량급속", "wool_delicate": "울/섬세",
+                "bedding_shake": "침구털기", "condenser_care": "콘덴서케어", "tub_sterilize": "통살균",
+                "padding_refresh": "패딩리프레쉬", "timed_dry": "시간건조", "downloaded_course": "다운로드코스"
+            },
+            "state": #{
+                "power_off": "전원 꺼짐", "on": "켜짐", "drying": "건조 중", "pause": "일시정지", "dry_complete": "건조 완료",
+                "error_occurred": "에러 발생", "smart_diagnosing": "스마트 진단 중", "blowing": "송풍 중",
+                "wrinkle_preventing": "구김 방지 중", "detecting_weight": "무게 감지 중", "reserved": "예약됨",
+                "steaming": "스팀 중", "recognizing_garment": "의류 인식 중",
+                "condenser_auto_clean_running": "콘덴서 자동 세척 중", "bedding_shake_running": "침구털기 중",
+                "refreshing": "리프레쉬 중", "sterilizing": "살균 중", "condenser_care_running": "콘덴서케어 중",
+                "preparing_to_dry": "건조 준비 중", "laundry_care_running": "세탁물 케어 중", "dehumidifying": "제습 중",
+                "awaiting_completion": "완료 대기중"
+            },
+            "error": #{
+                "no_error": "없음", "temp_sensor_fault_1": "온도 센서 에러 (TE1)",
+                "temp_sensor_fault_2": "온도 센서 에러 (TE2)", "not_draining": "배수 펌프 에러",
+                "drain_check_notice": "물통 비움 필요", "door_not_closed": "문 열림 에러",
+                "filter_missing": "필터 없음 에러 (IF)", "drum_temp_fault": "F1 에러",
+                "compressor_fault_1": "압축기 에러 (LE2)", "compressor_fault_2": "압축기 에러 (AE)",
+                "drum_motor_fault": "드럼 모터 에러 (LE1)", "door_not_locked": "문 잠금 에러 (dE2)"
+            },
+            "downloadCourse": #{
+                "none": "없음", "baby_clothes": "아기옷", "sportswear": "스포츠웨어", "rainy_season_dry": "장마철 건조",
+                "iron_dry": "다림질용 건조", "wrinkle_ease_dry": "구김 완화 건조", "outdoor_refresh": "아웃도어리프레쉬",
+                "quiet": "조용조용", "functional_garments": "기능성 의류", "towels": "타월", "shelf_dry": "선반 건조",
+                "shrink_ease": "수축 완화", "wool_delicate": "울/섬세", "single_shirt": "셔츠 한 벌", "shirt": "셔츠",
+                "air_blow": "송풍", "intensive_dry": "강력 건조", "padding_refresh": "패딩리프레쉬"
+            },
+            "wrinkleCare": #{
+                "off": "꺼짐", "on": "켜짐"
+            },
+            "power_transition": #{
+                "standby": "대기", "turning_on": "켜는 중", "turning_off": "끄는 중", "command_accepted": "명령 수신",
+                "complete": "완료", "timeout": "시간 초과"
+            },
+        },
+        "labels": #{
+            "state": "상태", "course": "코스", "remaining_time": "남은 시간", "initial_time": "전체 시간",
+            "reserve_time": "예약 시간", "error": "에러", "child_lock": "버튼 잠금", "door_lock": "도어 잠김",
+            "remote_start": "원격제어", "power": "전원", "pause": "일시정지", "resume": "다시 시작", "start": "시작",
+            "wake": "깨우기", "remote_maintain": "원격제어 유지", "power_transition": "전원 전환 상태",
+            "setting_course": "시작할 코스", "setting_dry_level": "건조정도", "setting_eco_hybrid": "절약모드",
+            "setting_wrinkle_care": "구김방지"
+        },
         "fields": [
+            // The model file's dryLevel codes.
             #{
                 "key": "dryLevel",
                 "offset": 1,
                 "length": 1,
-                "values": #{ "0": "off", "1": "delicate", "2": "low", "3": "standard", "4": "standard_plus", "5": "intensive" }
+                "values": #{ "0": "off", "1": "delicate", "3": "standard", "5": "intensive" }
             },
             #{
                 "key": "ecoHybrid",
@@ -46,73 +102,12 @@ fn model() {
                 "length": 1,
                 "values": #{ "0": "off", "1": "energy", "2": "auto", "3": "speed" }
             },
+            // The model file's Course list, none and download.
             #{
                 "key": "course",
                 "offset": 5,
                 "length": 1,
-                "values": #{
-                    "0": "none",
-                    "1": "steam_refresh",
-                    "2": "towels",
-                    "3": "jeans",
-                    "4": "bedding",
-                    "5": "shirt",
-                    "6": "mixed_garments",
-                    "7": "standard",
-                    "8": "functional_garments",
-                    "9": "small_quick",
-                    "10": "delicate_dry",
-                    "11": "wool_delicate",
-                    "12": "shelf_dry",
-                    "13": "air_blow",
-                    "14": "warm_air",
-                    "15": "bedding_shake",
-                    "16": "steam_sterilize",
-                    "17": "intensive_dry",
-                    "18": "condenser_care",
-                    "19": "tub_sterilize",
-                    "20": "padding_refresh",
-                    "21": "timed_dry",
-                    "22": "outdoor_refresh",
-                    "23": "baby_clothes",
-                    "24": "small_dry",
-                    "25": "standard_plus",
-                    "26": "wrinkle_prevent",
-                    "27": "pet_care",
-                    "28": "single_shirt",
-                    "29": "heavy_soil",
-                    "30": "ultra_delicate",
-                    "31": "kids_clothes",
-                    "32": "low_temp_dry",
-                    "33": "large_dry",
-                    "34": "quick_dry",
-                    "35": "air_dry",
-                    "36": "spot_clean",
-                    "37": "steam_refresh",
-                    "38": "steam_sterilize",
-                    "39": "refresh",
-                    "40": "garment_refresh",
-                    "41": "mist_refresh",
-                    "42": "intensive_dry",
-                    "43": "low_temp_dry_plus",
-                    "44": "ai_dry",
-                    "45": "quiet",
-                    "46": "shrink_ease",
-                    "47": "wrinkle_ease",
-                    "48": "thin_bedding",
-                    "49": "sportswear",
-                    "50": "rainy_season_dry",
-                    "51": "iron_dry",
-                    "52": "duvet_cover",
-                    "53": "blanket_warm",
-                    "54": "night_dry",
-                    "55": "half_load_dry",
-                    "56": "full_load_dry",
-                    "57": "room_dehumidify",
-                    "58": "turbo_dry",
-                    "114": "wrinkle_ease_dry",
-                    "255": "downloaded_course"
-                }
+                "values": #{ "0": "none", "4": "bedding", "7": "standard", "9": "small_quick", "11": "wool_delicate", "15": "bedding_shake", "18": "condenser_care", "19": "tub_sterilize", "20": "padding_refresh", "21": "timed_dry", "255": "downloaded_course" }
             },
             #{ "key": "reserveTimeMinute", "offset": 7, "length": 2 },
             #{ "key": "remainTimeMinute", "offset": 9, "length": 2 },

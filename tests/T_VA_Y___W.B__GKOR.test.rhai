@@ -24,21 +24,21 @@ fn dry_ready() { "AAFF330A009800754B000100EC008600030502042E00000000000000009F00
 fn test_a_running_cycle_reads_as_the_app_showed_it() {
     let d = device();
     d.feed(intensive_running());
-    expect_props(d, #{ state: "detecting_weight", course: "standard", power: "true" });
+    expect_props(d, #{ state: "무게 감지 중", course: "표준", power: "true" });
     d.feed(intensive_paused());
-    expect_props(d, #{ state: "pause" });
+    expect_props(d, #{ state: "일시정지" });
     d.feed(switched_off());
     // The record still holds 표준 and 188 min after power off; neither means anything then.
-    expect_props(d, #{ state: "power_off", power: "false", course: "", remaining_time: "",
+    expect_props(d, #{ state: "전원 꺼짐", power: "false", course: "", remaining_time: "",
                        initial_time: "", reserve_time: "" });
     d.feed(armed_idle());
-    expect_props(d, #{ course: "none", remaining_time: "153" });
+    expect_props(d, #{ course: "없음", remaining_time: "153" });
     expect_eq(d.script_error(), ());
 }
 
 fn test_each_panel_course_reads_with_its_code() {
-    for c in [[duvet(), "bedding"], [wool(), "wool"], [boil(), "boil"], [speed14(), "quick_14min"],
-              [download(), "downloaded_course"], [tub_clean(), "tub_sterilize"]] {
+    for c in [[duvet(), "이불"], [wool(), "울/섬세"], [boil(), "알뜰삶음"], [speed14(), "소량급속"],
+              [download(), "다운로드 코스"], [tub_clean(), "통살균"]] {
         let d = device();
         d.feed(c[0]);
         expect_props(d, #{ course: c[1] });
@@ -59,11 +59,11 @@ fn test_a_course_stages_its_defaults() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "bedding");
-    expect_props(d, #{ setting_course: "bedding", setting_temp: "30", setting_rinse: "3x", setting_spin: "mid",
-                        setting_soil_wash: "standard", setting_turbo_wash: "off" });
-    d.set("setting_course", "standard");
-    expect_props(d, #{ setting_temp: "40", setting_rinse: "2x", setting_spin: "mid", setting_turbo_wash: "on" });
+    d.set("setting_course", "이불");
+    expect_props(d, #{ setting_course: "이불", setting_temp: "30℃", setting_rinse: "3회", setting_spin: "중",
+                        setting_soil_wash: "표준", setting_turbo_wash: "꺼짐" });
+    d.set("setting_course", "표준");
+    expect_props(d, #{ setting_temp: "40℃", setting_rinse: "2회", setting_spin: "중", setting_turbo_wash: "켜짐" });
 }
 
 // The app's own start, 13:02:03: 표준 with 강력, 30 C, 4 rinses, 강 spin, turbo wash off.
@@ -71,12 +71,12 @@ fn test_the_start_matches_the_app() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "standard");
-    d.set("setting_soil_wash", "intensive");
-    d.set("setting_temp", "30");
-    d.set("setting_spin", "high");
-    d.set("setting_rinse", "4x");
-    d.set("setting_turbo_wash", "off");
+    d.set("setting_course", "표준");
+    d.set("setting_soil_wash", "강력");
+    d.set("setting_temp", "30℃");
+    d.set("setting_spin", "강");
+    d.set("setting_rinse", "4회");
+    d.set("setting_turbo_wash", "꺼짐");
     let n = d.sent().len();
     d.set("start", "");
     expect_eq(d.sent().len(), n + 1);
@@ -117,8 +117,8 @@ fn test_a_start_needs_remote_control_and_a_valid_choice() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "wool");
-    d.set("setting_temp", "95");
+    d.set("setting_course", "울/섬세");
+    d.set("setting_temp", "95℃");
     let n = d.sent().len();
     d.set("start", "");
     expect_eq(d.sent().len(), n);
@@ -131,11 +131,11 @@ fn test_no_wash_step_is_not_offered() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "standard");
-    d.set("setting_soil_wash", "off");
+    d.set("setting_course", "표준");
+    d.set("setting_soil_wash", "꺼짐");
     expect(d.event("reject") != (), "soilWash off is refused");
-    expect_props(d, #{ setting_soil_wash: "standard" });
-    expect(!runtime::descriptor(d).props.setting_soil_wash.options.contains("off"), "off is not an option");
+    expect_props(d, #{ setting_soil_wash: "표준" });
+    expect(!runtime::descriptor(d).props.setting_soil_wash.options.contains("꺼짐"), "꺼짐 (off) is not an option");
 }
 
 fn test_resume_needs_a_pause() {
@@ -151,7 +151,11 @@ fn test_the_descriptor() {
     let d = device();
     d.start();
     let p = runtime::descriptor(d).props;
-    expect_eq(p.setting_course.options, ["boil", "bedding", "standard", "quick_14min", "tub_sterilize", "wool"]);
+    expect_eq(p.setting_course.options, ["알뜰삶음", "이불", "표준", "소량급속", "통살균", "울/섬세"]);
     expect_eq(p.resume.type, "trigger");
-    expect_eq(p.setting_spin.options, ["off", "delicate", "low", "mid", "high", "max", "drain_only"]);
+    expect_eq(p.setting_spin.options, ["꺼짐", "섬세", "약", "중", "강", "최강", "배수만"]);
+    expect_eq(p.setting_course.label, "시작할 코스");
+    // The model file's error codes, with the app's titles.
+    expect_eq(p.error.options.len(), 19);
+    expect(p.error.options.contains("비정상 전압 인가 (PS)"), "19 is PS");
 }

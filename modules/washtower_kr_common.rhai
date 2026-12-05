@@ -50,6 +50,14 @@ fn descriptor(ctx) {
  json_stringify(#{il:0,kind:if model().tag==0x33 {"washer"} else {"dryer"},label:model().deviceName,vendor:"LG",model:ctx.model_id(),props:props})
 }
 fn publish_config(ctx) {il::publish_il(ctx,descriptor(ctx));}
+// A model's `names` (by field key, or by property for the module's own properties) and `labels`
+// (by property) are the names its app shows; il_common publishes them (see its shown names).
+fn shown_names(prop) {
+ let n=model().names;if n==() {return ();}
+ for f in model().fields {let e=entity(f.key);if (prop==e || prop=="setting_"+e) && n[f.key]!=() {return n[f.key];}}
+ n[prop]
+}
+fn shown_labels() {model().labels}
 fn status_query(ctx) {ctx.send_raw(aabb_wrap(hex_decode("f0ed112101000000180411120000")));}
 // Runs after publish_config on attach and on a watched hot reload: ask for a record so a
 // reloaded driver republishes state instead of leaving entities unknown while the tower sleeps.

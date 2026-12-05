@@ -138,6 +138,42 @@ fn labels() {
        target_defrost_weight: "Defrost weight", start_cook: "Start cook", cancel: "Cancel" }
 }
 
+// The ThinQ app's Korean names and labels (its language pack as the web app showed them on
+// 2026-12-04), published by il_common; the driver keeps the canonical names.
+fn shown_names(prop) {
+    switch prop {
+        "oven_state" => #{
+            "initial": "대기", "preheating": "예열 중", "cooking": "요리 중", "paused": "일시 정지",
+            "done": "요리 완료", "preference": "설정 중", "ready_to_start": "시작 대기"
+        },
+        "cook_mode" | "target_cook_mode" => #{
+            "none": "없음", "microwave": "전자레인지", "steam_microwave": "스팀 전자레인지", "grill": "구이",
+            "oven": "오븐", "steam_oven": "스팀 오븐", "steam": "스팀(찜)", "dehydrate": "식품건조",
+            "ferment": "발효", "steam_ferment": "스팀 발효", "air_fry": "에어프라이", "air_sous_vide": "에어수비드",
+            "defrost": "해동"
+        },
+        "alarm_volume" => #{
+            "mute": "무음", "low": "작게", "high": "크게"
+        },
+        "standby" => #{
+            "in_use": "사용 중", "standby": "대기"
+        },
+        _ => ()
+    }
+}
+
+fn shown_labels() {
+    #{
+        "oven": "광파오븐", "oven_state": "상태", "cook_mode": "요리 모드", "target_temperature": "설정 온도",
+        "remaining_time": "남은 시간", "target_time": "요리시간", "preheat_phase": "예열",
+        "standby": "대기 상태", "remote_control": "원격제어", "energy": "전력 사용량",
+        "brightness": "제품 화면 밝기", "alarm_volume": "제품 알림음 볼륨", "target_cook_mode": "시작할 요리 모드",
+        "target_cook_temperature": "시작할 온도", "target_cook_time": "시작할 요리시간",
+        "target_microwave_power": "출력", "target_defrost_weight": "해동 무게", "start_cook": "요리 시작",
+        "cancel": "취소"
+    }
+}
+
 fn descriptor(ctx) {
     let l = labels();
     let props = #{

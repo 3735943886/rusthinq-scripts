@@ -126,6 +126,16 @@ fn descriptor(ctx) {
   An unknown code reads as `()`. For a `text` property only, such as an error message,
   `t::name(errors(), v) ?? "Unknown error (" + v + ")"` gives a fallback. Several codes may share a name; `t::code` returns the lowest, so a model that
   writes another code keeps a separate write table (see `DHUM_056905_WW`).
+- **Names in the app's language** (optional): option names stay canonical `snake_case` in the
+  code tables and in every comparison the driver makes. A model whose app shows another
+  language defines `fn shown_names(prop)` (that property's `#{ canonical: shown }`, or `()`)
+  and `fn shown_labels()` (property to label); `il_common` then lists, publishes and accepts
+  the shown names and hands `set_property` the canonical one. Take every shown name from the
+  app (its language pack or its screens) and say where it came from; two options of one
+  property must not share a shown name (the IL contract checks it). A family module may
+  define both from the model, as `washtower_kr_common` does from `model().names` and
+  `model().labels` (see `T_VA_Y___W.B__GKOR`, `SDH_WT4101_KR`; `WMLJ32RS` and
+  `ST_B_F4H01Y_APL` define them in the driver).
 
 ## 3. The hooks
 

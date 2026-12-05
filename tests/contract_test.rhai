@@ -27,7 +27,12 @@ fn il_contract(d) {
         expect(["binary", "number", "select", "text", "trigger", "event"].contains(def.type), "invalid property type: " + prop);
         if def.min != () && def.max != () { expect(def.min <= def.max, "inverted range: " + prop); }
         if def.step != () { expect(def.step > 0, "nonpositive step: " + prop); }
-        if def.type == "select" || def.type == "event" { expect_eq(type_of(def.options), "array"); }
+        if def.type == "select" || def.type == "event" {
+            expect_eq(type_of(def.options), "array");
+            // il.md P-1: distinct strings (shown names included: two options must not share one).
+            let seen = [];
+            for option in def.options { expect(!seen.contains(option), "repeated option " + option + ": " + prop); seen.push(option); }
+        }
         if def.role == "available" { expect_eq(d.property(prop), "true"); }
         // Invalid writes must never emit physical commands, including read-only properties.
         if def.type != "trigger" && (def.rw != true || ["binary", "number", "select"].contains(def.type)) {

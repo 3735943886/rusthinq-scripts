@@ -11,8 +11,34 @@
 //       let value = il::validate(ctx, prop, value);
 //       if value != () { set_property(ctx, prop, value); }
 //   }
+//
+// Shown names (optional). A driver, or its family module, whose app names options and properties
+// in another language defines `fn shown_names(prop)`, returning #{ canonical option: shown name }
+// for that property or (), and `fn shown_labels()`, a map from property to label. The driver
+// keeps working with its canonical names: the descriptor lists the shown names, publish_property
+// and publish_event emit them, and validate hands the driver back the canonical one. An option
+// with no shown name keeps its canonical one. Nothing is stored: the host bounds driver state.
+
+fn names_for(prop) {
+    if is_def_fn("shown_names", 1) { shown_names(prop) } else { () }
+}
+
+fn shown(ctx, prop, value) {
+    if type_of(value) != "string" { return value; }
+    let table = names_for(prop);
+    if table == () { return value; }
+    table[value] ?? value
+}
+
+fn canonical(ctx, prop, value) {
+    let table = names_for(prop);
+    if table == () { return value; }
+    for key in table.keys() { if table[key] == value { return key; } }
+    value
+}
 
 fn publish_property(ctx, prop, value) {
+    value = shown(ctx, prop, value);
     let values = ctx.state_get("__il_values");
     if values == () { values = #{}; }
     values[prop] = value;
@@ -36,6 +62,8 @@ fn publish_event(ctx, suffix, payload) {
         let doc = json_parse(payload);
         if doc.code == () { doc.code = "invalid_value"; }
         payload = json_stringify(doc);
+    } else {
+        payload = shown(ctx, suffix, payload);
     }
     ctx.publish_raw(ctx.device_topic() + "/" + suffix, payload, false);
 }
@@ -48,6 +76,24 @@ fn publish_il(ctx, text) {
         let base = ctx.device_topic();
         let root = base.sub_string(0, base.len() - ctx.id().len());
         doc["x-mqtt"] = #{state: root + "{id}/{prop}", set: root + "{id}/{prop}/set", reject: root + "{id}/reject"};
+    }
+    let labels = if is_def_fn("shown_labels", 0) { shown_labels() } else { () };
+    if doc.props != () && (labels != () || is_def_fn("shown_names", 1)) {
+        for prop in doc.props.keys() {
+            let definition = doc.props[prop];
+            if labels != () && labels[prop] != () { definition.label = labels[prop]; }
+            if definition.options != () {
+                let options = [];
+                for option in definition.options { options.push(shown(ctx, prop, option)); }
+                definition.options = options;
+            }
+            if type_of(definition.requires) == "map" && definition.requires["in"] != () {
+                let wanted = [];
+                for option in definition.requires["in"] { wanted.push(shown(ctx, definition.requires.prop, option)); }
+                definition.requires["in"] = wanted;
+            }
+            doc.props[prop] = definition;
+        }
     }
     ctx.state_set("__il_descriptor", doc);
     ctx.publish_raw(ctx.device_topic() + "/descriptor", json_stringify(doc), true);
@@ -116,6 +162,7 @@ fn validate(ctx, prop, value) {
         }
         "select" => {
             if def.options != () && !def.options.contains(value) { return reject(ctx, prop, "invalid_value", "not one of the options"); }
+            return canonical(ctx, prop, value);
         }
         "text" => { if value == "" { return reject(ctx, prop, "invalid_value", "empty text"); } }
     }

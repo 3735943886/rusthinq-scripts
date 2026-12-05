@@ -18,7 +18,7 @@ fn test_the_idle_eb_frame() {
     let d = device();
     d.feed(live_eb());
     expect_props(d, #{
-        available: "true", oven_state: "initial", standby: "standby", cook_mode: "none",
+        available: "true", oven_state: "대기", standby: "대기", cook_mode: "없음",
         target_temperature: "0", remaining_time: "0", target_time: "0", preheat_phase: "false"
     });
     expect_eq(d.sent().len(), 0);
@@ -28,37 +28,37 @@ fn test_the_idle_eb_frame() {
 fn test_setting_up_air_fry_at_185() {
     let d = device();
     d.feed(pref185());
-    expect_props(d, #{ oven_state: "preference", standby: "in_use", cook_mode: "air_fry", target_temperature: "185" });
+    expect_props(d, #{ oven_state: "설정 중", standby: "사용 중", cook_mode: "에어프라이", target_temperature: "185" });
     expect_eq(d.script_error(), ());
 }
 
 fn test_dialling_through_defrost() {
     let d = device();
     d.feed(dial210());
-    expect_props(d, #{ oven_state: "preference", cook_mode: "defrost", target_temperature: "0" });
+    expect_props(d, #{ oven_state: "설정 중", cook_mode: "해동", target_temperature: "0" });
 }
 
 fn test_preheating_and_pausing_in_preheat() {
     let d = device();
     d.feed(preheat());
-    expect_props(d, #{ oven_state: "preheating", preheat_phase: "true", target_temperature: "185" });
+    expect_props(d, #{ oven_state: "예열 중", preheat_phase: "true", target_temperature: "185" });
     d.feed(paused_preheat());
-    expect_props(d, #{ oven_state: "paused", preheat_phase: "true" });
+    expect_props(d, #{ oven_state: "일시 정지", preheat_phase: "true" });
 }
 
 fn test_cooking_counts_down_the_timer() {
     let d = device();
     d.feed(cooking());
-    expect_props(d, #{ oven_state: "cooking", preheat_phase: "false", remaining_time: "77", target_time: "80" });
+    expect_props(d, #{ oven_state: "요리 중", preheat_phase: "false", remaining_time: "77", target_time: "80" });
     d.feed(paused_cook());
-    expect_props(d, #{ oven_state: "paused", remaining_time: "74", target_time: "80" });
+    expect_props(d, #{ oven_state: "일시 정지", remaining_time: "74", target_time: "80" });
 }
 
 fn test_back_to_idle() {
     let d = device();
     d.feed(cooking());
     d.feed(idle());
-    expect_props(d, #{ oven_state: "initial", standby: "standby", cook_mode: "none", target_temperature: "0", remaining_time: "0" });
+    expect_props(d, #{ oven_state: "대기", standby: "대기", cook_mode: "없음", target_temperature: "0", remaining_time: "0" });
 }
 
 fn test_the_short_real_frames_are_ignored() {
@@ -84,7 +84,7 @@ fn test_a_reload_republishes_the_last_values() {
     d.feed(pref185());
     d.start();
     expect_eq(d.script_error(), ());
-    expect_props(d, #{ oven_state: "preference", cook_mode: "air_fry", target_temperature: "185" });
+    expect_props(d, #{ oven_state: "설정 중", cook_mode: "에어프라이", target_temperature: "185" });
 }
 
 // Real capture, 20:34:20: a 10-second cook ran to the end; the cloud said "done".
@@ -93,7 +93,7 @@ fn done_frame() { "AAC440EC02300000CC04000000AF000000000100000A00000A00000000AF1
 fn test_a_finished_cook_is_done() {
     let d = device();
     d.feed(done_frame());
-    expect_props(d, #{ oven_state: "done", cook_mode: "oven", target_temperature: "175", remaining_time: "0" });
+    expect_props(d, #{ oven_state: "요리 완료", cook_mode: "오븐", target_temperature: "175", remaining_time: "0" });
     expect_eq(d.script_error(), ());
 }
 
@@ -103,7 +103,7 @@ fn app_sent_oven() { "AAC440EC00300001DD0000000000000000000100000000000000000000
 fn test_a_cook_sent_from_the_app_waits_to_start() {
     let d = device();
     d.feed(app_sent_oven());
-    expect_props(d, #{ oven_state: "ready_to_start", cook_mode: "oven", target_temperature: "180" });
+    expect_props(d, #{ oven_state: "시작 대기", cook_mode: "오븐", target_temperature: "180" });
 }
 
 // ---- A second unit (KR, firmware 20250115), captured 2026-12-04 through rusthinq's LG bridge
@@ -133,31 +133,31 @@ fn armed_device() {
 fn test_remote_control_and_standby_are_separate_bits() {
     let d = device();
     d.feed(armed_idle());
-    expect_props(d, #{ oven_state: "initial", standby: "standby", remote_control: "true" });
+    expect_props(d, #{ oven_state: "대기", standby: "대기", remote_control: "true" });
     d.feed(oven_cooking());
-    expect_props(d, #{ oven_state: "cooking", standby: "in_use", remote_control: "true", cook_mode: "oven",
+    expect_props(d, #{ oven_state: "요리 중", standby: "사용 중", remote_control: "true", cook_mode: "오븐",
                        target_temperature: "180", remaining_time: "9", target_time: "10" });
     d.feed(panel_paused());
-    expect_props(d, #{ oven_state: "paused", remote_control: "false", remaining_time: "67", target_time: "70" });
+    expect_props(d, #{ oven_state: "일시 정지", remote_control: "false", remaining_time: "67", target_time: "70" });
     expect_eq(d.script_error(), ());
 }
 
 fn test_a_microwave_cook_sent_to_the_unit_has_no_time_yet() {
     let d = device();
     d.feed(microwave_sent());
-    expect_props(d, #{ oven_state: "ready_to_start", cook_mode: "microwave", target_time: "0", remaining_time: "0" });
+    expect_props(d, #{ oven_state: "시작 대기", cook_mode: "전자레인지", target_time: "0", remaining_time: "0" });
 }
 
 fn test_brightness_and_alarm_volume_are_read() {
     let d = device();
     d.feed(armed_idle());
-    expect_props(d, #{ brightness: "100", alarm_volume: "high" });
+    expect_props(d, #{ brightness: "100", alarm_volume: "크게" });
     d.feed(brightness_90());
     expect_props(d, #{ brightness: "90" });
     d.feed(volume_low());
-    expect_props(d, #{ alarm_volume: "low" });
+    expect_props(d, #{ alarm_volume: "작게" });
     d.feed(volume_mute());
-    expect_props(d, #{ alarm_volume: "mute" });
+    expect_props(d, #{ alarm_volume: "무음" });
 }
 
 // A volume code the app never wrote (2) leaves the last reading.
@@ -167,7 +167,7 @@ fn test_an_unknown_volume_code_keeps_the_last_reading() {
     let body = hex_decode(armed_idle()).extract(2, 192);
     body[2 + 95 + 37] = 0xa2;
     d.feed(a::framed(body));
-    expect_props(d, #{ alarm_volume: "high", brightness: "100" });
+    expect_props(d, #{ alarm_volume: "크게", brightness: "100" });
     expect_eq(d.script_error(), ());
 }
 
@@ -175,8 +175,8 @@ fn test_an_unknown_volume_code_keeps_the_last_reading() {
 fn test_settings_writes_match_the_app() {
     let d = armed_device();
     for w in [["brightness", "90", "AA09F04352010917BB"], ["brightness", "100", "AA09F04352010A16BB"],
-              ["alarm_volume", "low", "AA09F0435101016CBB"], ["alarm_volume", "mute", "AA09F0435101006DBB"],
-              ["alarm_volume", "high", "AA09F0435101036EBB"]] {
+              ["alarm_volume", "작게", "AA09F0435101016CBB"], ["alarm_volume", "무음", "AA09F0435101006DBB"],
+              ["alarm_volume", "크게", "AA09F0435101036EBB"]] {
         let n = d.sent().len();
         d.set(w[0], w[1]);
         expect_eq(d.sent().len(), n + 1);
@@ -195,7 +195,7 @@ fn test_a_settings_write_publishes_nothing() {
 fn test_settings_writes_wait_for_a_record() {
     let d = device();
     d.start();
-    d.set("alarm_volume", "low");
+    d.set("alarm_volume", "작게");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject").contains("not reported"), "a reject says the settings are unknown");
 }
@@ -212,31 +212,31 @@ fn start_with(d, targets) {
 // defrost use F0 43 20 (the unit waits for its start button), the others F0 43 25.
 fn test_start_frames_match_the_app() {
     for c in [
-        [#{ target_cook_mode: "microwave", target_cook_time: "60", target_microwave_power: "1000" },
+        [#{ target_cook_mode: "전자레인지", target_cook_time: "60", target_microwave_power: "1000" },
          "AA20F04320180100000000000A000000000100000000000000000000000014BB"],
-        [#{ target_cook_mode: "steam_microwave", target_cook_time: "60", target_microwave_power: "1000" },
+        [#{ target_cook_mode: "스팀 전자레인지", target_cook_time: "60", target_microwave_power: "1000" },
          "AA20F04320180200000000000A000000000100000000000000000000000017BB"],
-        [#{ target_cook_mode: "defrost", target_defrost_weight: "0.2" },
+        [#{ target_cook_mode: "해동", target_defrost_weight: "0.2" },
          "AA20F04320181500000000000000140000000000000000000000000000000BBB"],
-        [#{ target_cook_mode: "oven", target_cook_temperature: "180", target_cook_time: "10" },
+        [#{ target_cook_mode: "오븐", target_cook_temperature: "180", target_cook_time: "10" },
          "AA20F043251804000000B4000000000000000A0000000000000000000000A9BB"],
-        [#{ target_cook_mode: "oven", target_cook_temperature: "180", target_cook_time: "130" },
+        [#{ target_cook_mode: "오븐", target_cook_temperature: "180", target_cook_time: "130" },
          "AA20F043251804000000B4000000000000020A0000000000000000000000ABBB"],
-        [#{ target_cook_mode: "air_fry", target_cook_temperature: "180", target_cook_time: "10" },
+        [#{ target_cook_mode: "에어프라이", target_cook_temperature: "180", target_cook_time: "10" },
          "AA20F04325180B000000B4000000000000000A000000000000000000000056BB"],
-        [#{ target_cook_mode: "grill", target_cook_time: "1200" },
+        [#{ target_cook_mode: "구이", target_cook_time: "1200" },
          "AA20F043251803000000000000000000001400000000000000000000000004BB"],
-        [#{ target_cook_mode: "steam_oven", target_cook_temperature: "180", target_cook_time: "10" },
+        [#{ target_cook_mode: "스팀 오븐", target_cook_temperature: "180", target_cook_time: "10" },
          "AA20F043251805000000B4000000000000000A0000000000000000000000A8BB"],
-        [#{ target_cook_mode: "steam", target_cook_time: "600" },
+        [#{ target_cook_mode: "스팀(찜)", target_cook_time: "600" },
          "AA20F043251806000000000000000000000A0000000000000000000000001FBB"],
-        [#{ target_cook_mode: "dehydrate", target_cook_temperature: "40", target_cook_time: "21600" },
+        [#{ target_cook_mode: "식품건조", target_cook_temperature: "40", target_cook_time: "21600" },
          "AA20F04325180700000028000000000006000000000000000000000000003ABB"],
-        [#{ target_cook_mode: "ferment", target_cook_time: "1800" },
+        [#{ target_cook_mode: "발효", target_cook_time: "1800" },
          "AA20F043251809000000000000000000001E00000000000000000000000034BB"],
-        [#{ target_cook_mode: "steam_ferment", target_cook_time: "1800" },
+        [#{ target_cook_mode: "스팀 발효", target_cook_time: "1800" },
          "AA20F04325180A000000000000000000001E00000000000000000000000037BB"],
-        [#{ target_cook_mode: "air_sous_vide", target_cook_temperature: "60", target_cook_time: "7200" },
+        [#{ target_cook_mode: "에어수비드", target_cook_temperature: "60", target_cook_time: "7200" },
          "AA20F04325180D0000003C00000000000200000000000000000000000000D0BB"]
     ] {
         let d = armed_device();
@@ -266,11 +266,11 @@ fn test_a_refusal_names_the_command_sent() {
 }
 
 fn test_a_start_outside_the_mode_range_is_rejected() {
-    for c in [#{ target_cook_mode: "oven", target_cook_temperature: "90" },
-              #{ target_cook_mode: "oven", target_cook_temperature: "182" },
-              #{ target_cook_mode: "dehydrate", target_cook_temperature: "45" },
-              #{ target_cook_mode: "microwave", target_cook_time: "6000" },
-              #{ target_cook_mode: "ferment", target_cook_time: "1810" }] {
+    for c in [#{ target_cook_mode: "오븐", target_cook_temperature: "90" },
+              #{ target_cook_mode: "오븐", target_cook_temperature: "182" },
+              #{ target_cook_mode: "식품건조", target_cook_temperature: "45" },
+              #{ target_cook_mode: "전자레인지", target_cook_time: "6000" },
+              #{ target_cook_mode: "발효", target_cook_time: "1810" }] {
         let d = armed_device();
         for k in c.keys() { d.set(k, c[k]); }
         let n = d.sent().len();
@@ -310,34 +310,35 @@ fn test_the_descriptor() {
     let p = runtime::descriptor(d).props;
     expect_eq(p.start_cook.requires, ());
     expect_eq(p.energy.series, "counter");
-    expect_eq(p.alarm_volume.options, ["mute", "low", "high"]);
-    expect_eq(p.target_cook_mode.options, ["microwave", "steam_microwave", "grill", "oven", "steam_oven",
-              "steam", "dehydrate", "ferment", "steam_ferment", "air_fry", "air_sous_vide", "defrost"]);
+    expect_eq(p.alarm_volume.options, ["무음", "작게", "크게"]);
+    expect_eq(p.alarm_volume.label, "제품 알림음 볼륨");
+    expect_eq(p.target_cook_mode.options, ["전자레인지", "스팀 전자레인지", "구이", "오븐", "스팀 오븐", "스팀(찜)",
+              "식품건조", "발효", "스팀 발효", "에어프라이", "에어수비드", "해동"]);
     expect_eq(p.brightness.category, "config");
 }
 
 // A reload (start again with the state kept) republishes the last readings and the staged cook.
 fn test_a_reload_keeps_the_staged_cook() {
     let d = armed_device();
-    d.set("target_cook_mode", "air_fry");
+    d.set("target_cook_mode", "에어프라이");
     d.feed(oven_cooking());
     d.drop_device();
     d.start();
-    expect_props(d, #{ target_cook_mode: "air_fry", oven_state: "cooking", remote_control: "true" });
+    expect_props(d, #{ target_cook_mode: "에어프라이", oven_state: "요리 중", remote_control: "true" });
 }
 
 
 fn test_staged_numbers_are_published_whole() {
     let d = armed_device();
     d.set("target_cook_temperature", "200");
-    d.set("target_cook_mode", "defrost");
+    d.set("target_cook_mode", "해동");
     d.set("target_defrost_weight", "0.5");
     expect_props(d, #{ target_cook_temperature: "200", target_defrost_weight: "0.5" });
 }
 
 fn test_bad_writes_are_rejected_and_nothing_is_sent() {
     for w in [["brightness", "95"], ["brightness", "0"], ["brightness", "abc"], ["alarm_volume", "loud"],
-              ["target_cook_mode", "toaster"], ["target_cook_temperature", "300"],
+              ["target_cook_mode", "toaster"], ["target_cook_mode", "oven"], ["target_cook_temperature", "300"],
               ["target_microwave_power", "350"], ["oven_state", "cooking"], ["no_such_prop", "1"]] {
         let d = armed_device();
         let n = d.sent().len();
@@ -353,18 +354,18 @@ fn test_an_unknown_cook_mode_is_named_by_its_code() {
     let body = hex_decode(oven_cooking()).extract(2, 192);
     body[2 + 95 + 5] = 0x08;
     d.feed(a::framed(body));
-    expect_props(d, #{ cook_mode: "unknown_8", oven_state: "cooking" });
+    expect_props(d, #{ cook_mode: "unknown_8", oven_state: "요리 중" });
 }
 
 // Home Assistant offers a staged value only for the modes that take it.
 fn test_staged_values_require_a_mode_that_takes_them() {
     let d = armed_device();
     let p = runtime::descriptor(d).props;
-    expect_eq(p.target_cook_temperature.requires["in"], ["oven", "steam_oven", "dehydrate", "air_fry", "air_sous_vide"]);
-    expect_eq(p.target_microwave_power.requires["in"], ["microwave", "steam_microwave"]);
-    expect_eq(p.target_defrost_weight.requires["in"], ["defrost"]);
-    expect(!p.target_cook_time.requires["in"].contains("defrost"), "defrost takes no time");
-    d.set("target_cook_mode", "ferment");
+    expect_eq(p.target_cook_temperature.requires["in"], ["오븐", "스팀 오븐", "식품건조", "에어프라이", "에어수비드"]);
+    expect_eq(p.target_microwave_power.requires["in"], ["전자레인지", "스팀 전자레인지"]);
+    expect_eq(p.target_defrost_weight.requires["in"], ["해동"]);
+    expect(!p.target_cook_time.requires["in"].contains("해동"), "defrost takes no time");
+    d.set("target_cook_mode", "발효");
     d.set("target_cook_temperature", "40");
     expect(d.event("reject").contains("requires_unmet"), "fermentation takes no temperature");
     expect_props(d, #{ target_cook_temperature: "180" });
@@ -374,15 +375,15 @@ fn test_staged_values_require_a_mode_that_takes_them() {
 fn test_a_mode_change_fits_the_staged_cook_to_the_mode() {
     let d = armed_device();
     // 180 C is too hot for dehydrating; 10 minutes is a time it takes, so it stays.
-    d.set("target_cook_mode", "dehydrate");
+    d.set("target_cook_mode", "식품건조");
     expect_props(d, #{ target_cook_temperature: "40", target_cook_time: "600" });
-    d.set("target_cook_mode", "air_sous_vide");
+    d.set("target_cook_mode", "에어수비드");
     expect_props(d, #{ target_cook_temperature: "40" });
-    d.set("target_cook_mode", "oven");
+    d.set("target_cook_mode", "오븐");
     expect_props(d, #{ target_cook_temperature: "180", target_cook_time: "600" });
     d.set("target_cook_time", "130");
-    d.set("target_cook_mode", "air_fry");
+    d.set("target_cook_mode", "에어프라이");
     expect_props(d, #{ target_cook_time: "130" });
-    d.set("target_cook_mode", "ferment");
+    d.set("target_cook_mode", "발효");
     expect_props(d, #{ target_cook_time: "1800" });
 }

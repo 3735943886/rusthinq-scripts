@@ -13,12 +13,12 @@ fn test_the_standby_frame_reads_as_the_lg_cloud_reported() {
     let d = device();
     d.start();
     d.feed(standby());
-    expect_props(d, #{ status: "standby", power: "true", previous_status: "power_off", course: "none",
+    expect_props(d, #{ status: "대기 중", power: "true", previous_status: "꺼짐", course: "없음",
         error: "false", remaining_time: "1", initial_time: "1", remote_start: "true",
-        remote_maintain: "true", child_lock: "false", night_dry: "false", buzzer: "very_large",
-        end_melody: "vivaldi_winter", keep_last_course: "false", smart_care_finedust: "false",
+        remote_maintain: "true", child_lock: "false", night_dry: "false", buzzer: "매우 크게",
+        end_melody: "비발디 겨울", keep_last_course: "false", smart_care_finedust: "false",
         smart_care_humidity: "false", smart_care_nightcare: "false", night_care_start: "22:00",
-        night_care_end: "06:00", tcl_count: "50", download_course: "thick_padding_dry" });
+        night_care_end: "06:00", tcl_count: "50", download_course: "두꺼운 패딩 건조" });
     expect_eq(d.script_error(), ());
 }
 
@@ -59,24 +59,24 @@ fn test_a_course_starts_pauses_and_resumes_as_the_app_and_unit_did() {
     d.start();
     d.feed(standby());
     let n = d.sent().len();
-    d.set("course_select", "styling_standard");
+    d.set("course_select", "표준(스타일링)");
     d.set("start_course", "true");
     expect_eq(hex_encode(d.sent()[d.sent().len() - 1]).to_upper(),
         "AA34F02601010004000000000002645A00000005005A05B45A01B4001AB40000000000000000000000000000000000000000FABB");
     d.feed(started());
-    expect_props(d, #{ status: "steam_preparing", course: "styling_standard", remaining_time: "35",
-        initial_time: "35", previous_status: "standby" });
+    expect_props(d, #{ status: "스팀 준비 중", course: "표준(스타일링)", remaining_time: "35",
+        initial_time: "35", previous_status: "대기 중" });
     n = d.sent().len();
     d.set("pause_course", "true");
     expect_eq(hex_encode(d.sent()[n]).to_upper(), "AA09F02404010099BB");
     d.feed(paused());
-    expect_props(d, #{ status: "pause", previous_status: "steam_preparing", remaining_time: "35" });
+    expect_props(d, #{ status: "일시정지", previous_status: "스팀 준비 중", remaining_time: "35" });
     n = d.sent().len();
     d.set("resume_course", "true");
     expect_eq(hex_encode(d.sent()[n]).to_upper(),
         "AA33F026010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000A1BB");
     d.feed(resumed());
-    expect_props(d, #{ status: "steam_preparing", previous_status: "pause" });
+    expect_props(d, #{ status: "스팀 준비 중", previous_status: "일시정지" });
     expect_eq(d.script_error(), ());
 }
 
@@ -106,9 +106,9 @@ fn test_the_course_log_block_after_a_course_is_not_read_as_its_state() {
     let d = device();
     d.start();
     d.feed("aaff310a006e00045d000100ec005c00000400010023010038000000000000280000015b0000000001654200000407010000160006003300000000000000003b00010023010004000000000000280000015b000000000165420000040701000016000600330000000000006accbb");
-    expect_eq(d.property("status"), "course_complete");
+    expect_eq(d.property("status"), "코스 완료");
     d.feed("aaff310a004000046800010ae2002e00003200230023010001000000000000280000015b000000000165420000040701000016000600320000000000004d41bb");
-    expect_eq(d.property("status"), "course_complete");
+    expect_eq(d.property("status"), "코스 완료");
     expect_eq(d.property("remaining_time"), "1");
     expect_eq(d.script_error(), ());
 }
@@ -122,14 +122,14 @@ fn test_night_dry_on_start_sends_the_apps_start_frame_with_storage() {
     expect_eq(d.property("night_dry_on_start"), "false");
     d.set("night_dry_on_start", "true");
     expect_eq(d.property("night_dry_on_start"), "true");
-    d.set("course_select", "styling_standard");
+    d.set("course_select", "표준(스타일링)");
     let n = d.sent().len();
     d.set("start_course", "");
     expect_eq(hex_encode(d.sent()[n]).to_upper(),
         "AA34F02601010006000000000002645A00000005005A05B45A01B4001AB40000000000000000000000000000000000000000E4BB");
     d.feed("aaff310a006e000490000100ec005c00003b00010023010004000000000000280000015b000000000165420000040701000016000600330000000000000000320023002301003b0000000000002a0000015c00000000016542000004070100001600060033000000000000d415bb");
     expect_eq(d.property("night_dry"), "true");
-    expect_eq(d.property("status"), "steam_preparing");
+    expect_eq(d.property("status"), "스팀 준비 중");
     d.set("night_dry_on_start", "false");
     d.set("start_course", "");
     expect_eq(hex_encode(d.sent()[n + 1]).to_upper(),
@@ -143,8 +143,8 @@ fn test_steam_dry_is_course_40_on_the_f4() {
     let d = device();
     d.start();
     d.feed(standby());
-    expect_eq(runtime::descriptor(d).props.course_select.options.contains("steam_dry"), true);
-    d.set("course_select", "steam_dry");
+    expect_eq(runtime::descriptor(d).props.course_select.options.contains("스팀건조"), true);
+    d.set("course_select", "스팀건조");
     let n = d.sent().len();
     d.set("start_course", "");
     expect_eq(hex_encode(d.sent()[n]).sub_string(0, 32).to_upper(), "AA34F02628010004000000000082" + "0000");
@@ -160,18 +160,18 @@ fn test_pushes_are_notification_events() {
     d.feed(standby());
     expect_eq(runtime::descriptor(d).props.notification.type, "event");
     d.feed("aa09317200000003bb");
-    expect_eq(d.event("notification"), "course_complete");
+    expect_eq(d.event("notification"), "코스 완료");
     d.feed("aa09317200010002bb");
-    expect_eq(d.event("notification"), "course_complete_storing");
+    expect_eq(d.event("notification"), "코스 완료, 보관 실행 중");
     d.feed("aa0c317200640300000095bb");
-    expect_eq(d.event("notification"), "error");
+    expect_eq(d.event("notification"), "오류");
     d.feed("aa09317200c8004bbb");
-    expect_eq(d.event("notification"), "remote_start_off");
+    expect_eq(d.event("notification"), "원격 시작 꺼짐");
     let n = d.clips().len();
     d.feed("aa09317200c9004abb");
-    expect_eq(d.event("notification"), "remote_start_on");
+    expect_eq(d.event("notification"), "원격 시작 켜짐");
     expect_eq(d.clips()[n].data, "AA08F00072044DBB");
-    expect_eq(d.property("status"), "standby");
+    expect_eq(d.property("status"), "대기 중");
     expect_eq(d.script_error(), ());
 }
 

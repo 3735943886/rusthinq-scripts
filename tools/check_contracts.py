@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-PUBLISH_PROPERTY = "fn publish_property(ctx, prop, value) {\n"
+PUBLISH_PROPERTY = "fn publish_property(ctx, prop, value) {\n    value = shown(ctx, prop, value);\n"
 # il.md V-3, added to a temporary il_common only: any frame a model test feeds fails on a value
 # the current descriptor does not offer. Production keeps publishing without this check.
 SELECT_VALUE_CHECK = """    let __descriptor = ctx.state_get("__il_descriptor");

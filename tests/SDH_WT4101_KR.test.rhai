@@ -26,20 +26,19 @@ fn tub() { "AAFF340A0076007705000100EC00640003020002070000000064001E010000000000
 fn test_a_cycle_reads_as_the_web_showed_it() {
     let d = device();
     d.feed(running());
-    expect_props(d, #{ state: "detecting_weight", course: "standard", power: "true", remote_start: "true" });
+    expect_props(d, #{ state: "무게 감지 중", course: "표준", power: "true", remote_start: "true" });
     d.feed(paused());
-    expect_props(d, #{ state: "pause" });
+    expect_props(d, #{ state: "일시정지" });
     d.feed(switched_off());
-    expect_props(d, #{ state: "power_off", power: "false", course: "", remaining_time: "",
+    expect_props(d, #{ state: "전원 꺼짐", power: "false", course: "", remaining_time: "",
                        initial_time: "", reserve_time: "" });
     expect_eq(d.script_error(), ());
 }
 
 fn test_each_panel_course_reads_with_its_code() {
-    for c in [[standard(), "standard"], [bedding(), "bedding"], [wool(), "wool_delicate"],
-              [bedding_shake(), "bedding_shake"], [small_quick(), "small_quick"], [download(), "downloaded_course"],
-              [timed_dry(), "timed_dry"], [padding(), "padding_refresh"], [condenser(), "condenser_care"],
-              [tub(), "tub_sterilize"]] {
+    for c in [[standard(), "표준"], [bedding(), "이불"], [wool(), "울/섬세"], [bedding_shake(), "침구털기"],
+              [small_quick(), "소량급속"], [download(), "다운로드코스"], [timed_dry(), "시간건조"],
+              [padding(), "패딩리프레쉬"], [condenser(), "콘덴서케어"], [tub(), "통살균"]] {
         let d = device();
         d.feed(c[0]);
         expect_props(d, #{ course: c[1] });
@@ -51,10 +50,10 @@ fn test_a_course_stages_its_defaults() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    expect_props(d, #{ setting_course: "standard", setting_eco_hybrid: "auto", setting_dry_level: "standard",
-                       setting_wrinkle_care: "off" });
-    d.set("setting_course", "bedding");
-    expect_props(d, #{ setting_course: "bedding", setting_eco_hybrid: "speed", setting_dry_level: "off" });
+    expect_props(d, #{ setting_course: "표준", setting_eco_hybrid: "자동", setting_dry_level: "표준",
+                       setting_wrinkle_care: "꺼짐" });
+    d.set("setting_course", "이불");
+    expect_props(d, #{ setting_course: "이불", setting_eco_hybrid: "스피드", setting_dry_level: "꺼짐" });
 }
 
 // The web's own start, 14:05:38: 표준 with 에너지, 강력 and 구김방지.
@@ -62,10 +61,10 @@ fn test_the_start_matches_the_web() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "standard");
-    d.set("setting_eco_hybrid", "energy");
-    d.set("setting_dry_level", "intensive");
-    d.set("setting_wrinkle_care", "on");
+    d.set("setting_course", "표준");
+    d.set("setting_eco_hybrid", "에너지");
+    d.set("setting_dry_level", "강력");
+    d.set("setting_wrinkle_care", "켜짐");
     let n = d.sent().len();
     d.set("start", "");
     expect_eq(d.sent().len(), n + 1);
@@ -96,8 +95,8 @@ fn test_a_start_needs_remote_control_and_a_valid_choice() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "bedding");
-    d.set("setting_eco_hybrid", "energy");
+    d.set("setting_course", "이불");
+    d.set("setting_eco_hybrid", "에너지");
     let n = d.sent().len();
     d.set("start", "");
     expect_eq(d.sent().len(), n);
@@ -107,7 +106,7 @@ fn test_a_start_needs_remote_control_and_a_valid_choice() {
     d.feed(armed_idle());
     d.set("setting_dry_level", "low");
     expect(d.event("reject") != (), "약 is not a 건조정도 of this model");
-    expect_props(d, #{ setting_dry_level: "standard" });
+    expect_props(d, #{ setting_dry_level: "표준" });
 }
 
 fn test_resume_needs_a_pause() {
@@ -124,11 +123,23 @@ fn test_the_descriptor() {
     d.start();
     let p = runtime::descriptor(d).props;
     expect_eq(p.resume.type, "trigger");
-    expect_eq(p.setting_dry_level.options, ["off", "delicate", "standard", "intensive"]);
-    expect_eq(p.setting_eco_hybrid.options, ["energy", "auto", "speed"]);
+    expect_eq(p.setting_dry_level.options, ["꺼짐", "섬세", "표준", "강력"]);
+    expect_eq(p.setting_eco_hybrid.options, ["에너지", "자동", "스피드"]);
+    expect_eq(p.setting_course.label, "시작할 코스");
     expect(!p.contains("setting_steam"), "no steam on this model");
     // The model file's error codes only; 18 is ERROR_NOFILTER, a missing filter.
-    expect(p.error.options.contains("filter_missing"), "18 is a missing filter");
-    expect(!p.error.options.contains("filter_installed"), "not an installed one");
-    expect_eq(p.error.options.len(), 12);   // 16 and 38 are both door_not_closed
+    expect(p.error.options.contains("필터 없음 에러 (IF)"), "18 is a missing filter");
+    expect_eq(p.error.options.len(), 12);   // 16 and 38 are both door_not_closed (문 열림 에러)
+}
+
+// The app's names are published; commands take them and the driver keeps the canonical ones
+// (the start frame above), so the canonical name is not an option.
+fn test_the_app_names_are_the_options() {
+    let d = device();
+    d.start();
+    d.feed(armed_idle());
+    d.set("setting_course", "standard");
+    expect(d.event("reject") != (), "the canonical name is refused");
+    d.set("setting_course", "이불");
+    expect_props(d, #{ setting_course: "이불", setting_dry_level: "꺼짐", power_transition: "대기" });
 }
