@@ -34,7 +34,7 @@ fn test_the_captured_cycle_matches_the_app() {
     let d = device();
     d.feed(rinsing());
     expect_props(d, #{
-        available: "true", status: "running", process: "rinsing", course: "one_hour",
+        available: "true", status: "세척 중", process: "헹굼 중", course: "1시간",
         initial_time: "60", remaining_time: "15", door: "false", rinse_level: "2", salt_level: "1"
     });
     expect_eq(d.script_error(), ());
@@ -43,15 +43,15 @@ fn test_the_captured_cycle_matches_the_app() {
 fn test_phase_7_is_storage_dry() {
     let d = device();
     d.feed(storage());
-    expect_props(d, #{ status: "running", process: "night_dry", door: "true" });
+    expect_props(d, #{ status: "세척 중", process: "건조 보관 중", door: "true" });
 }
 
 fn test_the_settings_are_read_as_the_app_showed_them() {
     expect_props(idle_device(), #{
-        status: "ready", power: "true", remote_start_mode: "one_time", rinse_level: "2",
+        status: "대기 중", power: "true", remote_start_mode: "1회 사용", rinse_level: "2",
         salt_level: "1", sound: "true", filter_reminder: "true", wash_complete_light: "false",
-        time_display: "true", auto_dry: "true", storage_time: "4h", interior_light: "bright",
-        brightness: "high"
+        time_display: "true", auto_dry: "true", storage_time: "C4(4시간)", interior_light: "밝게",
+        brightness: "밝게"
     });
 }
 
@@ -63,14 +63,14 @@ fn test_each_setting_writes_what_the_app_writes() {
         ["filter_reminder", "false", "aa0ef02602017268e2000000d8bb"],
         ["auto_dry", "false", "aa0ef0260201526ae20000003abb"],
         ["sound", "false", "aa0ef0260201726a620000005abb"],
-        ["brightness", "low", "aa0ef0260201726aa20000001abb"],
-        ["interior_light", "dim", "aa0ef02602017266e2000000debb"],
-        ["interior_light", "off", "aa0ef02602017262e2000000d2bb"],
-        ["storage_time", "off", "aa0ef0260201726ac20000003abb"],
-        ["storage_time", "1h", "aa0ef0260201726aca00000022bb"],
-        ["storage_time", "3h", "aa0ef0260201726ada000000d2bb"],
-        ["remote_start_mode", "permanent", "aa0ef026020172aae20000009abb"],
-        ["remote_start_mode", "off", "aa0ef026020172eae20000005abb"],
+        ["brightness", "어둡게", "aa0ef0260201726aa20000001abb"],
+        ["interior_light", "어둡게", "aa0ef02602017266e2000000debb"],
+        ["interior_light", "꺼짐", "aa0ef02602017262e2000000d2bb"],
+        ["storage_time", "Off(꺼짐)", "aa0ef0260201726ac20000003abb"],
+        ["storage_time", "C1(1시간)", "aa0ef0260201726aca00000022bb"],
+        ["storage_time", "C3(3시간)", "aa0ef0260201726ada000000d2bb"],
+        ["remote_start_mode", "계속 사용", "aa0ef026020172aae20000009abb"],
+        ["remote_start_mode", "사용 안 함", "aa0ef026020172eae20000005abb"],
         ["rinse_level", "4", "aa0ef0260401726ae2000000c4bb"],
         ["rinse_level", "0", "aa0ef0260001726ae2000000d8bb"],
         ["salt_level", "4", "aa0ef0260204726ae2000000c7bb"],
@@ -99,10 +99,10 @@ fn test_writes_in_a_row_keep_the_earlier_changes() {
     let d = idle_device();
     let n = d.sent().len();
     d.set("sound", "false");
-    d.set("interior_light", "off");
-    d.set("brightness", "low");
+    d.set("interior_light", "꺼짐");
+    d.set("brightness", "어둡게");
     d.set("wash_complete_light", "true");
-    d.set("remote_start_mode", "permanent");
+    d.set("remote_start_mode", "계속 사용");
     d.set("rinse_level", "3");
     expect_eq(d.sent().len(), n + 6);
     expect_eq(hex_encode(d.sent()[n]), "aa0ef0260201726a620000005abb");
@@ -148,17 +148,17 @@ fn test_power_off_writes_what_the_app_writes() {
 fn test_the_off_record_reads_as_power_off() {
     let d = idle_device();
     d.feed(off());
-    expect_props(d, #{ power: "false", remote_start_mode: "one_time", rinse_level: "2" });
+    expect_props(d, #{ power: "false", remote_start_mode: "1회 사용", rinse_level: "2" });
     expect_eq(d.script_error(), ());
 }
 
 fn test_the_started_cycle_reads_as_the_app_showed_it() {
     let d = device();
     d.feed(steaming());
-    expect_props(d, #{ status: "running", process: "washing", course: "one_hour", steam: "true",
+    expect_props(d, #{ status: "세척 중", process: "세척 중", course: "1시간", steam: "true",
                        initial_time: "122", remaining_time: "122", remote_start: "true" });
     d.feed(cancelling());
-    expect_props(d, #{ process: "cancelled", steam: "false" });
+    expect_props(d, #{ process: "취소 중", steam: "false" });
     expect_eq(d.script_error(), ());
 }
 
@@ -167,7 +167,7 @@ fn test_start_writes_what_the_app_writes() {
     let d = device();
     d.start();
     d.feed(armed());
-    d.set("target_course", "one_hour");
+    d.set("target_course", "1시간");
     d.set("target_steam", "true");
     let n = d.sent().len();
     d.set("start_course", "");
@@ -212,7 +212,7 @@ fn test_start_queries_status_so_settings_can_be_written() {
     d.start();
     expect_eq(hex_encode(d.sent()[0]), "aa0ef0ed1121010000001800b5bb");
     d.feed("aa3432eb001801000002021200020200005080020149964000e2000a000d0d010500080103ce003e0103ce003e0103ce003e31bb");
-    expect_props(d, #{ status: "ready", remote_start_mode: "permanent", wash_complete_light: "true" });
+    expect_props(d, #{ status: "대기 중", remote_start_mode: "계속 사용", wash_complete_light: "true" });
     let n = d.sent().len();
     d.set("time_display", "true");
     expect_eq(hex_encode(d.sent()[n]), "aa0ef02602017aaae200000082bb");
@@ -228,13 +228,13 @@ fn test_off_is_power_off_in_both_states_and_hides_the_times() {
     }
     let d = device();
     d.feed(off_later());
-    expect_props(d, #{ status: "off", power: "false" });
+    expect_props(d, #{ status: "전원 OFF", power: "false" });
 }
 
 fn test_remaining_time_shows_while_running_and_paused() {
     let d = device();
     d.feed(steaming());
-    expect_props(d, #{ status: "running", remaining_time: "122", initial_time: "122" });
+    expect_props(d, #{ status: "세척 중", remaining_time: "122", initial_time: "122" });
 }
 
 fn test_a_settings_write_waits_for_a_record() {
@@ -251,7 +251,7 @@ fn test_bad_values_are_refused() {
     d.set("storage_time", "5h");
     d.set("interior_light", "max");
     d.set("rinse_level", "9");
-    d.set("status", "off");
+    d.set("status", "전원 OFF");
     expect_eq(d.sent().len(), n);
 }
 

@@ -131,6 +131,63 @@ fn switches() {
     }
 }
 
+// The ThinQ app's Korean names and labels (the web app's language pack and settings screen,
+// 2026-12-04), published by il_common; the driver and its modules keep the canonical names.
+// The course table also names courses this unit reports once its dry-only and downloaded
+// courses are read (12 is the app's 플라스틱; H11's plastic wash, 15, is not in this app).
+fn shown_names(prop) {
+    switch prop {
+        "status" => #{
+            "off": "전원 OFF", "ready": "대기 중", "running": "세척 중", "paused": "일시정지 중",
+            "standby": "전원 OFF (꺼지는 중)", "finished": "코스 완료", "power_failed": "정전"
+        },
+        "process" => #{
+            "none": "없음", "reserved": "예약 중", "washing": "세척 중", "rinsing": "헹굼 중", "drying": "건조 중",
+            "finished": "코스 완료", "night_dry": "건조 보관 중", "cancelled": "취소 중"
+        },
+        "course" | "target_course" => #{
+            "off": "꺼짐", "auto": "자동", "heavy_intensive": "강력", "normal_eco": "일반", "express": "급속",
+            "machine_clean": "통살균", "download_cycle": "다운로드 코스", "silent_night": "조용",
+            "one_hour": "1시간", "pots_and_pans": "냄비와 프라이팬", "glassware_and_wine_glasses": "유리 및 와인잔",
+            "grilled_meat": "고기류 구이", "greasy_tableware": "기름기 많은 식기",
+            "dishes_with_baked_on_food": "단단하게 눌어붙은 식기", "fish_dishes": "생선 요리", "delicate": "섬세",
+            "rinse_only": "헹굼전용", "plastic_wash": "플라스틱 세척", "dry_only": "건조단독",
+            "upper_express": "상단 급속", "steam_refresh": "스팀 리프레시", "plastic": "플라스틱",
+            "personalized": "취향 맞춤", "baby_bottle": "젖병 케어"
+        },
+        "remote_start_mode" => #{
+            "one_time": "1회 사용", "permanent": "계속 사용", "off": "사용 안 함"
+        },
+        "storage_time" => #{
+            "off": "Off(꺼짐)", "1h": "C1(1시간)", "2h": "C2(2시간)", "3h": "C3(3시간)", "4h": "C4(4시간)"
+        },
+        "interior_light" => #{
+            "off": "꺼짐", "dim": "어둡게", "bright": "밝게"
+        },
+        "brightness" => #{
+            "low": "어둡게", "high": "밝게"
+        },
+        _ => ()
+    }
+}
+
+fn shown_labels() {
+    #{
+        "status": "상태", "process": "진행 상태", "course": "코스", "remaining_time": "남은 시간",
+        "door": "문 열림", "power": "전원", "initial_time": "코스 시간", "delay_start_time": "예약 시간",
+        "extra_dry": "추가 건조", "high_temp": "고온", "extra_rinse": "추가 헹굼", "steam": "스팀",
+        "fresh_air_filter": "에어 필터 잔여량", "remote_start": "원격제어", "pause": "일시정지",
+        "resume": "다시 시작", "cancel": "취소", "start_course": "코스 시작", "target_course": "시작할 코스",
+        "target_delay": "예약 (시간 뒤 시작)", "target_high_temp": "시작할 때 고온",
+        "target_extra_dry": "시작할 때 추가 건조", "target_extra_rinse": "시작할 때 추가 헹굼",
+        "target_steam": "시작할 때 스팀", "energy": "전력 사용량", "rinse_level": "린스 투입량",
+        "salt_level": "제품 물 경도 레벨", "remote_start_mode": "원격제어 모드", "storage_time": "보관 시간",
+        "interior_light": "제품 내부 밝기", "brightness": "제품 시간 표시창 밝기", "sound": "제품 소리",
+        "filter_reminder": "필터 교체 알림", "wash_complete_light": "세척 완료 알림등",
+        "time_display": "전면 시간 표시", "auto_dry": "건조 옵션 자동 설정"
+    }
+}
+
 fn descriptor(ctx) {
     let course_options = t::options(courses());
     for n in t::options(downloads()) { if !course_options.contains(n) { course_options.push(n); } }

@@ -4,3 +4,11 @@
 // written as the ThinQ app does on one unit, as are one-touch deodorize and the button sound;
 // the night glare guard is read-only.
 import "kimchi_3rek_common";
+
+// The ThinQ app's labels (its option names are already the app's, in the module).
+fn shown_labels() {
+    #{ "top_compartment": "상칸", "middle_compartment": "중칸", "bottom_compartment": "하칸",
+       "one_touch_deodorize": "원터치 탈취", "door": "문 열림", "energy": "전력 사용량",
+       "button_sound": "제품 버튼음", "night_glare_guard": "야간 눈부심 방지",
+       "average_power": "평균 전력 (15분)" }
+}
