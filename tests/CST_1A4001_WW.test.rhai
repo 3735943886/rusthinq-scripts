@@ -297,7 +297,15 @@ fn test_the_time_before_any_was_set_is_automatic() {
     let d = running();
     d.feed(t::notify([[0x0e7, 0], [0x0f4, 2]]));
     expect_eq(d.property("ai_dry_time"), "건조 시간 자동 설정");
-    d.feed(t::notify([[0x0f4, 0]]));
+}
+
+// The 취미방 unit's second state frame (2026-12-05, AI 건조 off, no time ever set): 0x0e7 = 0 with
+// 0x0f4 = 0, which the app showed as AI 건조 30분.
+fn test_an_unset_time_is_the_apps_30_minutes() {
+    let d = running();
+    d.feed("000004000000a70204004d92903c910191809801a300a3415950ffe890ff5f41d440498052c0534097808d80c8c0cdc17bc07c0082004600fa8039c03d005de005a06d4137c138013840388038c03730834258584036d014f053");
+    expect_eq(d.property("ai_dry_time"), "30분");
+    d.feed(t::notify([[0x0e7, 35]])); // not one of the app's
     expect_eq(d.property("ai_dry_time"), "");
 }
 

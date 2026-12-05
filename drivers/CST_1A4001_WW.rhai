@@ -31,7 +31,9 @@
 //     (0 off, 1-3 10 / 30 / 60 min, 255 smart) is replaced by a switch, as the app offers no
 //     other value. Its time picker offers 건조 시간 자동 설정 (0x0f4 = 2, written as such) or 30 to 100
 //     minutes in steps of 10: the app writes 0x0e7 = 30 and the unit replies 0x0e7 = 30 with
-//     0x0f4 = 0. Before any time was set the unit reported 0x0e7 = 0 with 0x0f4 = 2.
+//     0x0f4 = 0. Before any time was set the unit reported 0x0e7 = 0 with 0x0f4 = 2. The 취미방
+//     unit, never set either, reported 0x0e7 = 0 with 0x0f4 = 0, and the app showed it as 30분
+//     (its shortest time), so 0 is shown as 30 minutes.
 //   - air_quality_light from TLV 0x24e ("공기청정도 조명", the air-quality indicator): 0 off, 1 on.
 //   - filter_remaining is TLV 0x355 as a percentage: the unit reported 9 while the app and the
 //     official lg_thinq integration both showed 9 %. cst_common reads 0x355 as hours left of
@@ -146,11 +148,13 @@ fn after_values(ctx, tlvs, before) {
     }
 }
 
-// 건조 시간 자동 설정, or the minutes the user set (absent while 0x0e7 holds none of the app's).
+// 건조 시간 자동 설정, or the minutes the user set: 0 is the app's 30분 (see above), and a value the
+// app does not offer is absent.
 fn publish_ai_dry_time(ctx) {
     let auto = ctx.state_get("t" + 0x0f4);
     if auto == () { return; }
-    let minutes = c::get(ctx, 0x0e7).to_string();
+    let minutes = c::get(ctx, 0x0e7);
+    let minutes = if minutes == 0 { "30" } else { minutes.to_string() };
     if auto == ai_dry_auto() { il::publish_property(ctx, "ai_dry_time", "auto"); }
     else if minutes != "auto" && ai_dry_times().contains(minutes) { il::publish_property(ctx, "ai_dry_time", minutes); }
     else { il::publish_absent(ctx, "ai_dry_time"); }
