@@ -59,29 +59,29 @@ fn sent_after(record, prop, value) {
 }
 
 fn test_lowering_the_power_level_is_the_app_frame() {
-    expect_eq(sent_after(lr_at_7(), "lr_power_level", "6"), "AA10F04320080006003B0000000003BB");
-    expect_eq(sent_after(lr_at_6(), "lr_power_level", "5"), "AA10F04320080005003A0000000001BB");
-    expect_eq(sent_after(lf_rf_at_2(), "lf_power_level", "1"), "AA10F04320080101003B0000000007BB");
-    expect_eq(sent_after(rf_at_2(), "rf_power_level", "1"), "AA10F04320080501003B0000000003BB");
+    expect_eq(sent_after(lr_at_7(), "lr_set_power_level", "6"), "AA10F04320080006003B0000000003BB");
+    expect_eq(sent_after(lr_at_6(), "lr_set_power_level", "5"), "AA10F04320080005003A0000000001BB");
+    expect_eq(sent_after(lf_rf_at_2(), "lf_set_power_level", "1"), "AA10F04320080101003B0000000007BB");
+    expect_eq(sent_after(rf_at_2(), "rf_set_power_level", "1"), "AA10F04320080501003B0000000003BB");
 }
 
 fn test_power_level_0_switches_one_burner_off_as_the_app_does() {
-    expect_eq(sent_after(lr_at_1(), "lr_power_level", "0"), "AA10F0432008000000000000000040BB");
-    expect_eq(sent_after(rf_at_1(), "rf_power_level", "0"), "AA10F043200805000000000000004FBB");
+    expect_eq(sent_after(lr_at_1(), "lr_set_power_level", "0"), "AA10F0432008000000000000000040BB");
+    expect_eq(sent_after(rf_at_1(), "rf_set_power_level", "0"), "AA10F043200805000000000000004FBB");
 }
 
 fn test_lowering_the_timer_is_the_app_frame() {
-    expect_eq(sent_after(lr_timer_59(), "lr_timer_remaining", "30"), "AA10F04320080004001E0000000062BB");
-    expect_eq(sent_after(lr_timer_19(), "lr_timer_remaining", "1"), "AA10F043200800040001000000004FBB");
+    expect_eq(sent_after(lr_timer_59(), "lr_set_timer", "30"), "AA10F04320080004001E0000000062BB");
+    expect_eq(sent_after(lr_timer_19(), "lr_set_timer", "1"), "AA10F043200800040001000000004FBB");
 }
 
 fn test_only_lowering_a_lit_burner_is_sent() {
-    expect(sent_after(lr_at_7(), "lr_power_level", "7").starts_with("rejected"), "same level");
-    expect(sent_after(lr_at_7(), "lr_power_level", "8").starts_with("rejected"), "higher level");
-    expect(sent_after(lr_timer_59(), "lr_timer_remaining", "60").starts_with("rejected"), "longer timer");
-    expect(sent_after(lr_at_7(), "lf_power_level", "0").starts_with("rejected"), "left front is off");
-    expect(sent_after(lr_at_7(), "lf_timer_remaining", "5").starts_with("rejected"), "left front is off");
-    expect(sent_after(lr_lit_1(), "lr_timer_remaining", "5").starts_with("rejected"), "no remote start");
+    expect(sent_after(lr_at_7(), "lr_set_power_level", "7").starts_with("rejected"), "same level");
+    expect(sent_after(lr_at_7(), "lr_set_power_level", "8").starts_with("rejected"), "higher level");
+    expect(sent_after(lr_timer_59(), "lr_set_timer", "60").starts_with("rejected"), "longer timer");
+    expect(sent_after(lr_at_7(), "lf_set_power_level", "0").starts_with("rejected"), "left front is off");
+    expect(sent_after(lr_at_7(), "lf_set_timer", "5").starts_with("rejected"), "left front is off");
+    expect(sent_after(lr_lit_1(), "lr_set_timer", "5").starts_with("rejected"), "no remote start");
 }
 
 fn inner(d, i) { hex_encode_upper(a::inner_of(d, i)) }
@@ -90,16 +90,16 @@ fn test_a_second_write_waits_for_the_record_that_shows_the_first() {
     let d = device();
     d.start();
     d.feed(lr_at_7());
-    d.set("lr_power_level", "6");
+    d.set("lr_set_power_level", "6");
     expect_eq(inner(d, 0), "F04320080006003B00000000");
     // Still level 7 in the kept record: restating it would undo the lowering.
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_timer", "30");
     d.feed(lr_at_7());
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_timer", "30");
     expect_eq(d.sent().len(), 1);
     expect(d.event("reject").contains("not reported yet"), "held");
     d.feed(lr_at_6());
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_timer", "30");
     expect_eq(d.sent().len(), 2);
     expect_eq(inner(d, 1), "F04320080006001E00000000");
 }
@@ -108,8 +108,8 @@ fn test_nothing_relights_a_burner_switched_off_by_level_0() {
     let d = device();
     d.start();
     d.feed(lr_at_1());
-    d.set("lr_power_level", "0");
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_power_level", "0");
+    d.set("lr_set_timer", "30");
     expect_eq(d.sent().len(), 1);
     expect_eq(inner(d, 0), "F04320080000000000000000");
 }
@@ -118,12 +118,12 @@ fn test_an_unconfirmed_write_needs_a_new_record_after_its_timeout() {
     let d = device();
     d.start();
     d.feed(lr_at_7());
-    d.set("lr_power_level", "6");
+    d.set("lr_set_power_level", "6");
     d.fire("pending_lr");
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_timer", "30");
     expect_eq(d.sent().len(), 1);
     d.feed(lr_at_7()); // the unit kept 7: lowering from 7 is right again
-    d.set("lr_power_level", "5");
+    d.set("lr_set_power_level", "5");
     expect_eq(d.sent().len(), 2);
     expect_eq(inner(d, 1), "F04320080005003B00000000");
 }
@@ -133,11 +133,11 @@ fn test_a_record_whose_minute_has_run_on_restates_no_time() {
     d.start();
     d.feed(lr_at_7()); // 59:42 left: good for 41 s
     d.fire("fresh_lr");
-    d.set("lr_timer_remaining", "59");
-    d.set("lr_power_level", "6");
+    d.set("lr_set_timer", "59");
+    d.set("lr_set_power_level", "6");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject").contains("current status"), "stale");
-    d.set("lr_power_level", "0"); // switching off restates no time
+    d.set("lr_set_power_level", "0"); // switching off restates no time
     expect_eq(inner(d, 0), "F04320080000000000000000");
 }
 
@@ -146,16 +146,16 @@ fn test_a_reload_needs_a_new_record_and_rearms_holds() {
     d.start();
     d.feed(lr_at_7());
     d.start();
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_timer", "30");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject").contains("current status"), "not current after a reload");
     d.feed(lr_at_7());
-    d.set("lr_power_level", "6");
+    d.set("lr_set_power_level", "6");
     d.start();
     expect(d.timers().len() > 0, "the hold's timeout is armed again");
     d.fire("pending_lr");
     d.feed(lr_at_7());
-    d.set("lr_power_level", "5");
+    d.set("lr_set_power_level", "5");
     expect_eq(d.sent().len(), 2);
 }
 
@@ -172,10 +172,10 @@ fn test_a_reload_keeps_a_write_in_flight() {
     let d = device();
     d.start();
     d.feed(lr_at_7());
-    d.set("lr_power_level", "6");
+    d.set("lr_set_power_level", "6");
     d.start();
     d.feed(lr_at_7());
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_timer", "30");
     expect_eq(d.sent().len(), 1);
 }
 
@@ -187,10 +187,10 @@ fn test_a_timer_write_is_not_confirmed_by_a_record_seconds_short_of_it() {
     let d = device();
     d.start();
     d.feed(f);
-    d.set("lr_timer_remaining", "59");
+    d.set("lr_set_timer", "59");
     expect_eq(inner(d, 0), "F04320080007003B00000000");
     d.feed(f.sub_string(0, at) + "29" + f.sub_string(at + 2));
-    d.set("lr_power_level", "6");
+    d.set("lr_set_power_level", "6");
     expect_eq(d.sent().len(), 1);
 }
 
@@ -199,16 +199,16 @@ fn test_off_is_confirmed_only_by_no_level_selected() {
     let d = device();
     d.start();
     d.feed(lr_remote_start());
-    d.set("lr_power_level", "0");
+    d.set("lr_set_power_level", "0");
     expect_eq(d.sent().len(), 1);
     let at = 8 + (82 + 20) * 2; // lr state, current record
     let f = lr_remote_start();
     d.feed(f.sub_string(0, at) + "00" + f.sub_string(at + 2)); // state 0, level 3 still selected
     d.feed(f);                                                   // lit again at 3
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_timer", "30");
     expect_eq(d.sent().len(), 1);
     d.feed(f.sub_string(0, at) + "03" + f.sub_string(at + 2)); // a state never seen
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_timer", "30");
     expect_eq(d.sent().len(), 1);
     expect(d.event("reject").contains("not reported yet"), "still held");
 }
@@ -222,7 +222,7 @@ fn test_power_off_is_confirmed_only_when_no_burner_has_a_level() {
     let f = lr_remote_start();
     d.feed(f.sub_string(0, at) + "00" + f.sub_string(at + 2)); // not lit, level 3 selected
     d.feed(f);
-    d.set("lr_power_level", "1");
+    d.set("lr_set_power_level", "1");
     expect_eq(d.sent().len(), 1);
     expect(d.event("reject").contains("switching off"), "held");
 }
@@ -236,7 +236,7 @@ fn test_a_level_above_the_control_range_is_not_restated() {
     let d = device();
     d.start();
     d.feed(f.sub_string(0, at) + "0b" + f.sub_string(at + 2));
-    d.set("lr_timer_remaining", "30");
+    d.set("lr_set_timer", "30");
     expect_eq(d.sent().len(), 0);
 }
 
@@ -245,7 +245,7 @@ fn test_power_off_holds_every_other_write_until_the_burners_are_off() {
     d.start();
     d.feed(lr_remote_start());
     d.set("power_off", "");
-    d.set("lr_power_level", "1");
+    d.set("lr_set_power_level", "1");
     expect_eq(d.sent().len(), 1);
     expect(d.event("reject").contains("switching off"), "held");
 }
@@ -255,7 +255,7 @@ fn test_every_lit_burner_shows_its_timer_whatever_the_display_flag() {
     d.start();
     d.feed(lf_rf_at_2());
     expect_props(d, #{ lf: "true", rf: "true", lf_timer_remaining: "60", rf_timer_remaining: "60",
-                       lr_timer_remaining: "" });
+                       lr_timer_remaining: "", lf_set_timer: "60", lf_set_power_level: "2", lr_set_timer: "" });
 }
 
 fn test_the_idle_cooktop() {
@@ -327,6 +327,8 @@ fn test_the_other_burner_properties_are_read_only() {
     d.start();
     d.feed(lr_remote_start());
     d.set("lr_cooking_time", "1");
+    d.set("lr_power_level", "1");
+    d.set("lr_timer_remaining", "1");
     d.set("lr", "false");
     expect(d.event("reject") != (), "read-only");
     expect_eq(d.sent().len(), 0);
@@ -405,8 +407,11 @@ fn test_the_descriptor() {
     expect_eq(p.lr.label, "Left rear burner");
     expect_eq(p.lf_timer_remaining.unit, "min");
     expect_eq(p.power_off.requires, "remote_start");
-    expect_eq(p.lr_power_level.max, 10);
-    expect_eq(p.lr_timer_remaining.max, 719);
-    expect_eq(p.lr_timer_remaining.requires, "remote_start");
+    expect_eq(p.lr_power_level.rw, ());
+    expect_eq(p.lr_timer_remaining.rw, ());
+    expect_eq(p.lr_set_power_level.max, 10);
+    expect_eq(p.lr_set_power_level.requires, "remote_start");
+    expect_eq(p.lr_set_timer.max, 719);
+    expect_eq(p.lr_set_timer.requires, "remote_start");
     expect_eq(p.lf_timer_remaining.label, "Left front burner timer remaining");
 }

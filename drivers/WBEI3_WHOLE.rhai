@@ -74,14 +74,19 @@ fn descriptor(ctx) {
     };
     for b in burners() {
         props[b.key] = #{ type: "binary", group: b.key, label: b.label };
-        props[b.key + "_power_level"] = #{ type: "number", series: "gauge", group: b.key, rw: true,
-                                           min: 0, max: max_power_level(), step: 1, requires: "remote_start",
-                                           label: b.label + " power level" };
+        props[b.key + "_power_level"] = #{ type: "number", series: "gauge", group: b.key, label: b.label + " power level" };
         props[b.key + "_cooking_time"] = #{ type: "number", class: "duration", unit: "min", group: b.key,
                                             label: b.label + " cooking time" };
         props[b.key + "_timer_remaining"] = #{ type: "number", class: "duration", unit: "min", group: b.key,
-                                               rw: true, min: 1, max: max_timer_minutes(), step: 1,
-                                               requires: "remote_start", label: b.label + " timer remaining" };
+                                               label: b.label + " timer remaining" };
+        // The readings above stay readable without remote start; these two write, and carry the
+        // same values.
+        props[b.key + "_set_power_level"] = #{ type: "number", group: b.key, rw: true, min: 0,
+                                               max: max_power_level(), step: 1, requires: "remote_start",
+                                               label: b.label + " set power level" };
+        props[b.key + "_set_timer"] = #{ type: "number", class: "duration", unit: "min", group: b.key, rw: true,
+                                         min: 1, max: max_timer_minutes(), step: 1, requires: "remote_start",
+                                         label: b.label + " set timer" };
     }
     json_stringify(#{ il: 0, kind: "cooktop", label: "Cooktop", vendor: "LG",
                       model: ctx.model_id(), props: props })
@@ -216,11 +221,14 @@ fn publish_record(ctx, r) {
             il::publish_absent(ctx, b.key);
         }
         il::publish_property(ctx, b.key + "_power_level", r[o + 1].to_string());
+        il::publish_property(ctx, b.key + "_set_power_level", r[o + 1].to_string());
         il::publish_property(ctx, b.key + "_cooking_time", minutes_down(r, o + 2).to_string());
         if r[o + 6] + r[o + 7] + r[o + 8] > 0 {
             il::publish_property(ctx, b.key + "_timer_remaining", minutes_up(r, o + 6).to_string());
+            il::publish_property(ctx, b.key + "_set_timer", minutes_up(r, o + 6).to_string());
         } else {
             il::publish_absent(ctx, b.key + "_timer_remaining");
+            il::publish_absent(ctx, b.key + "_set_timer");
         }
     }
     // A burner in a state never seen (the model file's PAUSED or LOCK) may still be heating.
@@ -257,7 +265,7 @@ fn on_set_property(ctx, prop, value) {
     if kept == () { c::reject(ctx, prop, "no status from the cooktop yet"); return; }
     let r = hex_decode(kept);
     for b in burners() {
-        if prop != b.key + "_power_level" && prop != b.key + "_timer_remaining" { continue; }
+        if prop != b.key + "_set_power_level" && prop != b.key + "_set_timer" { continue; }
         let o = b.offset;
         if ctx.state_get("pending_" + b.key) != () {
             c::reject(ctx, prop, "the last change to that burner is not reported yet");
@@ -267,7 +275,7 @@ fn on_set_property(ctx, prop, value) {
         let level = r[o + 1];
         let left = minutes_down(r, o + 6);
         let n = c::to_number(value).round().to_int();
-        let is_level = prop == b.key + "_power_level";
+        let is_level = prop == b.key + "_set_power_level";
         if is_level && n >= level { c::reject(ctx, prop, "the power level can only be lowered, as in the app"); return; }
         // Level 0 switches the burner off, sent with no time, as the app does.
         if is_level && n == 0 { send_cook(ctx, b, 0, 0); return; }
