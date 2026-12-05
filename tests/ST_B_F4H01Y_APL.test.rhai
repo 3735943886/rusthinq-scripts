@@ -203,3 +203,24 @@ fn test_average_power_is_cleared_when_idle_or_switched_off() {
     d.set("power", "false");
     expect_props(d, #{ average_power: "", energy: "211" });
 }
+
+// The broker may still hold a choice published under its canonical name by an earlier driver
+// version. A new session clears the writable selections it does not know; the idle record does
+// not name one, so course_select stays absent until chosen.
+fn test_a_new_session_clears_the_selections_it_does_not_hold() {
+    let d = device();
+    d.start();
+    expect_eq(d.published("rusthinq/test-device/course_select"), "");
+    d.feed(standby());
+    expect_eq(d.property("course_select"), "");
+}
+
+// A reload keeps the session's state, and with it the choice.
+fn test_a_reload_keeps_the_chosen_course() {
+    let d = device();
+    d.start();
+    d.feed(standby());
+    d.set("course_select", "급속");
+    d.start();
+    expect_eq(d.property("course_select"), "급속");
+}
