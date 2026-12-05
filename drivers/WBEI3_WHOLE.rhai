@@ -52,6 +52,8 @@ import "il_common" as il;
 
 fn record_len() { 82 }
 fn max_power_level() { 10 }
+// How long a write waits for a record that shows it (the unit acked and reported within 2 s).
+fn pending_ms() { 10000 }
 fn max_timer_minutes() { 11 * 60 + 59 }
 fn cooking_state() { 1 }
 
@@ -100,6 +102,12 @@ fn remote_trusted(ctx) { ctx.state_get("last_record") != () && ctx.state_get("dr
 // withdrawn it meanwhile, so a record kept from before a drop is replayed without it; it stays
 // absent until the cooktop reports.
 fn start(ctx) {
+    // Timers do not outlive a reload: nothing kept is current enough to write from.
+    ctx.state_remove("pending_all");
+    for b in burners() {
+        ctx.state_set("fresh_" + b.key, false);
+        ctx.state_remove("pending_" + b.key);
+    }
     let kept = ctx.state_get("last_record");
     if kept != () { publish_record(ctx, hex_decode(kept)); }
 }
@@ -123,7 +131,59 @@ fn on_data(ctx, data) {
     let r = inner.extract(o, record_len());
     ctx.state_set("last_record", hex_encode_upper(r));
     ctx.state_set("dropped", false);
+    track_writes(ctx, r);
     publish_record(ctx, r);
+}
+
+// Writes restate the burner's level and timer from the last record, so they are only sent from
+// a record that is still current:
+// - after a write, nothing more is sent for that burner (for power_off, for any burner) until a
+//   record shows it applied, or pending_ms() passes, after which only a newer record counts;
+// - the timer's whole minutes are only as current as the record's seconds: a record at m:ss
+//   stays good for ss seconds (one is kept as margin), then the whole minutes would be one too
+//   many, so writes wait for the next record. Lowering to level 0 restates no time and is not
+//   held back by this.
+fn track_writes(ctx, r) {
+    let all = ctx.state_get("pending_all");
+    if all != () {
+        let any_lit = false;
+        for b in burners() { if r[b.offset] != 0 { any_lit = true; } }
+        if any_lit { return; }
+        ctx.state_remove("pending_all");
+        ctx.cancel_timer("pending_all");
+    }
+    for b in burners() {
+        let o = b.offset;
+        let pending = ctx.state_get("pending_" + b.key);
+        if pending != () {
+            let applied = if pending.level == 0 { r[o] != cooking_state() }
+                          else { r[o + 1] == pending.level && minutes_down(r, o + 6) <= pending.minutes };
+            if !applied { continue; }
+            ctx.state_remove("pending_" + b.key);
+            ctx.cancel_timer("pending_" + b.key);
+        }
+        let secs = r[o + 6];
+        if r[o] == cooking_state() && secs >= 2 {
+            ctx.state_set("fresh_" + b.key, true);
+            ctx.set_timer("fresh_" + b.key, (secs - 1) * 1000);
+        } else {
+            ctx.state_set("fresh_" + b.key, false);
+            ctx.cancel_timer("fresh_" + b.key);
+        }
+    }
+}
+
+fn on_timer(ctx, name) {
+    // A write the unit never showed, or a record whose whole minutes have run on: either way,
+    // wait for the next record.
+    if name == "pending_all" { ctx.state_remove("pending_all"); }
+    for b in burners() {
+        if name == "pending_" + b.key {
+            ctx.state_remove("pending_" + b.key);
+            ctx.state_set("fresh_" + b.key, false);
+        }
+        if name == "fresh_" + b.key { ctx.state_set("fresh_" + b.key, false); }
+    }
 }
 
 // Whole minutes of the seconds / minutes / hours bytes at `at`, rounded down or up.
@@ -177,8 +237,12 @@ fn on_set_property(ctx, prop, value) {
         c::reject(ctx, prop, "remote start is not granted at the panel");
         return;
     }
+    if ctx.state_get("pending_all") != () { c::reject(ctx, prop, "the cooktop is switching off"); return; }
     if prop == "power_off" {
         ctx.send_raw(aabb_wrap([0xf0, 0x44, 0x00]));
+        ctx.state_set("pending_all", true);
+        ctx.set_timer("pending_all", pending_ms());
+        for b in burners() { ctx.state_set("fresh_" + b.key, false); }
         return;
     }
     let kept = ctx.state_get("last_record");
@@ -187,25 +251,39 @@ fn on_set_property(ctx, prop, value) {
     for b in burners() {
         if prop != b.key + "_power_level" && prop != b.key + "_timer_remaining" { continue; }
         let o = b.offset;
+        if ctx.state_get("pending_" + b.key) != () {
+            c::reject(ctx, prop, "the last change to that burner is not reported yet");
+            return;
+        }
         if r[o] != cooking_state() { c::reject(ctx, prop, "that burner is not lit"); return; }
         let level = r[o + 1];
         let left = minutes_down(r, o + 6);
         let n = c::to_number(value).round().to_int();
-        if prop == b.key + "_power_level" {
-            if n >= level { c::reject(ctx, prop, "the power level can only be lowered, as in the app"); return; }
-            // Level 0 switches the burner off, sent with no time, as the app does.
-            if n == 0 { send_cook(ctx, b.id, 0, 0); return; }
-            if left == 0 { c::reject(ctx, prop, "no timer left to restate"); return; }
-            send_cook(ctx, b.id, n, left);
+        let is_level = prop == b.key + "_power_level";
+        if is_level && n >= level { c::reject(ctx, prop, "the power level can only be lowered, as in the app"); return; }
+        // Level 0 switches the burner off, sent with no time, as the app does.
+        if is_level && n == 0 { send_cook(ctx, b, 0, 0); return; }
+        if ctx.state_get("fresh_" + b.key) != true {
+            c::reject(ctx, prop, "waiting for a current status of that burner's timer");
+            return;
+        }
+        if left == 0 { c::reject(ctx, prop, "no timer left to restate"); return; }
+        if is_level {
+            send_cook(ctx, b, n, left);
         } else {
             if n > left { c::reject(ctx, prop, "the timer can only be lowered, as in the app"); return; }
-            send_cook(ctx, b.id, level, n);
+            // The level is restated; the model file's ControlPowerLevel stops at 10.
+            if level > max_power_level() { c::reject(ctx, prop, "power level " + level + " cannot be restated"); return; }
+            send_cook(ctx, b, level, n);
         }
         return;
     }
     c::reject(ctx, prop, "read-only on this model");
 }
 
-fn send_cook(ctx, id, level, minutes) {
-    ctx.send_raw(aabb_wrap([0xf0, 0x43, 0x20, 0x08, id, level, minutes / 60, minutes % 60, 0, 0, 0, 0]));
+fn send_cook(ctx, b, level, minutes) {
+    ctx.send_raw(aabb_wrap([0xf0, 0x43, 0x20, 0x08, b.id, level, minutes / 60, minutes % 60, 0, 0, 0, 0]));
+    ctx.state_set("pending_" + b.key, #{ level: level, minutes: minutes });
+    ctx.set_timer("pending_" + b.key, pending_ms());
+    ctx.state_set("fresh_" + b.key, false);
 }

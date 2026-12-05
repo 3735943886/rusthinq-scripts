@@ -84,6 +84,95 @@ fn test_only_lowering_a_lit_burner_is_sent() {
     expect(sent_after(lr_lit_1(), "lr_timer_remaining", "5").starts_with("rejected"), "no remote start");
 }
 
+fn inner(d, i) { hex_encode_upper(a::inner_of(d, i)) }
+
+fn test_a_second_write_waits_for_the_record_that_shows_the_first() {
+    let d = device();
+    d.start();
+    d.feed(lr_at_7());
+    d.set("lr_power_level", "6");
+    expect_eq(inner(d, 0), "F04320080006003B00000000");
+    // Still level 7 in the kept record: restating it would undo the lowering.
+    d.set("lr_timer_remaining", "30");
+    d.feed(lr_at_7());
+    d.set("lr_timer_remaining", "30");
+    expect_eq(d.sent().len(), 1);
+    expect(d.event("reject").contains("not reported yet"), "held");
+    d.feed(lr_at_6());
+    d.set("lr_timer_remaining", "30");
+    expect_eq(d.sent().len(), 2);
+    expect_eq(inner(d, 1), "F04320080006001E00000000");
+}
+
+fn test_nothing_relights_a_burner_switched_off_by_level_0() {
+    let d = device();
+    d.start();
+    d.feed(lr_at_1());
+    d.set("lr_power_level", "0");
+    d.set("lr_timer_remaining", "30");
+    expect_eq(d.sent().len(), 1);
+    expect_eq(inner(d, 0), "F04320080000000000000000");
+}
+
+fn test_an_unconfirmed_write_needs_a_new_record_after_its_timeout() {
+    let d = device();
+    d.start();
+    d.feed(lr_at_7());
+    d.set("lr_power_level", "6");
+    d.fire("pending_lr");
+    d.set("lr_timer_remaining", "30");
+    expect_eq(d.sent().len(), 1);
+    d.feed(lr_at_7()); // the unit kept 7: lowering from 7 is right again
+    d.set("lr_power_level", "5");
+    expect_eq(d.sent().len(), 2);
+    expect_eq(inner(d, 1), "F04320080005003B00000000");
+}
+
+fn test_a_record_whose_minute_has_run_on_restates_no_time() {
+    let d = device();
+    d.start();
+    d.feed(lr_at_7()); // 59:42 left: good for 41 s
+    d.fire("fresh_lr");
+    d.set("lr_timer_remaining", "59");
+    d.set("lr_power_level", "6");
+    expect_eq(d.sent().len(), 0);
+    expect(d.event("reject").contains("current status"), "stale");
+    d.set("lr_power_level", "0"); // switching off restates no time
+    expect_eq(inner(d, 0), "F04320080000000000000000");
+}
+
+fn test_a_reload_does_not_write_from_the_kept_record() {
+    let d = device();
+    d.start();
+    d.feed(lr_at_7());
+    d.start();
+    d.set("lr_power_level", "6");
+    expect_eq(d.sent().len(), 0);
+}
+
+fn test_a_level_above_the_control_range_is_not_restated() {
+    // lr_timer_59 with the left rear level byte (current record, offset 21) changed to 11, the
+    // highest level the model file lets the unit report; ControlPowerLevel stops at 10.
+    let f = lr_timer_59();
+    let at = 8 + (82 + 21) * 2;
+    expect_eq(f.sub_string(at, 2), "04");
+    let d = device();
+    d.start();
+    d.feed(f.sub_string(0, at) + "0b" + f.sub_string(at + 2));
+    d.set("lr_timer_remaining", "30");
+    expect_eq(d.sent().len(), 0);
+}
+
+fn test_power_off_holds_every_other_write_until_the_burners_are_off() {
+    let d = device();
+    d.start();
+    d.feed(lr_remote_start());
+    d.set("power_off", "");
+    d.set("lr_power_level", "1");
+    expect_eq(d.sent().len(), 1);
+    expect(d.event("reject").contains("switching off"), "held");
+}
+
 fn test_every_lit_burner_shows_its_timer_whatever_the_display_flag() {
     let d = device();
     d.start();
