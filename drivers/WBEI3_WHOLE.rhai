@@ -101,13 +101,8 @@ fn remote_trusted(ctx) { ctx.state_get("last_record") != () && ctx.state_get("dr
 // remote_start from before a drop could enable power_off in HA although the panel may have
 // withdrawn it meanwhile, so a record kept from before a drop is replayed without it; it stays
 // absent until the cooktop reports.
+// The host keeps state and timers across a reload, so writes in flight stay held.
 fn start(ctx) {
-    // Timers do not outlive a reload: nothing kept is current enough to write from.
-    ctx.state_remove("pending_all");
-    for b in burners() {
-        ctx.state_set("fresh_" + b.key, false);
-        ctx.state_remove("pending_" + b.key);
-    }
     let kept = ctx.state_get("last_record");
     if kept != () { publish_record(ctx, hex_decode(kept)); }
 }
@@ -144,11 +139,8 @@ fn on_data(ctx, data) {
 //   many, so writes wait for the next record. Lowering to level 0 restates no time and is not
 //   held back by this.
 fn track_writes(ctx, r) {
-    let all = ctx.state_get("pending_all");
-    if all != () {
-        let any_lit = false;
-        for b in burners() { if r[b.offset] != 0 { any_lit = true; } }
-        if any_lit { return; }
+    if ctx.state_get("pending_all") != () {
+        for b in burners() { if !is_off(r, b.offset) { return; } }
         ctx.state_remove("pending_all");
         ctx.cancel_timer("pending_all");
     }
@@ -156,8 +148,8 @@ fn track_writes(ctx, r) {
         let o = b.offset;
         let pending = ctx.state_get("pending_" + b.key);
         if pending != () {
-            let applied = if pending.level == 0 { r[o] != cooking_state() }
-                          else { r[o + 1] == pending.level && minutes_down(r, o + 6) <= pending.minutes };
+            let applied = if pending.level == 0 { is_off(r, o) }
+                          else { r[o + 1] == pending.level && seconds_left(r, o) <= pending.minutes * 60 };
             if !applied { continue; }
             ctx.state_remove("pending_" + b.key);
             ctx.cancel_timer("pending_" + b.key);
@@ -172,6 +164,12 @@ fn track_writes(ctx, r) {
         }
     }
 }
+
+// Off as requested: not lit and no level selected (a level is selected before a burner lights,
+// lf_set_7), not merely not lit or in a state never seen.
+fn is_off(r, o) { r[o] == 0 && r[o + 1] == 0 }
+
+fn seconds_left(r, o) { r[o + 8] * 3600 + r[o + 7] * 60 + r[o + 6] }
 
 fn on_timer(ctx, name) {
     // A write the unit never showed, or a record whose whole minutes have run on: either way,

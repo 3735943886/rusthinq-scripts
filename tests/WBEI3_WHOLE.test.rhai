@@ -141,13 +141,63 @@ fn test_a_record_whose_minute_has_run_on_restates_no_time() {
     expect_eq(inner(d, 0), "F04320080000000000000000");
 }
 
-fn test_a_reload_does_not_write_from_the_kept_record() {
+fn test_a_reload_keeps_a_write_in_flight() {
     let d = device();
     d.start();
     d.feed(lr_at_7());
-    d.start();
     d.set("lr_power_level", "6");
-    expect_eq(d.sent().len(), 0);
+    d.start();
+    d.feed(lr_at_7());
+    d.set("lr_timer_remaining", "30");
+    expect_eq(d.sent().len(), 1);
+}
+
+fn test_a_timer_write_is_not_confirmed_by_a_record_seconds_short_of_it() {
+    // 59:42 left; 59 minutes is 59:00. The next second's 59:41 does not show it.
+    let f = lr_at_7();
+    let at = 8 + (82 + 20 + 6) * 2;
+    expect_eq(f.sub_string(at, 2), "2a");
+    let d = device();
+    d.start();
+    d.feed(f);
+    d.set("lr_timer_remaining", "59");
+    expect_eq(inner(d, 0), "F04320080007003B00000000");
+    d.feed(f.sub_string(0, at) + "29" + f.sub_string(at + 2));
+    d.set("lr_power_level", "6");
+    expect_eq(d.sent().len(), 1);
+}
+
+fn test_off_is_confirmed_only_by_no_level_selected() {
+    // lf_set_7 is not lit but has level 7 selected; lf_lit_7 lights it again.
+    let d = device();
+    d.start();
+    d.feed(lr_remote_start());
+    d.set("lr_power_level", "0");
+    expect_eq(d.sent().len(), 1);
+    let at = 8 + (82 + 20) * 2; // lr state, current record
+    let f = lr_remote_start();
+    d.feed(f.sub_string(0, at) + "00" + f.sub_string(at + 2)); // state 0, level 3 still selected
+    d.feed(f);                                                   // lit again at 3
+    d.set("lr_timer_remaining", "30");
+    expect_eq(d.sent().len(), 1);
+    d.feed(f.sub_string(0, at) + "03" + f.sub_string(at + 2)); // a state never seen
+    d.set("lr_timer_remaining", "30");
+    expect_eq(d.sent().len(), 1);
+    expect(d.event("reject").contains("not reported yet"), "still held");
+}
+
+fn test_power_off_is_confirmed_only_when_no_burner_has_a_level() {
+    let d = device();
+    d.start();
+    d.feed(lr_remote_start());
+    d.set("power_off", "");
+    let at = 8 + (82 + 20) * 2;
+    let f = lr_remote_start();
+    d.feed(f.sub_string(0, at) + "00" + f.sub_string(at + 2)); // not lit, level 3 selected
+    d.feed(f);
+    d.set("lr_power_level", "1");
+    expect_eq(d.sent().len(), 1);
+    expect(d.event("reject").contains("switching off"), "held");
 }
 
 fn test_a_level_above_the_control_range_is_not_restated() {
