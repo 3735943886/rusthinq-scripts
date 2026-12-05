@@ -153,8 +153,8 @@ fn after_values(ctx, tlvs, before) {
 fn publish_ai_dry_time(ctx) {
     let auto = ctx.state_get("t" + 0x0f4);
     if auto == () { return; }
-    let minutes = c::get(ctx, 0x0e7);
-    let minutes = if minutes == 0 { "30" } else { minutes.to_string() };
+    let minutes = ctx.state_get("t" + 0x0e7);
+    let minutes = if minutes == () { "" } else if minutes == 0 { "30" } else { minutes.to_string() };
     if auto == ai_dry_auto() { il::publish_property(ctx, "ai_dry_time", "auto"); }
     else if minutes != "auto" && ai_dry_times().contains(minutes) { il::publish_property(ctx, "ai_dry_time", minutes); }
     else { il::publish_absent(ctx, "ai_dry_time"); }

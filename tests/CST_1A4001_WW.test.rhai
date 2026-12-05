@@ -309,6 +309,18 @@ fn test_an_unset_time_is_the_apps_30_minutes() {
     expect_eq(d.property("ai_dry_time"), "");
 }
 
+// Without a reported 0x0e7 the time is unknown: 0x0f4 = 0 alone gives no minutes, while 0x0f4 = 2
+// is the app's 건조 시간 자동 설정 on its own.
+fn test_no_reported_time_is_absent() {
+    let d = device();
+    d.start();
+    d.feed(caps());
+    d.feed(t::notify([[0x0f4, 0]]));
+    expect_eq(d.property("ai_dry_time"), "");
+    d.feed(t::notify([[0x0f4, 2]]));
+    expect_eq(d.property("ai_dry_time"), "건조 시간 자동 설정");
+}
+
 // The cst_common properties this model drops are cleared on start, before its descriptor, so a
 // value an earlier version retained (auto_dry before AI 건조) does not outlive the property.
 fn test_the_dropped_properties_are_cleared() {
