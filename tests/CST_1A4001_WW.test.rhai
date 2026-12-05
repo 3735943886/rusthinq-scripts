@@ -233,3 +233,77 @@ fn test_the_fan_speed_stops_at_95_before_the_mode_is_known() {
     d.set("fan_speed", "100");
     expect_eq(t::sent_since(d, n), [[[0x212, 95]]]);
 }
+
+// AI 건조 (청정 관리), captured on the 서재 unit (2026-12-05): the app's switch off and on again
+// wrote 0x20e = 0 (010104000000650201000283800BC8) and 255 (01010400000065020100038390FF125C), and
+// the unit echoed each. The app offers no other value, so cst_common's auto dry select is gone.
+fn test_ai_dry_is_the_apps_switch() {
+    let d = running();
+    expect_eq(runtime::descriptor(d).props.auto_dry, ());
+    d.feed("000004000000a70204000283803e69");
+    expect_eq(d.property("ai_dry"), "false");
+    d.feed("000004000000a7020400038390ffd5aa");
+    expect_eq(d.property("ai_dry"), "true");
+    let n = d.sent().len();
+    d.set("ai_dry", "false");
+    d.set("ai_dry", "true");
+    expect_eq(t::sent_since(d, n), [[[0x20e, 0]], [[0x20e, 255]]]);
+}
+
+// The app's AI 건조 time, captured the same day: setting 30 minutes wrote 0x0e7 = 30
+// (010104000000650201000339D01ECBA1) and the unit replied 0x0e7 = 30 with 0x0f4 = 0; turning
+// 건조 시간 자동 설정 on again wrote 0x0f4 = 2 (01010400000065020100023D028700), echoed.
+fn test_ai_dry_time_is_the_apps_choice() {
+    let d = running();
+    d.feed("000004000000a70204000539d01e3d009157");
+    expect_eq(d.property("ai_dry_time"), "30");
+    d.feed("000004000000a7020400023d02b2a1");
+    expect_eq(d.property("ai_dry_time"), "auto");
+
+    let n = d.sent().len();
+    d.set("ai_dry_time", "30");
+    d.set("ai_dry_time", "auto");
+    d.set("ai_dry_time", "35"); // not one of the app's
+    expect_eq(t::sent_since(d, n), [[[0x0e7, 30]], [[0x0f4, 2]]]);
+}
+
+// The unit's second state frame before any time was set: 0x0e7 = 0 with 0x0f4 = 2, the app's
+// 건조 시간 자동 설정 (15:33:38 in the same capture).
+fn test_the_time_before_any_was_set_is_automatic() {
+    let d = running();
+    d.feed(t::notify([[0x0e7, 0], [0x0f4, 2]]));
+    expect_eq(d.property("ai_dry_time"), "auto");
+}
+
+// The 취미방 unit's second state frame (2026-12-05, AI 건조 off, no time ever set): 0x0e7 = 0 with
+// 0x0f4 = 0, which the app showed as AI 건조 30분.
+fn test_an_unset_time_is_the_apps_30_minutes() {
+    let d = running();
+    d.feed("000004000000a70204004d92903c910191809801a300a3415950ffe890ff5f41d440498052c0534097808d80c8c0cdc17bc07c0082004600fa8039c03d005de005a06d4137c138013840388038c03730834258584036d014f053");
+    expect_eq(d.property("ai_dry_time"), "30");
+    d.feed(t::notify([[0x0e7, 35]])); // not one of the app's
+    expect_eq(d.property("ai_dry_time"), "");
+}
+
+// Without a reported 0x0e7 the time is unknown: 0x0f4 = 0 alone gives no minutes, while 0x0f4 = 2
+// is the app's 건조 시간 자동 설정 on its own.
+fn test_no_reported_time_is_absent() {
+    let d = device();
+    d.start();
+    d.feed(caps());
+    d.feed(t::notify([[0x0f4, 0]]));
+    expect_eq(d.property("ai_dry_time"), "");
+    d.feed(t::notify([[0x0f4, 2]]));
+    expect_eq(d.property("ai_dry_time"), "auto");
+}
+
+// The cst_common properties this model drops are cleared on start, before its descriptor, so a
+// value an earlier version retained (auto_dry before AI 건조) does not outlive the property.
+fn test_the_dropped_properties_are_cleared() {
+    let d = device();
+    d.start();
+    for prop in ["auto_dry", "display", "filter_used"] {
+        expect_eq(d.published("rusthinq/test-device/" + prop), "");
+        expect_eq(runtime::descriptor(d).props[prop], ());
+    }
+}
