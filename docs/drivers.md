@@ -92,7 +92,7 @@ Each test file cites the captures its driver is checked against.
 | `STUDIO_HOOD` | range hood | AABB | captured |
 | `WBEY3GT` | cooktop | AABB | captured |
 | `WBEI3ANHL` | induction cooktop (read-only: three burners lit/power level; left rear by position only) | AABB | captured |
-| `WBEI3_WHOLE` | induction cooktop (Korea; three burners lit, power level, cooking time and timer remaining; whole-cooktop power off with remote start) | AABB | captured |
+| `WBEI3_WHOLE` | induction cooktop (Korea; three burners lit, power level, cooking time and timer; with remote start: lower a power level or timer, power off) | AABB | captured |
 | `WFV474PGV` | double oven range | AABB | captured |
 | `WLREL6323S` | electric range (read-only) | AABB | captured |
 | `WLSI_633_` | induction range (read-only) | AABB | captured |
