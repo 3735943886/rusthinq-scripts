@@ -121,6 +121,7 @@ Each test file cites the captures its driver is checked against.
 | `FAKPK21021` | Korean WashTower washer | AABB envelope | captured |
 | `T_VA_Y___W.B__GKOR` | Korean WashTower washer (FAKPK21021's record; start, pause, resume and power through the F0 E5 key/value channel; six panel courses; downloaded courses read only) | AABB envelope | live |
 | `BDH_D39301_KR` | Korean WashTower dryer | AABB envelope | captured |
+| `SDH_WT4101_KR` | Korean WashTower dryer (`BDH_D39301_KR`'s record; start, pause, resume and power through the F0 E5 key/value channel; eight panel courses, 시간건조 and downloaded courses read only; no steam) | AABB envelope | live |
 | `WTDN3` | washer-dryer | ThinQ1 | captured |
 | `WTWN3` | washer | ThinQ1 | captured |
 
