@@ -27,6 +27,71 @@ fn lr_remote_start() { "aaaa42ec000000000000000000000000000000000000000001030100
 // 20:58:40, after the app's power off (sent 20:58:38): every burner 0, remote start withdrawn.
 fn app_power_off() { "aaaa42ec020000000000000000000000000000000000000001030c000001303b0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000d6bb" }
 
+// Third capture (21:21 to 21:29, --cloud): remote start granted, the owner lowered power levels
+// and timers in the ThinQ app. Each is the record just before the app's command.
+// 21:21:24 left rear at 7, 59:42 left: the app sent level 6 with 59 minutes.
+fn lr_at_7() { "aaaa42ec02000000000000000000000000000000000000000107110000012b3b0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c00000002000000000000000000000000000000000000000107120000012a3b0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000005dbb" }
+// 21:21:29 at 6, 58:56 left: the app sent level 5 with 58 minutes.
+fn lr_at_6() { "aaaa42ec0200000000000000000000000000000000000000010616000001393a0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000000200000000000000000000000000000000000000010617000001383a0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000007fbb" }
+// 21:21:58 at 1, 53:54 left: the app sent level 0 with 0:00 and the burner went off.
+fn lr_at_1() { "aaaa42ec020000000000000000000000000000000000000001013400000137350000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000020000000000000000000000000000000000000001013500000136350000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000001bbb" }
+// 21:23:15 at 4, 59:40 left: the app sent level 4 with 30 minutes.
+fn lr_timer_59() { "aaaa42ec0200000000000000000000000000000000000000010413000001293b0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000000200000000000000000000000000000000000000010414000001283b0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c00000057bb" }
+// 21:23:39 at 4, 19:46 left: the app sent level 4 with 1 minute (the burner went off at 21:24:43).
+fn lr_timer_19() { "aaaa42ec020000000000000000000000000000000000000001042b0000012f130000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000020000000000000000000000000000000000000001042c0000012e130000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000bbbb" }
+// 21:29:04 left front and right both at 2, 59:22 and 59:29 left; only the right one has the
+// display flag. The app sent the left front level 1 with 59 minutes.
+fn lf_rf_at_2() { "aaaa42ec0200010225000000173b0001021e0000011e3b0000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000000200010226000000163b0001021f0000011d3b0000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000a7bb" }
+// 21:29:12 left front at 1, right at 2 (59:20 left): the app sent the right one level 1 with 59.
+fn rf_at_2() { "aaaa42ec020001012c000001383a00010225000000173b0000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000020001012f000001353a00010228000000143b0000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000006bbb" }
+// 21:29:41 left front off, right at 1: the app sent the right one level 0 with 0:00.
+fn rf_at_1() { "aaaa42ec0200000000000000000000010108010001213a0000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000000200000000000000000000010109010001203a0000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c00000083bb" }
+
+fn sent_after(record, prop, value) {
+    let d = device();
+    d.start();
+    d.feed(record);
+    d.set(prop, value);
+    expect_eq(d.script_error(), ());
+    if d.sent().len() == 0 { return "rejected: " + d.event("reject"); }
+    expect_eq(d.sent().len(), 1);
+    hex_encode_upper(d.sent()[0])
+}
+
+fn test_lowering_the_power_level_is_the_app_frame() {
+    expect_eq(sent_after(lr_at_7(), "lr_power_level", "6"), "AA10F04320080006003B0000000003BB");
+    expect_eq(sent_after(lr_at_6(), "lr_power_level", "5"), "AA10F04320080005003A0000000001BB");
+    expect_eq(sent_after(lf_rf_at_2(), "lf_power_level", "1"), "AA10F04320080101003B0000000007BB");
+    expect_eq(sent_after(rf_at_2(), "rf_power_level", "1"), "AA10F04320080501003B0000000003BB");
+}
+
+fn test_power_level_0_switches_one_burner_off_as_the_app_does() {
+    expect_eq(sent_after(lr_at_1(), "lr_power_level", "0"), "AA10F0432008000000000000000040BB");
+    expect_eq(sent_after(rf_at_1(), "rf_power_level", "0"), "AA10F043200805000000000000004FBB");
+}
+
+fn test_lowering_the_timer_is_the_app_frame() {
+    expect_eq(sent_after(lr_timer_59(), "lr_timer_remaining", "30"), "AA10F04320080004001E0000000062BB");
+    expect_eq(sent_after(lr_timer_19(), "lr_timer_remaining", "1"), "AA10F043200800040001000000004FBB");
+}
+
+fn test_only_lowering_a_lit_burner_is_sent() {
+    expect(sent_after(lr_at_7(), "lr_power_level", "7").starts_with("rejected"), "same level");
+    expect(sent_after(lr_at_7(), "lr_power_level", "8").starts_with("rejected"), "higher level");
+    expect(sent_after(lr_timer_59(), "lr_timer_remaining", "60").starts_with("rejected"), "longer timer");
+    expect(sent_after(lr_at_7(), "lf_power_level", "0").starts_with("rejected"), "left front is off");
+    expect(sent_after(lr_at_7(), "lf_timer_remaining", "5").starts_with("rejected"), "left front is off");
+    expect(sent_after(lr_lit_1(), "lr_timer_remaining", "5").starts_with("rejected"), "no remote start");
+}
+
+fn test_every_lit_burner_shows_its_timer_whatever_the_display_flag() {
+    let d = device();
+    d.start();
+    d.feed(lf_rf_at_2());
+    expect_props(d, #{ lf: "true", rf: "true", lf_timer_remaining: "60", rf_timer_remaining: "60",
+                       lr_timer_remaining: "" });
+}
+
 fn test_the_idle_cooktop() {
     let d = device();
     d.start();
@@ -91,11 +156,12 @@ fn test_a_reload_republishes_the_kept_record() {
     expect_eq(d.sent().len(), 0);
 }
 
-fn test_every_burner_property_is_read_only() {
+fn test_the_other_burner_properties_are_read_only() {
     let d = device();
     d.start();
     d.feed(lr_remote_start());
-    d.set("lr_power_level", "1");
+    d.set("lr_cooking_time", "1");
+    d.set("lr", "false");
     expect(d.event("reject") != (), "read-only");
     expect_eq(d.sent().len(), 0);
 }
@@ -173,5 +239,8 @@ fn test_the_descriptor() {
     expect_eq(p.lr.label, "Left rear burner");
     expect_eq(p.lf_timer_remaining.unit, "min");
     expect_eq(p.power_off.requires, "remote_start");
+    expect_eq(p.lr_power_level.max, 10);
+    expect_eq(p.lr_timer_remaining.max, 719);
+    expect_eq(p.lr_timer_remaining.requires, "remote_start");
     expect_eq(p.lf_timer_remaining.label, "Left front burner timer remaining");
 }
