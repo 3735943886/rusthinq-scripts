@@ -352,6 +352,10 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "SDH_WT4101_KR": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "STUDIO_HOOD": {
     "contract": "il",
     "transport": "thinq2"
