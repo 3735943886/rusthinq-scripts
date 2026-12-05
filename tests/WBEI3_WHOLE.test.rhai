@@ -141,6 +141,33 @@ fn test_a_record_whose_minute_has_run_on_restates_no_time() {
     expect_eq(inner(d, 0), "F04320080000000000000000");
 }
 
+fn test_a_reload_needs_a_new_record_and_rearms_holds() {
+    let d = device();
+    d.start();
+    d.feed(lr_at_7());
+    d.start();
+    d.set("lr_timer_remaining", "30");
+    expect_eq(d.sent().len(), 0);
+    expect(d.event("reject").contains("current status"), "not current after a reload");
+    d.feed(lr_at_7());
+    d.set("lr_power_level", "6");
+    d.start();
+    expect(d.timers().len() > 0, "the hold's timeout is armed again");
+    d.fire("pending_lr");
+    d.feed(lr_at_7());
+    d.set("lr_power_level", "5");
+    expect_eq(d.sent().len(), 2);
+}
+
+fn test_power_off_can_be_sent_again() {
+    let d = device();
+    d.start();
+    d.feed(lr_remote_start());
+    d.set("power_off", "");
+    d.set("power_off", "");
+    expect_eq(d.sent().len(), 2);
+}
+
 fn test_a_reload_keeps_a_write_in_flight() {
     let d = device();
     d.start();

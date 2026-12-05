@@ -101,8 +101,16 @@ fn remote_trusted(ctx) { ctx.state_get("last_record") != () && ctx.state_get("dr
 // remote_start from before a drop could enable power_off in HA although the panel may have
 // withdrawn it meanwhile, so a record kept from before a drop is replayed without it; it stays
 // absent until the cooktop reports.
-// The host keeps state and timers across a reload, so writes in flight stay held.
+// A reload keeps state but may drop the timers an interrupted callback set (rusthinq
+// docs/0.2-operations.md), so writes in flight stay held with their timeout armed again, and
+// no record counts as current until the next one arrives.
 fn start(ctx) {
+    if ctx.state_get("pending_all") != () { ctx.set_timer("pending_all", pending_ms()); }
+    for b in burners() {
+        ctx.state_set("fresh_" + b.key, false);
+        ctx.cancel_timer("fresh_" + b.key);
+        if ctx.state_get("pending_" + b.key) != () { ctx.set_timer("pending_" + b.key, pending_ms()); }
+    }
     let kept = ctx.state_get("last_record");
     if kept != () { publish_record(ctx, hex_decode(kept)); }
 }
@@ -235,14 +243,16 @@ fn on_set_property(ctx, prop, value) {
         c::reject(ctx, prop, "remote start is not granted at the panel");
         return;
     }
-    if ctx.state_get("pending_all") != () { c::reject(ctx, prop, "the cooktop is switching off"); return; }
+    // Switching off is always allowed, also again; the hold and its timeout come before the send,
+    // so a send that fails leaves a hold that still times out.
     if prop == "power_off" {
-        ctx.send_raw(aabb_wrap([0xf0, 0x44, 0x00]));
         ctx.state_set("pending_all", true);
         ctx.set_timer("pending_all", pending_ms());
         for b in burners() { ctx.state_set("fresh_" + b.key, false); }
+        ctx.send_raw(aabb_wrap([0xf0, 0x44, 0x00]));
         return;
     }
+    if ctx.state_get("pending_all") != () { c::reject(ctx, prop, "the cooktop is switching off"); return; }
     let kept = ctx.state_get("last_record");
     if kept == () { c::reject(ctx, prop, "no status from the cooktop yet"); return; }
     let r = hex_decode(kept);
@@ -280,8 +290,8 @@ fn on_set_property(ctx, prop, value) {
 }
 
 fn send_cook(ctx, b, level, minutes) {
-    ctx.send_raw(aabb_wrap([0xf0, 0x43, 0x20, 0x08, b.id, level, minutes / 60, minutes % 60, 0, 0, 0, 0]));
     ctx.state_set("pending_" + b.key, #{ level: level, minutes: minutes });
     ctx.set_timer("pending_" + b.key, pending_ms());
     ctx.state_set("fresh_" + b.key, false);
+    ctx.send_raw(aabb_wrap([0xf0, 0x43, 0x20, 0x08, b.id, level, minutes / 60, minutes % 60, 0, 0, 0, 0]));
 }
