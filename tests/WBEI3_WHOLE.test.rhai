@@ -130,6 +130,33 @@ fn test_power_off_is_not_sent_without_remote_start() {
     expect(d.event("reject") != (), "refused");
 }
 
+fn test_a_fresh_session_clears_remote_start() {
+    let d = device();
+    d.start();
+    expect_props(d, #{ remote_start: "" });
+    d.set("power_off", "");
+    expect_eq(d.sent().len(), 0);
+}
+
+fn test_a_drop_clears_remote_start_and_a_reload_keeps_it() {
+    let d = device();
+    d.start();
+    d.feed(lr_remote_start());
+    d.start();
+    expect_props(d, #{ remote_start: "true" });
+    d.drop_device();
+    expect_props(d, #{ available: "false", remote_start: "" });
+    d.set("power_off", "");
+    expect_eq(d.sent().len(), 0);
+    // Reconnected: the kept record is not trusted for remote start until the cooktop reports.
+    d.start();
+    expect_props(d, #{ remote_start: "", lr: "true" });
+    d.set("power_off", "");
+    expect_eq(d.sent().len(), 0);
+    d.feed(lr_remote_start());
+    expect_props(d, #{ remote_start: "true" });
+}
+
 fn test_power_off_is_not_sent_before_any_status() {
     let d = device();
     d.start();

@@ -70,13 +70,26 @@ fn descriptor(ctx) {
 
 fn publish_config(ctx) { il::publish_il(ctx, descriptor(ctx)); }
 
-// The cooktop reports on change; a reload re-decodes the kept record and sends nothing.
+// The cooktop reports on change; a reload re-decodes the kept record and sends nothing. A fresh
+// session has no record: a remote_start kept from before could enable power_off in HA although
+// the panel may have withdrawn it, so it is cleared until the cooktop reports. The same holds
+// after a drop, even if the record was kept: it is not trusted for remote start until a new one.
 fn start(ctx) {
     let kept = ctx.state_get("last_record");
     if kept != () { publish_record(ctx, hex_decode(kept)); }
+    if kept == () || ctx.state_get("dropped") == true { forget_remote_start(ctx); }
 }
 
-fn on_drop(ctx) { il::publish_property(ctx, "available", "false"); }
+fn on_drop(ctx) {
+    il::publish_property(ctx, "available", "false");
+    ctx.state_set("dropped", true);
+    forget_remote_start(ctx);
+}
+
+fn forget_remote_start(ctx) {
+    ctx.state_set("remote", false);
+    il::publish_absent(ctx, "remote_start");
+}
 
 fn on_data(ctx, data) {
     c::ack(ctx, data);
@@ -85,6 +98,7 @@ fn on_data(ctx, data) {
     if o == () { return; }
     let r = inner.extract(o, record_len());
     ctx.state_set("last_record", hex_encode_upper(r));
+    ctx.state_set("dropped", false);
     publish_record(ctx, r);
 }
 
