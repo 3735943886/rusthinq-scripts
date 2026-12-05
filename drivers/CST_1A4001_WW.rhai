@@ -26,6 +26,12 @@
 //     1, so 23 picked on a Home Assistant slider comes back as 25) and needs power. Only cool goes
 //     to 100: in dry, fan and auto the app stops at 95, and 100 (power fan) takes the unit to cool,
 //     so a write is capped at 95 there, and also while the mode has not been reported yet.
+//   - ai_dry and ai_dry_time ("AI 건조" in the app, under 청정 관리), captured 2026-12-05 on the
+//     서재 unit: the app's AI 건조 switch writes 0x20e = 0 / 255, so cst_common's auto dry select
+//     (0 off, 1-3 10 / 30 / 60 min, 255 smart) is replaced by a switch, as the app offers no
+//     other value. Its time picker offers 건조 시간 자동 설정 (0x0f4 = 2, written as such) or 30 to 100
+//     minutes in steps of 10: the app writes 0x0e7 = 30 and the unit replies 0x0e7 = 30 with
+//     0x0f4 = 0. Before any time was set the unit reported 0x0e7 = 0 with 0x0f4 = 2.
 //   - air_quality_light from TLV 0x24e ("공기청정도 조명", the air-quality indicator): 0 off, 1 on.
 //   - filter_remaining is TLV 0x355 as a percentage: the unit reported 9 while the app and the
 //     official lg_thinq integration both showed 9 %. cst_common reads 0x355 as hours left of
@@ -46,15 +52,20 @@ fn display_off() { 11 }
 fn vane_positions() { #{ "0": "standard", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6",
                          "14": "focus_top", "25": "focus_middle", "36": "focus_bottom" } }
 fn cool() { 0 }
+fn ai_dry_on() { 255 }
+fn ai_dry_auto() { 2 }
+fn ai_dry_times() { ["auto", "30", "40", "50", "60", "70", "80", "90", "100"] }
 
 // The ThinQ app's Korean names (il_common's shown names). The wind modes are the app's
 // @AC_MAIN_WIND_MODE_*_1WAY_W names, which its AC module shows for manner / longPower / study /
 // autoTemperature, and "바람모드" its @AC_MAIN_WIND_MODE_TITLE_W (Korean AC language pack 140.0,
-// 2026-12-05). The other labels are the app's names captured with each tag above. Auto dry keeps
-// its names: this unit's app shows it as "AI 건조", and which of its choices 0x20e's values are
-// has not been captured.
+// 2026-12-05). The other labels are the app's names captured with each tag above; AI 건조's time
+// is shown as the app shows it ("30분", its minutes and @AC_TERM_MIN_W), labelled 건조 설정
+// (@AC_DRYING_SETING_W).
 fn shown_names(prop) {
     switch prop {
+        "ai_dry_time" => #{ auto: "건조 시간 자동 설정", "30": "30분", "40": "40분", "50": "50분", "60": "60분",
+                            "70": "70분", "80": "80분", "90": "90분", "100": "100분" },
         "wind_mode" => #{ manner: "매너 바람", long_power: "롱파워 바람", study: "스터디 바람", auto_temp: "자동온도 바람" },
         "vane_position" => #{ standard: "표준" },
         _ => ()
@@ -64,13 +75,18 @@ fn shown_names(prop) {
 fn shown_labels() {
     #{ air_purify: "공기청정", auto_air_purify: "공기청정 ON", display_light: "디스플레이 밝기",
        standby_display: "대기 화면", vane_position: "바람 방향", fan_speed: "바람 세기",
-       air_quality_light: "공기청정도 조명", wind_mode: "바람모드" }
+       air_quality_light: "공기청정도 조명", wind_mode: "바람모드", ai_dry: "AI 건조",
+       ai_dry_time: "건조 설정" }
 }
 
 fn extra_props(ctx) {
     let props = cst_extra_props(ctx);
     props.remove("display");
     props.remove("filter_used");
+    props.remove("auto_dry");
+    props.ai_dry = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x20e" } };
+    props.ai_dry_time = #{ type: "select", rw: true, category: "config", src: #{ tlv_tag: "0x0e7" },
+                           options: ai_dry_times() };
     props.pm1 = #{ type: "number", class: "pm1", series: "gauge", src: #{ tlv_tag: "0x333" }, unit: "μg/m³" };
     props["pm2.5"] = #{ type: "number", class: "pm25", series: "gauge", src: #{ tlv_tag: "0x334" }, unit: "μg/m³" };
     props.pm10 = #{ type: "number", class: "pm10", series: "gauge", src: #{ tlv_tag: "0x335" }, unit: "μg/m³" };
@@ -104,6 +120,10 @@ fn apply_extra(ctx, tag, v) {
             if name != () { il::publish_property(ctx, "vane_position", name); }
         }
         0x212 => { il::publish_property(ctx, "fan_speed", v.to_string()); }
+        0x20e => {
+            if v == ai_dry_on() { il::publish_property(ctx, "ai_dry", "true"); }
+            else if v == 0 { il::publish_property(ctx, "ai_dry", "false"); }
+        }
         _ => { cst_apply_extra(ctx, tag, v); }
     }
 }
@@ -112,10 +132,21 @@ fn apply_extra(ctx, tag, v) {
 fn after_values(ctx, tlvs, before) {
     let filter = tlvs.filter(|e| e.t == 0x355 || e.t == 0x356);
     cst_after_values(ctx, tlvs.filter(|e| e.t != 0x355 && e.t != 0x356), before);
+    if tlvs.some(|e| e.t == 0x0e7 || e.t == 0x0f4) { publish_ai_dry_time(ctx); }
     for e in filter {
         if e.t == 0x355 { il::publish_property(ctx, "filter_remaining", e.v.to_string()); }
         else { il::publish_property(ctx, "filter_life", e.v.to_string()); }
     }
+}
+
+// 건조 시간 자동 설정, or the minutes the user set (absent while 0x0e7 holds none of the app's).
+fn publish_ai_dry_time(ctx) {
+    let auto = ctx.state_get("t" + 0x0f4);
+    if auto == () { return; }
+    let minutes = c::get(ctx, 0x0e7).to_string();
+    if auto == ai_dry_auto() { il::publish_property(ctx, "ai_dry_time", "auto"); }
+    else if minutes != "auto" && ai_dry_times().contains(minutes) { il::publish_property(ctx, "ai_dry_time", minutes); }
+    else { il::publish_absent(ctx, "ai_dry_time"); }
 }
 
 fn set_extra(ctx, prop, value) {
@@ -124,6 +155,12 @@ fn set_extra(ctx, prop, value) {
             c::write(ctx, 0x20f, if c::to_bool(value) { 1 } else { 0 }, []);
             // it can power the unit on or off: read the result back rather than wait for the refresh
             c::query(ctx, 2);
+        }
+        "ai_dry" => { c::write(ctx, 0x20e, if c::to_bool(value) { ai_dry_on() } else { 0 }, []); }
+        "ai_dry_time" => {
+            if !ai_dry_times().contains(value) { c::reject(ctx, prop, "unknown AI dry time"); return true; }
+            if value == "auto" { c::write(ctx, 0x0f4, ai_dry_auto(), []); }
+            else { c::write(ctx, 0x0e7, value.parse_int(), []); }
         }
         "auto_air_purify" => { c::write(ctx, 0x0df, if c::to_bool(value) { 1 } else { 0 }, []); }
         "display_light" => { c::write(ctx, 0x21f, if c::to_bool(value) { display_on() } else { display_off() }, []); }

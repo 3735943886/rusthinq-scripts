@@ -244,7 +244,9 @@ fn test_the_app_names_are_the_options() {
     expect_eq(props.vane_position.label, "바람 방향");
     expect_eq(props.vane_position.options[0], "표준");
     expect_eq(props.auto_air_purify.label, "공기청정 ON");
-    expect_eq(props.auto_dry.options, ["off", "10min", "30min", "60min", "smart"]);
+    expect_eq(props.ai_dry.label, "AI 건조");
+    expect_eq(props.ai_dry_time.label, "건조 설정");
+    expect_eq(props.ai_dry_time.options, ["건조 시간 자동 설정", "30분", "40분", "50분", "60분", "70분", "80분", "90분", "100분"]);
 
     d.feed(t::notify([[0x3d7, 1]]));
     expect_eq(d.property("wind_mode"), "롱파워 바람");
@@ -253,4 +255,48 @@ fn test_the_app_names_are_the_options() {
     d.set("wind_mode", "manner"); // the canonical name is not an option
     expect_eq(t::sent_since(d, n), [[[0x290, 0], [0x291, 0], [0x3d5, 0], [0x3d6, 1], [0x3d7, 0]]]);
     expect_eq(d.property("wind_mode"), "매너 바람");
+}
+
+// AI 건조 (청정 관리), captured on the 서재 unit (2026-12-05): the app's switch off and on again
+// wrote 0x20e = 0 (010104000000650201000283800BC8) and 255 (01010400000065020100038390FF125C), and
+// the unit echoed each. The app offers no other value, so cst_common's auto dry select is gone.
+fn test_ai_dry_is_the_apps_switch() {
+    let d = running();
+    expect_eq(runtime::descriptor(d).props.auto_dry, ());
+    d.feed("000004000000a70204000283803e69");
+    expect_eq(d.property("ai_dry"), "false");
+    d.feed("000004000000a7020400038390ffd5aa");
+    expect_eq(d.property("ai_dry"), "true");
+    let n = d.sent().len();
+    d.set("ai_dry", "false");
+    d.set("ai_dry", "true");
+    expect_eq(t::sent_since(d, n), [[[0x20e, 0]], [[0x20e, 255]]]);
+}
+
+// The app's AI 건조 time, captured the same day: setting 30 minutes wrote 0x0e7 = 30
+// (010104000000650201000339D01ECBA1) and the unit replied 0x0e7 = 30 with 0x0f4 = 0; turning
+// 건조 시간 자동 설정 on again wrote 0x0f4 = 2 (01010400000065020100023D028700), echoed.
+fn test_ai_dry_time_is_the_apps_choice() {
+    let d = running();
+    d.feed("000004000000a70204000539d01e3d009157");
+    expect_eq(d.property("ai_dry_time"), "30분");
+    d.feed("000004000000a7020400023d02b2a1");
+    expect_eq(d.property("ai_dry_time"), "건조 시간 자동 설정");
+
+    let n = d.sent().len();
+    d.set("ai_dry_time", "30분");
+    d.set("ai_dry_time", "건조 시간 자동 설정");
+    d.set("ai_dry_time", "35분"); // not one of the app's
+    d.set("ai_dry_time", "30"); // the canonical name is not an option
+    expect_eq(t::sent_since(d, n), [[[0x0e7, 30]], [[0x0f4, 2]]]);
+}
+
+// The unit's second state frame before any time was set: 0x0e7 = 0 with 0x0f4 = 2, the app's
+// 건조 시간 자동 설정 (15:33:38 in the same capture).
+fn test_the_time_before_any_was_set_is_automatic() {
+    let d = running();
+    d.feed(t::notify([[0x0e7, 0], [0x0f4, 2]]));
+    expect_eq(d.property("ai_dry_time"), "건조 시간 자동 설정");
+    d.feed(t::notify([[0x0f4, 0]]));
+    expect_eq(d.property("ai_dry_time"), "");
 }
