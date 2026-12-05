@@ -74,11 +74,11 @@ Each test file cites the captures its driver is checked against.
 | `F_V__F___W.B_1QEUK`, `F_VA_F___W.B__QEUK` | washer-dryer | AABB | constructed |
 | `F_C__Y___W.A__QEUK` | washer | AABB | captured |
 | `F_V7_Y___W.A__QEUK` | washer (alias of `F_C__Y___W.A__QEUK`) | AABB | captured |
-| `VCDWL2QEUK` | washer (read-only) | AABB envelope | live |
-| `G2V7_Y___W.B_2QEUK` | slim washer (F2NX50S9TKC) | AABB envelope | live |
-| `Y_V8_Y___W.B32QEUK` | washer | AABB envelope | live |
-| `Y_VB_Y___W.B32QEUK` | washer with ezDispense | AABB envelope | live |
-| `Y_V8_F___W.B_2QEUK` | washer-dryer | AABB envelope | live |
+| `VCDWL2QEUK` | washer (read-only) | AABB envelope | captured |
+| `G2V7_Y___W.B_2QEUK` | slim washer (F2NX50S9TKC) | AABB envelope | captured |
+| `Y_V8_Y___W.B32QEUK` | washer | AABB envelope | captured |
+| `Y_VB_Y___W.B32QEUK` | washer with ezDispense | AABB envelope | captured |
+| `Y_V8_F___W.B_2QEUK` | washer-dryer | AABB envelope | captured |
 | `F24VDD` | washer | AABB monitoring | captured |
 | `F24D7N_KR_WIFI_V2` | washer (read-only; 25-byte monitoring record) | AABB monitoring | constructed |
 | `RH14_N_KR` | dryer | AABB monitoring | captured |
@@ -100,26 +100,26 @@ Each test file cites the captures its driver is checked against.
 | `Pd0F_F` | mini washer | AABB monitoring | constructed |
 | `MI2D7B` | MiniWash (power, pause/resume; start unverified) | AABB | captured |
 | `T1789EFH_F` | top-load washer | AABB | captured |
-| `TLVE5BB` | top-load washer (read-only) | AABB envelope | live |
+| `TLVE5BB` | top-load washer (read-only) | AABB envelope | captured |
 | `F3L2CYU__` | washer (read-only) | AABB | captured |
 | `F3L7CYK5W_US_WIFI` | washer (read-only) | AABB | captured |
 | `F3P3CYK2_` | washer (power off only) | AABB | captured |
 | `F3P2CYVAT__` | washer (alias of `F3P3CYK2_`; run live, reads and power off confirmed) | AABB | live |
-| `FAFXU25006` | washer (read-only) | AABB envelope | live |
-| `FX___N` | FX25 washer (power, course, cycle settings, remote start, laundry care) | AABB envelope | live |
+| `FAFXU25006` | washer (read-only) | AABB envelope | captured |
+| `FX___N` | FX25 washer (power, course, cycle settings, remote start, laundry care) | AABB envelope | captured |
 | `FX___S` | FX25 washer, KR (power, course from the dial, cycle settings, reservation, start/pause/resume, appliance settings) | AABB | captured |
 | `RV13B6BSD_D_US_WIFI` | dryer (read-only) | AABB | captured |
 | `RV13B6ES_D_US_WIFI` | dryer (read-only) | AABB | captured |
 | `RV13U6AM8W_D_US_WIFI` | dryer (read-only) | AABB | captured |
 | `RV13D5JSD_D_US` | dryer (DLEX4200B; power off only) | AABB | captured |
-| `BDH_D30007_US` | heat pump dryer (read-only) | AABB envelope | live |
+| `BDH_D30007_US` | heat pump dryer (read-only) | AABB envelope | captured |
 | `RC90U2_WW` | heat pump dryer (read-only) | AABB | captured |
 | `RC90V9_WW` | heat pump dryer (read-only; alias of `RC90U2_WW`) | AABB | captured |
 | `RC90V9_AUS` | heat pump dryer (read-only; alias of `RC90U2_WW`) | AABB | captured |
 | `WTL_FXU_BDV_NA_01` | WashTower (washer and dryer) | AABB | captured |
-| `FAKPK21021` | Korean WashTower washer | AABB envelope | live |
+| `FAKPK21021` | Korean WashTower washer | AABB envelope | captured |
 | `T_VA_Y___W.B__GKOR` | Korean WashTower washer (FAKPK21021's record; start, pause, resume and power through the F0 E5 key/value channel; six panel courses; downloaded courses read only) | AABB envelope | live |
-| `BDH_D39301_KR` | Korean WashTower dryer | AABB envelope | live |
+| `BDH_D39301_KR` | Korean WashTower dryer | AABB envelope | captured |
 | `SDH_WT4101_KR` | Korean WashTower dryer (`BDH_D39301_KR`'s record; start, pause, resume and power through the F0 E5 key/value channel; eight panel courses, 시간건조 and downloaded courses read only; no steam) | AABB envelope | live |
 | `WTDN3` | washer-dryer | ThinQ1 | captured |
 | `WTWN3` | washer | ThinQ1 | captured |
