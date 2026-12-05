@@ -54,6 +54,8 @@ fn record_len() { 82 }
 fn max_power_level() { 10 }
 // How long a write waits for a record that shows it (the unit acked and reported within 2 s).
 fn pending_ms() { 10000 }
+// Marks state written by a driver that holds power_off until it shows (see start).
+fn writes_version() { 1 }
 fn max_timer_minutes() { 11 * 60 + 59 }
 fn cooking_state() { 1 }
 
@@ -109,7 +111,14 @@ fn remote_trusted(ctx) { ctx.state_get("last_record") != () && ctx.state_get("dr
 // A reload keeps state but may drop the timers an interrupted callback set (rusthinq
 // docs/0.2-operations.md), so writes in flight stay held with their timeout armed again, and
 // no record counts as current until the next one arrives.
+// The driver before writes_version() 1 sent power_off without a hold. A record it kept
+// may sit right after such a power_off, so the first start over its state holds burner writes as
+// if a power_off were in flight; ordinary reloads keep only the holds they recorded.
 fn start(ctx) {
+    if ctx.state_get("writes_version") != writes_version() {
+        if ctx.state_get("last_record") != () { ctx.state_set("pending_all", true); }
+        ctx.state_set("writes_version", writes_version());
+    }
     if ctx.state_get("pending_all") != () { ctx.set_timer("pending_all", pending_ms()); }
     for b in burners() {
         ctx.state_set("fresh_" + b.key, false);

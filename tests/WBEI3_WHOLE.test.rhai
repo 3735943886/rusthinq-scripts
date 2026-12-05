@@ -179,6 +179,38 @@ fn test_a_reload_keeps_a_write_in_flight() {
     expect_eq(d.sent().len(), 1);
 }
 
+fn test_the_first_start_over_the_previous_drivers_state_holds_writes() {
+    // A record fed before the first start stands for one kept by the previous driver, which
+    // sent power_off without a hold: a power_off may be in flight, so an unchanged record does
+    // not make the burner current until the hold has timed out and a newer record arrives.
+    let d = device();
+    d.feed(lr_at_7());
+    d.start();
+    d.feed(lr_at_7());
+    d.set("lr_set_timer", "30");
+    expect_eq(d.sent().len(), 0);
+    expect(d.event("reject").contains("switching off"), "held after the upgrade");
+    d.fire("pending_all");
+    d.set("lr_set_timer", "30");
+    expect_eq(d.sent().len(), 0);
+    expect(d.event("reject").contains("current status"), "a newer record is needed");
+    d.feed(lr_at_7());
+    d.set("lr_set_timer", "30");
+    expect_eq(inner(d, 0), "F04320080007001E00000000");
+}
+
+fn test_later_reloads_hold_nothing_new() {
+    let d = device();
+    d.feed(lr_at_7());
+    d.start();
+    d.feed(app_power_off()); // every burner off clears the hold
+    d.feed(lr_at_7());
+    d.start();
+    d.feed(lr_at_7());
+    d.set("lr_set_power_level", "6");
+    expect_eq(inner(d, 0), "F04320080006003B00000000");
+}
+
 fn test_a_timer_write_is_not_confirmed_by_a_record_seconds_short_of_it() {
     // 59:42 left; 59 minutes is 59:00. The next second's 59:41 does not show it.
     let f = lr_at_7();
