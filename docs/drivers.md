@@ -37,6 +37,7 @@ Each test file cites the captures its driver is checked against.
 | `2REFO1DBN3K_U` | refrigerator (setpoints, express freeze, door, energy, average power, fresh air filter, sounds, Smart Care+ and night glare guard; 65-byte records and 120-byte writes of `2ROFL2DBN3K_U`'s layout) | AABB | live |
 | `2ROFL1DBN3K_U` | refrigerator (read-only: setpoints, express freeze, door, energy; 96-byte variant of `2ROFL2DBN3K_U`) | AABB | captured |
 | `1WPU4CIGCR__2` | water purifier | AABB | captured |
+| `1WPU4CIHCR__2` | water purifier (Korea; `1WPU4CIGCR__2`'s record, on `water_purifier_u4_common`) | AABB | captured |
 | `3REK2G03VI200S_2` | kimchi refrigerator (three compartment modes, one-touch deodorize, energy) | AABB | captured |
 | `3ROK2G03VI240SL2` | kimchi refrigerator (three compartments read and written with its own mode codes and the ThinQ app's mode names, `3REK2G03VI200S_2`'s property names; deodorize and button sound written, night glare guard read-only, average power; on `3REK2G04VK230D_2`'s module) | AABB | live |
 | `2REK1G04AR180` | kimchi refrigerator (read-only: four compartment modes, per-door sensors, room temperature estimate) | AABB | constructed |
