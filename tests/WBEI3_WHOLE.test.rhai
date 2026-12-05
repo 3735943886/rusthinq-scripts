@@ -1,4 +1,5 @@
 import "runtime_test" as runtime;
+import "aabb_test" as a;
 
 // Tests of WBEI3_WHOLE.rhai (induction cooktop, read-only). Every frame is from one unit's
 // capture (2026-12-05, KST times) while its owner used each burner and said which.
@@ -20,6 +21,12 @@ fn lr_lit_1() { "aaaa42ec0000000000000000000000000000000000000000000100000001000
 // 20:32:28 right (우측) set to 2; turned off before it lit.
 fn rf_set_2() { "aaaa42ec000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000000000000000000000000000020000000100000100000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000005dbb" }
 
+// Second capture (20:58), the left rear burner at 3: 20:58:30 the owner pressed 원격제어 on the
+// panel ([0] 0 -> 2; the LG cloud reported cooktopRemoteStart ENABLE).
+fn lr_remote_start() { "aaaa42ec00000000000000000000000000000000000000000103010000013b3b0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c0000000200000000000000000000000000000000000000010303000001393b0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000abbb" }
+// 20:58:40, after the app's power off (sent 20:58:38): every burner 0, remote start withdrawn.
+fn app_power_off() { "aaaa42ec020000000000000000000000000000000000000001030c000001303b0000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000101000000ffff00ff00000000003c000000d6bb" }
+
 fn test_the_idle_cooktop() {
     let d = device();
     d.start();
@@ -27,7 +34,7 @@ fn test_the_idle_cooktop() {
     expect_props(d, #{
         available: "true", cooking: "false",
         lf: "false", lf_power_level: "0", lf_cooking_time: "0", lf_timer_remaining: "",
-        rf: "false", rf_power_level: "0", lr: "false", lr_power_level: "0"
+        rf: "false", rf_power_level: "0", lr: "false", lr_power_level: "0", remote_start: "false"
     });
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
@@ -84,12 +91,49 @@ fn test_a_reload_republishes_the_kept_record() {
     expect_eq(d.sent().len(), 0);
 }
 
-fn test_every_property_is_read_only() {
+fn test_every_burner_property_is_read_only() {
     let d = device();
     d.start();
-    d.feed(lf_lit_7());
-    d.set("lf_power_level", "3");
+    d.feed(lr_remote_start());
+    d.set("lr_power_level", "1");
     expect(d.event("reject") != (), "read-only");
+    expect_eq(d.sent().len(), 0);
+}
+
+fn test_remote_start_granted_at_the_panel() {
+    let d = device();
+    d.start();
+    d.feed(lr_lit_1());
+    expect_props(d, #{ remote_start: "false" });
+    d.feed(lr_remote_start());
+    expect_props(d, #{ remote_start: "true", lr: "true", lr_power_level: "3", cooking: "true" });
+}
+
+fn test_power_off_is_the_app_frame() {
+    let d = device();
+    d.start();
+    d.feed(lr_remote_start());
+    d.set("power_off", "");
+    expect_eq(d.sent().len(), 1);
+    expect_eq(hex_encode_upper(d.sent()[0]), "AA07F04400B0BB");
+    expect_eq(hex_encode_upper(a::inner_of(d, 0)), "F04400");
+    d.feed(app_power_off());
+    expect_props(d, #{ remote_start: "false", lr: "false", lr_power_level: "0", cooking: "false" });
+}
+
+fn test_power_off_is_not_sent_without_remote_start() {
+    let d = device();
+    d.start();
+    d.feed(lr_lit_1());
+    d.set("power_off", "");
+    expect_eq(d.sent().len(), 0);
+    expect(d.event("reject") != (), "refused");
+}
+
+fn test_power_off_is_not_sent_before_any_status() {
+    let d = device();
+    d.start();
+    d.set("power_off", "");
     expect_eq(d.sent().len(), 0);
 }
 
@@ -101,5 +145,6 @@ fn test_the_descriptor() {
     expect_eq(p.rf.label, "Right burner");
     expect_eq(p.lr.label, "Left rear burner");
     expect_eq(p.lf_timer_remaining.unit, "min");
+    expect_eq(p.power_off.requires, "remote_start");
     expect_eq(p.lf_timer_remaining.label, "Left front burner timer remaining");
 }

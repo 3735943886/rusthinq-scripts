@@ -1,5 +1,6 @@
 // LG induction cooktop WBEI3_WHOLE (KR, "Aries Hybrid2_VER9" in its model file, three
-// burners): device -> IL driver, READ-ONLY. Written from one unit's capture (2026-12-05,
+// burners): device -> IL driver; it reads every burner and can only switch the whole cooktop off,
+// once remote start is granted at the panel. Written from one unit's capture (2026-12-05,
 // rusthinqctl capture, LG bridge on) while its owner used each burner and said which.
 //
 // Class 0x42 status: 42 EC carries the previous record and then the current one, 82 bytes
@@ -21,9 +22,18 @@
 // While a burner is lit the unit reports about once a minute (at :00 and :01 of each counted
 // minute), so both times are published in whole minutes: cooking time rounded down, timer
 // remaining rounded up (as a countdown display shows it).
-// Not published: [0] (the model file's WiFiAccess bitset: 5, 4 or 0, FOTA / remote start /
-// recipe download), and [69], which alternated 9 / 10 only while the left front burner was at
-// power 9 (meaning unknown). No command has been captured, so nothing is ever sent.
+// [0] is the model file's WiFiAccess bitset. The LG cloud's reports beside the second capture
+// (20:58) name its bits: 0x02 cooktopRemoteStart (0 -> 2 when the owner pressed 원격제어 on the
+// panel with the left rear burner lit, back to 0 when the cooktop went off), 0x01
+// cooktopFotaEnable, 0x04 cooktopRecipeDownEnable (5 while idle, cleared while cooking). Only
+// 0x02 is published, as remote_start.
+// Not published: [69], which alternated 9 / 10 only while the left front burner was at power 9
+// (meaning unknown).
+//
+// Command (the ThinQ app's, byte for byte, 20:58:38, after remote start was granted):
+//   F0 44 00   switch the whole cooktop off: every burner went to state 0 and the unit acked
+//              42 00 44 00. The app offers no way to light a burner ("화구 전원은 제품에서만 켤 수
+//              있어요"); nothing else is sent.
 
 import "aabb_common" as c;
 import "il_common" as il;
@@ -42,7 +52,9 @@ fn burners() {
 fn descriptor(ctx) {
     let props = #{
         available: #{ type: "binary", role: "available" },
-        cooking: #{ type: "binary", class: "heat" }
+        cooking: #{ type: "binary", class: "heat" },
+        remote_start: #{ type: "binary", category: "diagnostic", label: "Remote start granted at the panel" },
+        power_off: #{ type: "trigger", label: "Switch the cooktop off", requires: "remote_start" }
     };
     for b in burners() {
         props[b.key] = #{ type: "binary", group: b.key, label: b.label };
@@ -82,6 +94,9 @@ fn minutes_up(r, at) { minutes_down(r, at) + if r[at] > 0 { 1 } else { 0 } }
 
 fn publish_record(ctx, r) {
     il::publish_property(ctx, "available", "true");
+    let remote = (r[0] & 0x02) != 0;
+    ctx.state_set("remote", remote);
+    il::publish_property(ctx, "remote_start", if remote { "true" } else { "false" });
     let any_on = false;
     let any_unknown = false;
     for b in burners() {
@@ -113,7 +128,14 @@ fn publish_record(ctx, r) {
 }
 
 fn on_set_property(ctx, prop, value) {
-    // Every property is read-only, so il::validate publishes the reject; nothing is sent.
+    // il::validate rejects read-only properties and power_off while remote_start is not true.
     let value = il::validate(ctx, prop, value);
-    if value != () { c::reject(ctx, prop, "read-only on this model"); }
+    if value == () { return; }
+    if prop != "power_off" { c::reject(ctx, prop, "read-only on this model"); return; }
+    // The unit refuses it anyway without remote start; say so rather than send it.
+    if ctx.state_get("remote") != true {
+        c::reject(ctx, prop, "remote start is not granted at the panel");
+        return;
+    }
+    ctx.send_raw(aabb_wrap([0xf0, 0x44, 0x00]));
 }
