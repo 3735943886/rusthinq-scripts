@@ -7,7 +7,7 @@ import "runtime_test" as runtime;
 // kjy8850's real captures from the sibling BDH_D39301_KR (rethink PR #117 vectors,
 // same wire protocol and record layout); expected values use OUR TS driver's
 // labels, which differ from the sibling Rhai driver's snake_case names for the
-// same wire codes (e.g. course 2 is "Towels" here, "towels" there).
+// same wire codes (e.g. course 2 is "towels" here, "towels" there).
 
 fn own_eb() { "aaff340a0044005b52000100eb003200000000000000000000000000000100000000040000008f00000004070000000a0000000000000000000000000000000000655abb" }
 fn own_ec() { "aaff340a0076005bd4000100ec006400000000000000000000000000000100000000040000008f00000004070000000a000000000000000000000000000000000000000000000000000000000000010000000000040000008f00000004070000000a00000000000000000000000000000000000285bb" }
@@ -16,11 +16,11 @@ fn test_own_eb_publishes_the_idle_state() {
     let d = device();
     d.feed(own_eb());
     expect_props(d, #{
-        "course": "None", "reserve_time": "0", "remaining_time": "0", "initial_time": "0",
-        "state": "Power off", "error": "No error",
+        "course": "none", "reserve_time": "0", "remaining_time": "0", "initial_time": "0",
+        "status": "power_off", "error": "no_error",
         "remote_start": "false", "child_lock": "false", "door_lock": "false", "remote_maintain": "false",
-        "setting_course": "Standard", "setting_eco_hybrid": "Auto",
-        "setting_wrinkle_care": "Off", "setting_steam": "Off", "setting_dry_level": "Standard",
+        "setting_course": "standard", "setting_eco_hybrid": "auto",
+        "setting_wrinkle_care": "off", "setting_steam": "off", "setting_dry_level": "standard",
         "power": "false", "power_transition": "standby"
     });
     expect_eq(d.sent().len(), 0);
@@ -44,7 +44,7 @@ fn test_own_ec_publishes_the_current_record() {
     let d = device();
     d.feed(own_ec());
     expect_props(d, #{
-        "state": "On", "course": "None", "error": "No error",
+        "status": "on", "course": "none", "error": "no_error",
         "power": "true", "power_transition": "standby"
     });
     expect_eq(d.sent().len(), 0);
@@ -55,7 +55,7 @@ fn test_course_two_publishes_the_ts_label() {
     let d = device();
     // PR #117 capture: course raw 2.
     d.feed("aaff340a0045000000000100eb00330000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001405bb");
-    expect_props(d, #{ "course": "Towels", "state": "Power off" });
+    expect_props(d, #{ "course": "towels", "status": "power_off" });
     expect_eq(d.script_error(), ());
 }
 
@@ -63,7 +63,7 @@ fn test_unknown_public_enums_publish_absent() {
     let d = device();
     // PR #117 capture with 0xfa in the public enum slots.
     d.feed("aaff340a0045000000000100eb00330000000000fa00000000000000fa00fa00000000000000000000000000000000000000000000000000000000000000000000009db8bb");
-    expect_eq(d.property("state"), "");
+    expect_eq(d.property("status"), "");
     expect_eq(d.property("course"), "");
     expect_eq(d.property("error"), "");
     expect_eq(d.script_error(), ());
@@ -94,8 +94,8 @@ fn test_start_course_sends_the_f026_payload() {
     let d = device();
     // PR #117 capture: state on with remote start armed.
     d.feed("aaff340a0045000000000100eb0033000000000000000000000000000100000000000000000000000040000000000000000000000000000000000000000000000000de5dbb");
-    expect_props(d, #{ "state": "On", "remote_start": "true" });
-    d.set("setting_course", "Standard");
+    expect_props(d, #{ "status": "on", "remote_start": "true" });
+    d.set("setting_course", "standard");
     d.set("start", "");
     // course 7, dryLevel 3, ecoHybrid 2 - the same draft codes as the TS driver.
     expect_eq(hex_encode(d.sent()[0]), "aa14f0260703020000000000000000000000b5bb");

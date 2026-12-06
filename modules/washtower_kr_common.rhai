@@ -15,16 +15,16 @@ fn entity(key) {
  "doorClose"=>"door","childLock"=>"child_lock","doorLock"=>"door_lock","remoteStart"=>"remote_start",
  "remoteMaintain"=>"remote_maintain","soilWash"=>"soil_wash","freshCare"=>"fresh_care","turboWash"=>"turbo_wash",
  "ecoHybrid"=>"eco_hybrid","wrinkleCare"=>"wrinkle_care","dryLevel"=>"dry_level",
- "preState"=>"pre_state","AIDDLed"=>"aidd_led","addGarment"=>"add_garment","applyBuzzer"=>"apply_buzzer",
+ "preState"=>"previous_status","AIDDLed"=>"ai_dd","addGarment"=>"add_garment","applyBuzzer"=>"apply_buzzer",
  "applyRemoteMaintain"=>"apply_remote_maintain","autoSoak"=>"auto_soak","cloudCourse"=>"cloud_course",
  "creaseCare"=>"crease_care","currentDateDisplay"=>"current_date_display","currentTimeDisplay"=>"current_time_display",
  "detergentIdxShowBeforeStart"=>"detergent_idx_show","dnnReady"=>"dnn_ready","drumLight"=>"drum_light",
- "drumlightAutoOn"=>"drumlight_auto_on","drumlightOpt"=>"drumlight_opt","dryReady_state"=>"dry_ready_state",
+ "drumlightAutoOn"=>"drum_light_auto","drumlightOpt"=>"drumlight_opt","dryReady_state"=>"dry_ready_state",
  "endMelody"=>"end_melody","endReserveTime"=>"end_reserve_time","ezCSDetergentSetVal"=>"ez_detergent_set",
  "ezCSSoftenerSetVal"=>"ez_softener_set","ezDetergentState"=>"ez_detergent_state","ezSoftenerState"=>"ez_softener_state",
  "laundryCare"=>"laundry_care","preWash"=>"pre_wash","rinseSpin"=>"rinse_spin","smartCare_onOff"=>"smart_care",
  "smartGridEnable"=>"smart_grid","ushLaundryCareSettingOnOff"=>"laundry_care_setting","washLoadDisplay"=>"wash_load_display",
- "waterPlus"=>"water_plus",_=>key }
+ "waterPlus"=>"water_plus","state"=>"status",_=>key }
 }
 fn public_keys() { let mk=model().publicKeys;if mk!=() {return mk;} let out=["state","course","reserveTimeMinute","remainTimeMinute","initialTimeMinute","error","childLock","doorLock","remoteStart"];if model().tag==0x33 {out.push("doorClose");}out }
 fn definition(f) {
@@ -262,7 +262,7 @@ fn set_property(ctx,prop,value) {
  }
  if prop=="resume" {
   // Paused is 2 on the washer and 3 on the dryer: the state table names it.
-  if model().uniStart==() || t::name(field("state").values,state)!="pause" || (obs.remoteStart!=1 && obs.remoteMaintain!=1) {rejected(ctx,prop);return;}
+  if model().uniStart==() || t::name(field("state").values,state)!="paused" || (obs.remoteStart!=1 && obs.remoteMaintain!=1) {rejected(ctx,prop);return;}
   ctx.send_raw(aabb_wrap(uni_frame([[0x03,0x03]])));return;
  }
  rejected(ctx,prop);

@@ -26,11 +26,11 @@ fn tub() { "AAFF340A0076007705000100EC00640003020002070000000064001E010000000000
 fn test_a_cycle_reads_as_the_web_showed_it() {
     let d = device();
     d.feed(running());
-    expect_props(d, #{ state: "detecting_weight", course: "standard", power: "true", remote_start: "true" });
+    expect_props(d, #{ status: "detecting_weight", course: "standard", power: "true", remote_start: "true" });
     d.feed(paused());
-    expect_props(d, #{ state: "pause" });
+    expect_props(d, #{ status: "paused" });
     d.feed(switched_off());
-    expect_props(d, #{ state: "power_off", power: "false", course: "", remaining_time: "",
+    expect_props(d, #{ status: "power_off", power: "false", course: "", remaining_time: "",
                        initial_time: "", reserve_time: "" });
     expect_eq(d.script_error(), ());
 }

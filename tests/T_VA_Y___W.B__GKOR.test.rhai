@@ -24,12 +24,12 @@ fn dry_ready() { "AAFF330A009800754B000100EC008600030502042E00000000000000009F00
 fn test_a_running_cycle_reads_as_the_app_showed_it() {
     let d = device();
     d.feed(intensive_running());
-    expect_props(d, #{ state: "detecting_weight", course: "standard", power: "true" });
+    expect_props(d, #{ status: "detecting_weight", course: "standard", power: "true" });
     d.feed(intensive_paused());
-    expect_props(d, #{ state: "pause" });
+    expect_props(d, #{ status: "paused" });
     d.feed(switched_off());
     // The record still holds 표준 and 188 min after power off; neither means anything then.
-    expect_props(d, #{ state: "power_off", power: "false", course: "", remaining_time: "",
+    expect_props(d, #{ status: "power_off", power: "false", course: "", remaining_time: "",
                        initial_time: "", reserve_time: "" });
     d.feed(armed_idle());
     expect_props(d, #{ course: "none", remaining_time: "153" });

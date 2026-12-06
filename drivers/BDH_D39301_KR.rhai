@@ -99,7 +99,7 @@ fn model() {
                     "0": "power_off",
                     "1": "on",
                     "2": "drying",
-                    "3": "pause",
+                    "3": "paused",
                     "4": "dry_complete",
                     "5": "error_occurred",
                     "6": "smart_diagnosing",

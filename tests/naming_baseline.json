@@ -16,14 +16,6 @@
     "3ROK2G03VI240SL2/bottom_compartment": ["야채/과일 (강)", "야채/과일 (중)", "야채/과일 (약)", "야채 샐러드", "과일 (사과)", "과일 (배)", "과일 (복숭아)", "과일 (멜론)", "과일 (바나나)", "과일 (포도/자두)", "과일 (키위)", "과일 (수박)", "과일 (딸기/오렌지)", "호박/가지", "잎 채소", "줄기 채소", "뿌리 채소"],
     "3ROK2G03VI240SL2/middle_compartment": ["맛지킴 김치 (강▲)", "맛지킴 김치 (강)", "맛지킴 김치 (중)", "맛지킴 김치 (약)", "맛지킴 김치 (약▼)", "야채/과일 (강)", "야채/과일 (중)", "야채/과일 (약)", "구입 김치", "유산균 김치+", "익힘", "야채 샐러드", "과일 (사과)", "과일 (배)", "과일 (복숭아)", "과일 (멜론)", "과일 (포도/자두)", "과일 (키위)", "과일 (수박)", "과일 (딸기/오렌지)", "잎 채소", "줄기 채소", "뿌리 채소"],
     "3ROK2G03VI240SL2/top_compartment": ["맛지킴 김치 (강▲)", "맛지킴 김치 (강)", "맛지킴 김치 (중)", "맛지킴 김치 (약)", "맛지킴 김치 (약▼)", "냉장 (강)", "냉장 (중)", "냉장 (약)", "냉동", "유산균 김치+", "익힘", "맥주/소주", "우유/요거트", "주스/탄산/소스", "막걸리"],
-    "BDH_D39302_KR/course": ["None", "Steam Refresh", "Towels", "Jeans", "Bedding", "Shirt", "Mixed garments", "Standard", "Functional garments", "Small Quick", "Delicate Dry", "Wool/Delicate", "Shelf Dry", "Air blow", "Warm air", "Bedding shake", "Steam Sterilize", "Intensive Dry", "Condenser Care", "Tub Sterilize", "Padding Refresh", "Timed Dry", "Outdoor Refresh", "Baby clothes", "Small Dry", "Standard Plus", "Wrinkle Prevent", "Pet Care", "Single shirt", "Heavy soil", "Ultra Delicate", "Kids clothes", "Low-temp Dry", "Large Dry", "Quick Dry", "Air Dry", "Spot clean", "Refresh", "Garment Refresh", "Mist Refresh", "Low-temp Dry Plus", "AI Dry", "Quiet", "Shrink ease", "Wrinkle Ease", "Thin bedding", "Sportswear", "Rainy-season Dry", "Iron Dry", "Duvet cover", "Blanket warm", "Night Dry", "Half-load Dry", "Full-load Dry", "Room Dehumidify", "Turbo Dry", "Wrinkle Ease Dry", "Downloaded course"],
-    "BDH_D39302_KR/error": ["No error", "Temp sensor fault 1", "Temp sensor fault 2", "Temp sensor fault 4", "Temp sensor fault 5", "Temp sensor fault 6", "Steam not operating", "Steam water refill", "Not draining", "Drain check notice", "Door not closed", "Filter installed", "Drum temp fault", "Compressor fault 1", "Compressor fault 2", "Drum motor fault", "Fan motor fault", "Door not locked", "IR sensor fault", "Internal fan fault", "Door closed", "Dehumidify kit not detected", "Low-temp detected"],
-    "BDH_D39302_KR/setting_course": ["Steam Refresh", "Bedding shake", "Steam Sterilize", "Condenser Care", "Tub Sterilize", "Timed Dry", "Bedding", "AI Dry", "Standard", "Small Quick"],
-    "BDH_D39302_KR/setting_dry_level": ["Off", "Delicate", "Low", "Standard", "Standard+", "Intensive"],
-    "BDH_D39302_KR/setting_eco_hybrid": ["Off", "Energy", "Auto", "Speed"],
-    "BDH_D39302_KR/setting_steam": ["Off", "On"],
-    "BDH_D39302_KR/setting_wrinkle_care": ["Off", "On"],
-    "BDH_D39302_KR/state": ["Power off", "On", "Drying", "Pause", "Dry complete", "Error occurred", "Smart diagnosing", "Blowing", "Wrinkle preventing", "Detecting weight", "Reserved", "Steaming", "Recognizing garment", "Condenser auto-clean running", "Bedding shake running", "Refreshing", "Sterilizing", "Condenser Care running", "Preparing to dry", "Laundry care running", "Dehumidifying", "Awaiting completion"],
     "CST_170004_WW/display": ["50%", "100%"],
     "CST_570004_WW/display": ["50%", "100%"],
     "D121110/course": ["NONE", "AUTO", "HEAVY-INTENSIVE", "DELICATE", "TURBO", "NORMAL-ECO", "RINSE", "REFRESH", "EXPRESS", "MACHINE_CLEAN", "SHORT_MODE", "DOWNLOAD_CYCLE"],
@@ -79,6 +71,8 @@
     {"group": "dryer", "prop": "course_select", "values": ["sports_wear", "sportswear"]},
     {"group": "dryer", "prop": "course_select", "values": ["towel", "towels"]},
     {"group": "dryer", "prop": "status", "values": ["pause", "paused"]},
+    {"group": "dryer", "prop": "status", "values": ["smart_diagnosing", "smart_diagnosis"]},
+    {"group": "dryer", "prop": "status", "values": ["steam", "steaming"]},
     {"group": "washer", "prop": "course", "values": ["active_wear", "activewear"]},
     {"group": "washer", "prop": "course", "values": ["allergy_care", "allergycare"]},
     {"group": "washer", "prop": "course", "values": ["baby_care", "babycare"]},
@@ -110,6 +104,7 @@
     {"group": "washer", "prop": "smart_course", "values": ["single_garment", "single_garments"]},
     {"group": "washer", "prop": "smart_course", "values": ["sweat_stain", "sweat_stains"]},
     {"group": "washer", "prop": "soil", "values": ["soak", "soaking"]},
+    {"group": "washer", "prop": "status", "values": ["auto_detergent_dosing", "detergent_dosing"]},
     {"group": "washer", "prop": "status", "values": ["auto_door_open_pause", "auto_dt_open_pause"]},
     {"group": "washer", "prop": "status", "values": ["freeze_prevention_initial", "freeze_protection_initial"]},
     {"group": "washer", "prop": "status", "values": ["freeze_prevention_initial", "frozen_prevent_initial"]},
@@ -118,7 +113,9 @@
     {"group": "washer", "prop": "status", "values": ["freeze_prevention_running", "frozen_prevent_running"]},
     {"group": "washer", "prop": "status", "values": ["pause", "paused"]},
     {"group": "washer", "prop": "status", "values": ["pre_wash", "prewash"]},
+    {"group": "washer", "prop": "status", "values": ["prewash", "prewashing"]},
     {"group": "washer", "prop": "status", "values": ["rinse_hold", "rinsehold"]},
-    {"group": "washer", "prop": "status", "values": ["soak", "soaking"]}
+    {"group": "washer", "prop": "status", "values": ["soak", "soaking"]},
+    {"group": "washer", "prop": "status", "values": ["steam", "steaming"]}
   ]
 }
