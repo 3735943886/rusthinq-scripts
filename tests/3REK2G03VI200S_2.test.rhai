@@ -51,9 +51,9 @@ fn test_the_baseline() {
     d.feed(baseline());
     expect_props(d, #{
         available: "true",
-        top_compartment: "냉동",
-        middle_compartment: "맛지킴 김치 (중)",
-        bottom_compartment: "맛지킴 김치 (중)",
+        top_compartment: "freezer",
+        middle_compartment: "kimchi_keep_medium",
+        bottom_compartment: "kimchi_keep_medium",
         one_touch_deodorize: "false",
         top_door: "false",
         door: "false"
@@ -84,15 +84,15 @@ fn test_doors() {
 fn test_modes() {
     let d = device();
     d.feed(top_to_probiotic());
-    expect_eq(d.property("top_compartment"), "유산균 김치+");
+    expect_eq(d.property("top_compartment"), "probiotic_kimchi_plus");
     d.feed(top_off());
-    expect_eq(d.property("top_compartment"), "꺼짐");
+    expect_eq(d.property("top_compartment"), "off");
     d.feed(middle_bottom_off());
-    expect_props(d, #{ middle_compartment: "꺼짐", bottom_compartment: "꺼짐", top_compartment: "냉동" });
+    expect_props(d, #{ middle_compartment: "off", bottom_compartment: "off", top_compartment: "freezer" });
     d.feed(middle_vegi_medium());
-    expect_eq(d.property("middle_compartment"), "야채·과일 (중)");
+    expect_eq(d.property("middle_compartment"), "vegetable_fruit_medium");
     d.feed(middle_vegi_weak());
-    expect_eq(d.property("middle_compartment"), "야채·과일 (약)");
+    expect_eq(d.property("middle_compartment"), "vegetable_fruit_low");
 }
 
 fn test_an_unknown_mode_is_absent() {
@@ -102,30 +102,30 @@ fn test_an_unknown_mode_is_absent() {
     b[2 + 1] = 0x08;
     d.feed(a::framed(b));
     expect_eq(d.property("top_compartment"), "");
-    expect_eq(d.property("middle_compartment"), "맛지킴 김치 (중)");
+    expect_eq(d.property("middle_compartment"), "kimchi_keep_medium");
 }
 
 // "중칸 write reproduces the real frame byte for byte, ... then confirmed by the real state push"
 fn test_middle_write() {
     let d = device();
     d.feed(baseline());
-    d.set("middle_compartment", "맛지킴 김치 (강)");
+    d.set("middle_compartment", "kimchi_keep_high");
     expect_eq(hex_encode(d.sent()[0]), "aa0ff0e5000201ff0100030001c0bb");
-    expect_eq(d.property("middle_compartment"), "맛지킴 김치 (중)"); // not optimistic
+    expect_eq(d.property("middle_compartment"), "kimchi_keep_medium"); // not optimistic
     // "the write echo (e6) is ... silently dropped"
     d.feed(echo_middle_to_strong());
-    expect_eq(d.property("middle_compartment"), "맛지킴 김치 (중)");
+    expect_eq(d.property("middle_compartment"), "kimchi_keep_medium");
     d.feed(middle_to_strong());
-    expect_eq(d.property("middle_compartment"), "맛지킴 김치 (강)");
+    expect_eq(d.property("middle_compartment"), "kimchi_keep_high");
 }
 
 // "하칸 write reproduces the real frame byte for byte"
 fn test_bottom_write() {
     let d = device();
-    d.set("bottom_compartment", "육류/생선");
+    d.set("bottom_compartment", "meat_fish");
     expect_eq(hex_encode(d.sent()[0]), "aa0ff0e5000201ff0100040007c9bb");
     d.feed(bottom_to_meat_fish());
-    expect_eq(d.property("bottom_compartment"), "육류/생선");
+    expect_eq(d.property("bottom_compartment"), "meat_fish");
 }
 
 // "원터치 탈취 write reproduces the real frame byte for byte, and the resulting state is applied"
@@ -135,7 +135,7 @@ fn test_one_touch_write() {
     expect_eq(hex_encode(d.sent()[0]), "aa0ff0e5000201ff0100060001cdbb");
     d.feed(one_touch_on());
     expect_eq(d.property("one_touch_deodorize"), "true");
-    d.set("top_compartment", "냉동");
+    d.set("top_compartment", "freezer");
     expect_eq(a::inner_hex(d, 1), "f0e5000201ff0100010006");
 }
 
@@ -144,7 +144,7 @@ fn test_an_unknown_label_is_rejected() {
     let d = device();
     d.start();
     let n = d.sent().len();
-    d.set("bottom_compartment", "냉동");
+    d.set("bottom_compartment", "freezer");
     expect_eq(d.sent().len(), n);
     expect(d.event("reject") != (), "rejected");
 }
@@ -175,6 +175,6 @@ fn test_reconnect_publishes_no_defaults() {
     d.feed(baseline());
     d.drop_device();
     d.start();
-    expect_eq(d.property("top_compartment"), "냉동");
+    expect_eq(d.property("top_compartment"), "freezer");
     expect_eq(d.property("energy_hour"), ());
 }

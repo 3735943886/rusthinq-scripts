@@ -16,8 +16,8 @@ fn test_the_9_byte_record_becomes_il_properties() {
     d.feed(a::framed(hex_decode("11eb0206020009ff000101")));
     expect_eq(d.script_error(), ());
     expect_props(d, #{
-        available: "true", left_compartment: "냉동", right_compartment: "맛지킴 김치 (약)",
-        middle_compartment: "맛지킴 김치 (중)", bottom_compartment: "꺼짐", one_touch_deodorize: "false",
+        available: "true", left_compartment: "freezer", right_compartment: "kimchi_keep_low",
+        middle_compartment: "kimchi_keep_medium", bottom_compartment: "off", one_touch_deodorize: "false",
         door: "false", door_left: "false", door_right: "false",
         door_drawer_upper: "false", door_drawer_lower: "false"
     });
@@ -50,7 +50,7 @@ fn test_the_cf_frame_gives_the_room_temperature_estimate() {
 
 fn test_writes_are_rejected() {
     let d = device();
-    d.set("left_compartment", "냉동");
+    d.set("left_compartment", "freezer");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject") != (), "a reject event was published");
 }
