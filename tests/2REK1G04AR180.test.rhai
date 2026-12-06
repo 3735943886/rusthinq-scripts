@@ -17,7 +17,7 @@ fn test_the_9_byte_record_becomes_il_properties() {
     expect_eq(d.script_error(), ());
     expect_props(d, #{
         available: "true", left_compartment: "냉동", right_compartment: "맛지킴 김치 (약)",
-        middle_compartment: "맛지킴 김치 (중)", bottom_compartment: "꺼짐", one_touch_filter: "false",
+        middle_compartment: "맛지킴 김치 (중)", bottom_compartment: "꺼짐", one_touch_deodorize: "false",
         door: "false", door_left: "false", door_right: "false",
         door_drawer_upper: "false", door_drawer_lower: "false"
     });

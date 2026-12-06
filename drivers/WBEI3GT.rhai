@@ -38,7 +38,7 @@ import "aabb_common" as c;
 import "table_common" as t;
 import "il_common" as il;
 
-fn flex_modes() { #{ "0": "OFF", "1": "LEFT_FLEX", "2": "RIGHT_FLEX" } }
+fn flex_modes() { #{ "0": "off", "1": "left_flex", "2": "right_flex" } }
 fn burner_states() {
     #{ "0": "INIT", "1": "COOKING_IN_PROGRESS", "2": "PAUSED", "3": "LOCK" }
 }

@@ -74,7 +74,7 @@ fn extra_props(ctx) {
     props.ai_dry_time = #{ type: "select", rw: true, category: "config", src: #{ tlv_tag: "0x0e7" },
                            options: ai_dry_times() };
     props.pm1 = #{ type: "number", class: "pm1", series: "gauge", src: #{ tlv_tag: "0x333" }, unit: "μg/m³" };
-    props["pm2.5"] = #{ type: "number", class: "pm25", series: "gauge", src: #{ tlv_tag: "0x334" }, unit: "μg/m³" };
+    props.pm25 = #{ type: "number", class: "pm25", series: "gauge", src: #{ tlv_tag: "0x334" }, unit: "μg/m³" };
     props.pm10 = #{ type: "number", class: "pm10", series: "gauge", src: #{ tlv_tag: "0x335" }, unit: "μg/m³" };
     props.air_purify = #{ type: "binary", rw: true, src: #{ tlv_tag: "0x20f" } };
     props.auto_air_purify = #{ type: "binary", rw: true, src: #{ tlv_tag: "0x0df" }, label: "Auto air purify" };
@@ -91,7 +91,7 @@ fn extra_props(ctx) {
 fn apply_extra(ctx, tag, v) {
     switch tag {
         0x333 => { il::publish_property(ctx, "pm1", v.to_string()); }
-        0x334 => { il::publish_property(ctx, "pm2.5", v.to_string()); }
+        0x334 => { il::publish_property(ctx, "pm25", v.to_string()); }
         0x335 => { il::publish_property(ctx, "pm10", v.to_string()); }
         0x20f => { il::publish_property(ctx, "air_purify", c::flag(v)); }
         0x0df => { il::publish_property(ctx, "auto_air_purify", c::flag(v)); }

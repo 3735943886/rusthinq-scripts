@@ -74,12 +74,12 @@ fn test_freezer_writes() {
     }
 }
 
-// "express_mode write reproduces the captured frame byte for byte"
+// "express_freeze write reproduces the captured frame byte for byte"
 fn test_express_writes() {
     let d = device();
-    d.set("express_mode", "true");
+    d.set("express_freeze", "true");
     expect_eq(hex_encode(d.sent()[0]), "aa2ff017ffffff02ffffffffffffffffffffffffffffffffff000000ffff00ffffffff00ffffffffffffffffffeabb");
-    d.set("express_mode", "false");
+    d.set("express_freeze", "false");
     expect_eq(hex_encode(d.sent()[1]), "aa2ff017ffffff01ffffffffffffffffffffffffffffffffff000000ffff00ffffffff00ffffffffffffffffffebbb");
 }
 
@@ -183,16 +183,16 @@ fn test_door_events() {
 fn test_records() {
     let d = device();
     d.feed(state_fridge_7());
-    expect_props(d, #{ available: "true", fridge_setpoint: "7", freezer_setpoint: "-18", express_mode: "false" });
+    expect_props(d, #{ available: "true", fridge_setpoint: "7", freezer_setpoint: "-18", express_freeze: "false" });
     d.feed(state_express_on());
-    expect_props(d, #{ fridge_setpoint: "4", freezer_setpoint: "-18", express_mode: "true" });
+    expect_props(d, #{ fridge_setpoint: "4", freezer_setpoint: "-18", express_freeze: "true" });
 }
 
 // "the query response (a single record, not a before/after pair) publishes the real reading"
 fn test_the_query_response() {
     let d = device();
     d.feed(query_response());
-    expect_props(d, #{ fridge_setpoint: "4", freezer_setpoint: "-18", express_mode: "false", smart_care: "true" });
+    expect_props(d, #{ fridge_setpoint: "4", freezer_setpoint: "-18", express_freeze: "false", smart_care: "true" });
 }
 
 fn test_reconnect_publishes_no_defaults() {

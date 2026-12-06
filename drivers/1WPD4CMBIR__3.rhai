@@ -18,7 +18,7 @@ import "aabb_common" as c;
 import "table_common" as t;
 import "il_common" as il;
 
-fn water_types() { #{ "1": "HOT", "2": "NORMAL", "3": "COLD" } }
+fn water_types() { #{ "1": "hot", "2": "normal", "3": "cold" } }
 
 fn descriptor(ctx) {
     let props = #{

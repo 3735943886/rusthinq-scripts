@@ -27,7 +27,7 @@ fn fields() {
         },
         "filter_state": #{ "table": #{ "1": "normal", "2": "cleaning_needed" }, "offset": 4, "control": 0 },
         "passage": #{ "table": #{ "1": "normal", "2": "check_for_debris" }, "offset": 5, "control": 0 },
-        "suction_force": #{ "table": #{ "1": "standard", "2": "high", "3": "turbo" }, "offset": 10, "control": 2 },
+        "suction": #{ "table": #{ "1": "standard", "2": "high", "3": "turbo" }, "offset": 10, "control": 2 },
         "mop_with_sucking": #{ "table": #{ "1": "mop_only", "2": "mop_and_suction_together" }, "offset": 8, "control": 1 },
         "charging_melody": #{
             "table": #{ "1": "lucky", "2": "marble", "3": "ice", "4": "breeze", "5": "nebula" },

@@ -16,7 +16,7 @@ fn record_len() { 68 }
 fn descriptor(ctx) {
     let props = f::props(f::unit(ctx));
     props += #{
-        ice_plus: #{ type: "binary", rw: true, label: "Ice Plus" },
+        express_freeze: #{ type: "binary", rw: true, label: "Ice Plus" },
         sabbath_mode: #{ type: "binary", rw: true, label: "Sabbath mode" },
         smart_learner: #{ type: "binary", rw: true, label: "Smart learner" },
         fresh_air_filter: #{ type: "number", unit: "%", category: "diagnostic", label: "Fresh air filter life" },
@@ -43,7 +43,7 @@ fn on_data(ctx, data) {
     let s = f::record(data, record_len());
     if s == () { return; }
     if f::publish(ctx, s) { il::publish_il(ctx, descriptor(ctx)); }
-    il::publish_property(ctx, "ice_plus", f::express_freeze(s));
+    il::publish_property(ctx, "express_freeze", f::express_freeze(s));
     il::publish_property(ctx, "sabbath_mode", c::on_off(s[14]));
     il::publish_property(ctx, "smart_learner", c::on_off(s[17]));
     il::publish_property(ctx, "fresh_air_filter", s[35].to_string());
@@ -64,7 +64,7 @@ fn set_property(ctx, prop, value) {
     let base = if prop.ends_with("_setpoint") { f::with_unit(ctx, f::app(118)) } else { f::app(118) };
     let on = if c::to_bool(value) { 1 } else { 0 };
     switch prop {
-        "ice_plus" => { f::set(ctx, base, "express_freeze", value); }
+        "express_freeze" => { f::set(ctx, base, "express_freeze", value); }
         "sabbath_mode" => f::write(ctx, base, 14, on),
         "smart_learner" => f::write(ctx, base, 17, on),
         "fresh_air_filter_reset" => f::write(ctx, base, 35, 100),

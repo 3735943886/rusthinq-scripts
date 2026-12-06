@@ -153,8 +153,8 @@ fn volume_levels() { #{ "MUTE": "mute", "LOW": "low", "MEDIUM": "normal", "HIGH"
 fn volume_wires() { #{ "mute": "MUTE", "low": "LOW", "normal": "MEDIUM", "high": "HIGH" } }
 fn clean_types() { #{ "ALL": "vacuum_and_mop", "SUCTION": "vacuum", "MOP": "mop" } }
 fn clean_type_wires() { #{ "vacuum_and_mop": "ALL", "vacuum": "SUCTION", "mop": "MOP" } }
-fn dist_levels() { #{ "QUICK": "wide", "NORMAL": "normal", "DEEP": "narrow", "DEEPSLOW": "deep+" } }
-fn dist_wires() { #{ "wide": "QUICK", "normal": "NORMAL", "narrow": "DEEP", "deep+": "DEEPSLOW" } }
+fn dist_levels() { #{ "QUICK": "wide", "NORMAL": "normal", "DEEP": "narrow", "DEEPSLOW": "deep_plus" } }
+fn dist_wires() { #{ "wide": "QUICK", "normal": "NORMAL", "narrow": "DEEP", "deep_plus": "DEEPSLOW" } }
 fn station_modes() { #{ "AUTO": "auto", "MANUAL": "manual" } }
 fn update_states() {
     #{ "IDLE": "standby", "DOWNLOADING": "downloading", "COMPLETE": "complete",
@@ -166,7 +166,7 @@ fn update_states() {
 fn descriptor(ctx) {
     let props = #{
         available: #{ type: "binary", role: "available" },
-        state: #{ type: "select", role: "state", options: state_options(), label: "State" },
+        status: #{ type: "select", role: "state", options: state_options(), label: "Status" },
         state_raw: #{ type: "text", category: "diagnostic", label: "State (raw)" },
         error: #{ type: "binary", class: "problem", label: "Error present" },
         error_code: #{ type: "text", category: "diagnostic", label: "Error code (raw)" },
@@ -181,7 +181,7 @@ fn descriptor(ctx) {
         volume: #{ type: "select", category: "config", label: "Volume", rw: true,
                    options: ["mute", "low", "normal", "high"] },
         clean_type: #{ type: "select", label: "Clean type", rw: true, options: ["vacuum_and_mop", "vacuum", "mop"] },
-        clean_distance: #{ type: "select", label: "Clean distance", rw: true, options: ["wide", "normal", "narrow", "deep+"] },
+        clean_distance: #{ type: "select", label: "Clean distance", rw: true, options: ["wide", "normal", "narrow", "deep_plus"] },
         smart_turbo: #{ type: "binary", label: "Smart turbo", rw: true },
         sleep_mode: #{ type: "binary", category: "config", label: "Power saving mode" },
         button_lock: #{ type: "binary", category: "config", label: "Button lock", rw: true },
@@ -360,7 +360,7 @@ fn on_data(ctx, data) {
         ctx.state_set("raw_state", state_raw);
         pubp(ctx, "state_raw", state_raw);
         let name = states()[state_raw];
-        if name != () { pubp(ctx, "state", name); }
+        if name != () { pubp(ctx, "status", name); }
     }
     if type_of(emergency) == "string" {
         ctx.state_set("emergency", emergency);

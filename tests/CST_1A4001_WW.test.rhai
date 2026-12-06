@@ -35,7 +35,7 @@ fn running() {
 fn test_the_captured_state_becomes_il_properties() {
     expect_props(running(), #{
         available: "true", power: "false", mode: "fan_only", fan: "auto", temperature: "24",
-        target: "26", humidity: "48", pm1: "6", "pm2.5": "6", pm10: "8", air_purify: "false",
+        target: "26", humidity: "48", pm1: "6", "pm25": "6", pm10: "8", air_purify: "false",
         auto_air_purify: "false", display_light: "true", air_quality_light: "true",
         standby_display: "true",
         filter_remaining: "9", filter_life: "2400", power_draw: "0", error: "0"
@@ -115,7 +115,7 @@ fn test_purify_from_off_reports_the_unit_running_in_fan_mode() {
 fn test_a_bad_write_is_refused_and_sends_nothing() {
     let d = running();
     let n = d.sent().len();
-    d.set("display", "50%");    // not offered by this model
+    d.set("display", "50");    // not offered by this model
     d.set("filter_used", "1");  // not offered by this model
     d.set("pm10", "3");         // read only
     expect_eq(d.sent().len(), n);

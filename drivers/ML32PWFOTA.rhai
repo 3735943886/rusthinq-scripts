@@ -54,7 +54,7 @@ fn program_options() {
 fn descriptor(ctx) {
     let props = #{
         available: #{ type: "binary", role: "available" },
-        oven_state: #{ type: "select", options: t::options(states()), label: "Oven state" },
+        oven_status: #{ type: "select", options: t::options(states()), label: "Oven status" },
         program: #{ type: "select", options: program_options(), label: "Program" },
         remaining_time: #{ type: "number", class: "duration", unit: "s", label: "Remaining time" },
         total_time: #{ type: "number", class: "duration", unit: "s", label: "Total time" },
@@ -102,7 +102,7 @@ fn record(ctx, r, previous) {
     let s = r[0];
     let remaining = r[3] * 3600 + r[4] * 60 + r[5];
     il::publish_property(ctx, "available", "true");
-    opt(ctx, "oven_state", t::name(states(), s));
+    opt(ctx, "oven_status", t::name(states(), s));
     opt(ctx, "program", program(r));
     opt(ctx, "remaining_time", if s == 2 || s == 3 || s == 4 { remaining } else { () });
     let known = r[1] == 0x13 || (r[1] != 0x12 && t::name(programs(), r[1]) != ());

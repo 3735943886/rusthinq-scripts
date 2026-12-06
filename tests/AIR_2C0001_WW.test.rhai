@@ -15,7 +15,7 @@ fn test_the_captured_state_matches_the_cloud() {
     let d = running();
     expect_props(d, #{
         available: "true", power: "false", fan: "auto",
-        pm1: "4", "pm2.5": "5", pm10: "6", air_quality: "1", odor: "1",
+        pm1: "4", "pm25": "5", pm10: "6", air_quality: "1", odor: "1",
         filter_life: "89", top_filter_life: "93", error: "0"
     });
     expect_eq(d.script_error(), ());

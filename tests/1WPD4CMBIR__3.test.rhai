@@ -13,7 +13,7 @@ fn ec_hot() { "AAE212EC020003FF0101FFFF0000030201003C0B1C11000001000000000601000
 fn test_the_eb_record_becomes_il_properties() {
     let d = device();
     d.feed(eb_cold());
-    expect_props(d, #{ available: "true", water_selection: "COLD" });
+    expect_props(d, #{ available: "true", water_selection: "cold" });
     // 255 = no hot water selected: published absent.
     expect_eq(d.property("hot_water_temp_level"), "");
     expect_eq(d.sent().len(), 0);
@@ -23,9 +23,9 @@ fn test_the_eb_record_becomes_il_properties() {
 fn test_the_ec_uses_the_current_record() {
     let d = device();
     d.feed(ec_normal());
-    expect_eq(d.property("water_selection"), "NORMAL");
+    expect_eq(d.property("water_selection"), "normal");
     d.feed(ec_hot());
-    expect_props(d, #{ water_selection: "HOT", hot_water_temp_level: "3" });
+    expect_props(d, #{ water_selection: "hot", hot_water_temp_level: "3" });
     expect_eq(d.script_error(), ());
 }
 
@@ -65,7 +65,7 @@ fn test_energy_deltas_add_up_from_zero() {
 fn test_writes_are_rejected_and_nothing_is_sent() {
     let d = device();
     d.start();
-    d.set("water_selection", "COLD");
+    d.set("water_selection", "cold");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject") != (), "a reject event is published");
     expect_eq(d.script_error(), ());

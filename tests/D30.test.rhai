@@ -40,19 +40,19 @@ fn last(d) { let s = d.sent(); hex_encode_upper(s[s.len() - 1]) }
 fn test_sample_eb_starting() {
     let d = device();
     d.feed(sample_eb_starting());
-    expect_props(d, #{ initial_time: "194", remaining_time: "194", delay_start_time: "0", status: "ready", process: "none", course: "heavy", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "true", delay_start: "false", night_dry: "true", rinse_refill: "false", door: "true", child_lock: "false" });
+    expect_props(d, #{ initial_time: "194", remaining_time: "194", delay_start_time: "0", status: "ready", process: "none", course: "heavy_intensive", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "true", delay_start: "false", night_dry: "true", rinse_refill: "false", door: "true", child_lock: "false" });
 }
 
 fn test_sample_eb_running_washing() {
     let d = device();
     d.feed(sample_eb_running_washing());
-    expect_props(d, #{ initial_time: "194", remaining_time: "194", delay_start_time: "0", status: "running", process: "washing", course: "heavy", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "true", delay_start: "false", night_dry: "true", rinse_refill: "false", door: "false", child_lock: "false" });
+    expect_props(d, #{ initial_time: "194", remaining_time: "194", delay_start_time: "0", status: "running", process: "washing", course: "heavy_intensive", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "true", delay_start: "false", night_dry: "true", rinse_refill: "false", door: "false", child_lock: "false" });
 }
 
 fn test_sample_ec_normal_energy_saver() {
     let d = device();
     d.feed(sample_ec_normal_energy_saver());
-    expect_props(d, #{ initial_time: "170", remaining_time: "170", delay_start_time: "0", status: "running", process: "washing", course: "normal", energy_saver: "true", half_load: "false", extra_dry: "false", high_temp: "false", dual_zone: "false", delay_start: "false", night_dry: "false", rinse_refill: "false", door: "false", child_lock: "false" });
+    expect_props(d, #{ initial_time: "170", remaining_time: "170", delay_start_time: "0", status: "running", process: "washing", course: "normal_eco", energy_saver: "true", half_load: "false", extra_dry: "false", high_temp: "false", dual_zone: "false", delay_start: "false", night_dry: "false", rinse_refill: "false", door: "false", child_lock: "false" });
 }
 
 fn test_sample_ec_off() {
@@ -82,19 +82,19 @@ fn test_sample_ec_complete_complete() {
 fn test_sample_ec_running_rinsing() {
     let d = device();
     d.feed(sample_ec_running_rinsing());
-    expect_props(d, #{ initial_time: "194", remaining_time: "92", delay_start_time: "0", status: "running", process: "rinsing", course: "heavy", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "true", delay_start: "false", night_dry: "true", rinse_refill: "false", door: "false", child_lock: "false" });
+    expect_props(d, #{ initial_time: "194", remaining_time: "92", delay_start_time: "0", status: "running", process: "rinsing", course: "heavy_intensive", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "true", delay_start: "false", night_dry: "true", rinse_refill: "false", door: "false", child_lock: "false" });
 }
 
 fn test_sample_ec_running_drying() {
     let d = device();
     d.feed(sample_ec_running_drying());
-    expect_props(d, #{ initial_time: "194", remaining_time: "33", delay_start_time: "0", status: "running", process: "drying", course: "heavy", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "true", delay_start: "false", night_dry: "true", rinse_refill: "true", door: "false", child_lock: "false" });
+    expect_props(d, #{ initial_time: "194", remaining_time: "33", delay_start_time: "0", status: "running", process: "drying", course: "heavy_intensive", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "true", delay_start: "false", night_dry: "true", rinse_refill: "true", door: "false", child_lock: "false" });
 }
 
 fn test_sample_ec_night_dry() {
     let d = device();
     d.feed(sample_ec_night_dry());
-    expect_props(d, #{ initial_time: "194", remaining_time: "1", delay_start_time: "0", status: "running", process: "night_dry", course: "heavy", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "false", dual_zone: "false", delay_start: "false", night_dry: "true", rinse_refill: "true", door: "false", child_lock: "false" });
+    expect_props(d, #{ initial_time: "194", remaining_time: "1", delay_start_time: "0", status: "running", process: "night_dry", course: "heavy_intensive", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "false", dual_zone: "false", delay_start: "false", night_dry: "true", rinse_refill: "true", door: "false", child_lock: "false" });
 }
 
 fn test_sample_ec_half_load() {
@@ -124,19 +124,19 @@ fn test_sample_ec_delicate_night_dry() {
 fn test_sample_ec_normal_high_temp_selecting() {
     let d = device();
     d.feed(sample_ec_normal_high_temp_selecting());
-    expect_props(d, #{ initial_time: "170", remaining_time: "170", delay_start_time: "0", status: "ready", process: "none", course: "normal", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "false", delay_start: "false", night_dry: "false", rinse_refill: "false", door: "true", child_lock: "false" });
+    expect_props(d, #{ initial_time: "170", remaining_time: "170", delay_start_time: "0", status: "ready", process: "none", course: "normal_eco", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "false", delay_start: "false", night_dry: "false", rinse_refill: "false", door: "true", child_lock: "false" });
 }
 
 fn test_sample_ec_normal_paused() {
     let d = device();
     d.feed(sample_ec_normal_paused());
-    expect_props(d, #{ initial_time: "170", remaining_time: "170", delay_start_time: "0", status: "paused", process: "washing", course: "normal", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "false", delay_start: "false", night_dry: "false", rinse_refill: "false", door: "true", child_lock: "false" });
+    expect_props(d, #{ initial_time: "170", remaining_time: "170", delay_start_time: "0", status: "paused", process: "washing", course: "normal_eco", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "false", delay_start: "false", night_dry: "false", rinse_refill: "false", door: "true", child_lock: "false" });
 }
 
 fn test_sample_ec_normal_resumed() {
     let d = device();
     d.feed(sample_ec_normal_resumed());
-    expect_props(d, #{ initial_time: "170", remaining_time: "170", delay_start_time: "0", status: "running", process: "washing", course: "normal", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "false", delay_start: "false", night_dry: "false", rinse_refill: "false", door: "false", child_lock: "false" });
+    expect_props(d, #{ initial_time: "170", remaining_time: "170", delay_start_time: "0", status: "running", process: "washing", course: "normal_eco", energy_saver: "false", half_load: "false", extra_dry: "false", high_temp: "true", dual_zone: "false", delay_start: "false", night_dry: "false", rinse_refill: "false", door: "false", child_lock: "false" });
 }
 
 fn test_sample_ec_malformed_long() {

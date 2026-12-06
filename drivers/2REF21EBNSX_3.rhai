@@ -37,7 +37,7 @@ fn descriptor(ctx) {
         available: #{ type: "binary", role: "available" },
         fridge_setpoint: f::setpoint("C", 1, 7, 33, 43, "Fridge temperature"),
         freezer_setpoint: f::setpoint("C", -23, -15, -7, 5, "Freezer temperature"),
-        express_mode: #{ type: "binary", rw: true, label: "Express freeze" },
+        express_freeze: #{ type: "binary", rw: true, label: "Express freeze" },
         smart_care: #{ type: "binary", rw: true, label: "Smart Care+" },
         fridge_door: #{ type: "binary", class: "door", label: "Fridge door open" },
         freezer_door: #{ type: "binary", class: "door", label: "Freezer door open" },
@@ -81,7 +81,7 @@ fn record(ctx, s) {
     il::publish_property(ctx, "available", "true");
     il::publish_property(ctx, "fridge_setpoint", s[1].to_string());
     il::publish_property(ctx, "freezer_setpoint", f::freezer_temp("C", s[2]).to_string());
-    il::publish_property(ctx, "express_mode", f::express_freeze(s));
+    il::publish_property(ctx, "express_freeze", f::express_freeze(s));
     il::publish_property(ctx, "smart_care", c::on_off(s[17]));
     if s[7] != 1 {
         il::publish_property(ctx, "fridge_door", "false");
@@ -102,7 +102,7 @@ fn on_set_property(ctx, prop, value) {
     switch prop {
         "fridge_setpoint" => write(ctx, 1, c::to_number(value).to_int(), true),
         "freezer_setpoint" => write(ctx, 2, f::freezer_temp("C", c::to_number(value).to_int()), true),
-        "express_mode" => write(ctx, 3, if c::to_bool(value) { 2 } else { 1 }, false),
+        "express_freeze" => write(ctx, 3, if c::to_bool(value) { 2 } else { 1 }, false),
         "smart_care" => {
             let on = c::to_bool(value);
             write(ctx, 17, if on { 1 } else { 0 }, false);

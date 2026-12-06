@@ -121,7 +121,6 @@ fn name_of(ctx, prop) {
     if !three_compartment(ctx) { return prop; }
     switch prop {
         "left_compartment" => "top_compartment",
-        "one_touch_filter" => "one_touch_deodorize",
         _ => prop
     }
 }
@@ -133,7 +132,7 @@ fn descriptor(ctx) {
         right_compartment: #{ type: "select", rw: true, options: t::options(left_modes()), label: "Right compartment mode" },
         middle_compartment: #{ type: "select", rw: true, options: t::options(middle_modes()), label: "Middle compartment mode" },
         bottom_compartment: #{ type: "select", rw: true, options: t::options(bottom_modes()), label: "Bottom compartment mode" },
-        one_touch_filter: #{ type: "binary", rw: true, label: "One-touch deodorize" },
+        one_touch_deodorize: #{ type: "binary", rw: true, label: "One-touch deodorize" },
         door: #{ type: "binary", class: "door", label: "Any door open" },
         energy: #{ type: "number", class: "energy", series: "counter", unit: "Wh", label: "Energy" }
     };
@@ -193,7 +192,7 @@ fn record(ctx, r) {
     if !three_compartment(ctx) { mode(ctx, "right_compartment", left_modes(), r[2]); }
     mode(ctx, "middle_compartment", modes(ctx, "middle"), r[3]);
     mode(ctx, "bottom_compartment", modes(ctx, "bottom"), r[4]);
-    il::publish_property(ctx, name_of(ctx, "one_touch_filter"), c::on_off(r[6]));
+    il::publish_property(ctx, name_of(ctx, "one_touch_deodorize"), c::on_off(r[6]));
     il::publish_property(ctx, "door", c::on_off(r[8]));
     if three_compartment(ctx) {
         if r[38] <= 1 { il::publish_property(ctx, "button_sound", c::on_off(r[38])); }
@@ -246,7 +245,7 @@ fn set_property(ctx, prop, value) {
         "right_compartment" => set_compartment(ctx, prop, left_modes(), 2, value),
         "middle_compartment" => set_compartment(ctx, prop, middle_modes(), 3, value),
         "bottom_compartment" => set_compartment(ctx, prop, bottom_modes(), 4, value),
-        "one_touch_filter" => write_field(ctx, 6, if c::to_bool(value) { 1 } else { 0 }),
+        "one_touch_deodorize" => write_field(ctx, 6, if c::to_bool(value) { 1 } else { 0 }),
         _ => { c::reject(ctx, prop, "unknown or read-only property"); }
     }
 }

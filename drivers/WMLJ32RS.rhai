@@ -128,7 +128,7 @@ fn startable() {
 }
 
 fn labels() {
-    #{ oven: "Oven", oven_state: "Oven state", cook_mode: "Cook mode",
+    #{ oven: "Oven", oven_status: "Oven status", cook_mode: "Cook mode",
        target_temperature: "Target temperature", remaining_time: "Remaining time",
        target_time: "Target time", preheat_phase: "Preheat phase", standby: "Standby",
        remote_control: "Remote control", energy: "Cook energy (this session)",
@@ -142,7 +142,7 @@ fn descriptor(ctx) {
     let l = labels();
     let props = #{
         available: #{ type: "binary", role: "available" },
-        oven_state: #{ type: "text", label: l.oven_state },
+        oven_status: #{ type: "text", label: l.oven_status },
         cook_mode: #{ type: "text", label: l.cook_mode },
         target_temperature: #{ type: "number", class: "temperature", unit: "°C", label: l.target_temperature },
         remaining_time: #{ type: "number", class: "duration", unit: "s", label: l.remaining_time },
@@ -250,7 +250,7 @@ fn on_data(ctx, data) {
     let r = body.extract(off, rec_len());
     ctx.state_set("settings", r[37]);
     il::publish_property(ctx, "available", "true");
-    pubp(ctx, "oven_state", name(state_names(), r[0]));
+    pubp(ctx, "oven_status", name(state_names(), r[0]));
     pubp(ctx, "standby", name(standby_names(), r[3] & 0x01));
     pubp(ctx, "remote_control", c::bit(r[3], 0x04));
     pubp(ctx, "cook_mode", name(mode_names(), r[5]));

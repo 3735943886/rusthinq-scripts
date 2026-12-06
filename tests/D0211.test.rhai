@@ -39,7 +39,7 @@ fn test_idle_eco() {
 fn test_running_dry_steam() {
     let d = device();
     d.feed(running_dry_steam());
-    expect_props(d, #{ initial_time: "251", remaining_time: "91", status: "running", process: "drying", course: "intensive", delay_start: "false", energy_saver: "false", extra_dry: "false", high_temp: "false", dual_zone: "false", half_load: "false", steam: "true", child_lock: "false", door: "false", rinse_refill: "false", salt_refill: "false" });
+    expect_props(d, #{ initial_time: "251", remaining_time: "91", status: "running", process: "drying", course: "heavy_intensive", delay_start: "false", energy_saver: "false", extra_dry: "false", high_temp: "false", dual_zone: "false", half_load: "false", steam: "true", child_lock: "false", door: "false", rinse_refill: "false", salt_refill: "false" });
 }
 
 fn test_completing_options_cleared() {
@@ -57,7 +57,7 @@ fn test_end() {
 fn test_running_intensive_no_options() {
     let d = device();
     d.feed(running_intensive_no_options());
-    expect_props(d, #{ initial_time: "185", remaining_time: "185", status: "running", process: "washing", course: "intensive", delay_start: "false", energy_saver: "false", extra_dry: "false", high_temp: "false", dual_zone: "false", half_load: "false", steam: "false", child_lock: "false", door: "false", rinse_refill: "false", salt_refill: "false" });
+    expect_props(d, #{ initial_time: "185", remaining_time: "185", status: "running", process: "washing", course: "heavy_intensive", delay_start: "false", energy_saver: "false", extra_dry: "false", high_temp: "false", dual_zone: "false", half_load: "false", steam: "false", child_lock: "false", door: "false", rinse_refill: "false", salt_refill: "false" });
 }
 
 fn test_running_dual_zone() {
@@ -75,7 +75,7 @@ fn test_running_salt() {
 fn test_running_eco_extra_dry() {
     let d = device();
     d.feed(running_eco_extra_dry());
-    expect_props(d, #{ initial_time: "213", remaining_time: "213", status: "running", process: "washing", course: "eco", delay_start: "false", energy_saver: "false", extra_dry: "true", high_temp: "false", dual_zone: "false", half_load: "false", steam: "false", child_lock: "false", door: "false", rinse_refill: "false", salt_refill: "false" });
+    expect_props(d, #{ initial_time: "213", remaining_time: "213", status: "running", process: "washing", course: "normal_eco", delay_start: "false", energy_saver: "false", extra_dry: "true", high_temp: "false", dual_zone: "false", half_load: "false", steam: "false", child_lock: "false", door: "false", rinse_refill: "false", salt_refill: "false" });
 }
 
 fn test_running_auto_high_temp_half_load() {
@@ -87,7 +87,7 @@ fn test_running_auto_high_temp_half_load() {
 fn test_countdown_delay_start() {
     let d = device();
     d.feed(countdown_delay_start());
-    expect_props(d, #{ initial_time: "233", remaining_time: "233", status: "running", process: "reserved", course: "eco", delay_start: "true", energy_saver: "false", extra_dry: "false", high_temp: "false", dual_zone: "true", half_load: "false", steam: "false", child_lock: "false", door: "false", rinse_refill: "false", salt_refill: "false" });
+    expect_props(d, #{ initial_time: "233", remaining_time: "233", status: "running", process: "reserved", course: "normal_eco", delay_start: "true", energy_saver: "false", extra_dry: "false", high_temp: "false", dual_zone: "true", half_load: "false", steam: "false", child_lock: "false", door: "false", rinse_refill: "false", salt_refill: "false" });
 }
 
 fn test_idle_high_temp() {
@@ -111,7 +111,7 @@ fn test_idle_half_load_extra_dry() {
 fn test_running_rinse_refill() {
     let d = device();
     d.feed(running_rinse_refill());
-    expect_props(d, #{ initial_time: "233", remaining_time: "56", status: "running", process: "drying", course: "eco", delay_start: "false", energy_saver: "false", extra_dry: "false", high_temp: "false", dual_zone: "true", half_load: "false", steam: "false", child_lock: "false", door: "true", rinse_refill: "true", salt_refill: "false" });
+    expect_props(d, #{ initial_time: "233", remaining_time: "56", status: "running", process: "drying", course: "normal_eco", delay_start: "false", energy_saver: "false", extra_dry: "false", high_temp: "false", dual_zone: "true", half_load: "false", steam: "false", child_lock: "false", door: "true", rinse_refill: "true", salt_refill: "false" });
 }
 
 fn test_transition() {

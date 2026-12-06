@@ -23,7 +23,7 @@ fn test_the_captured_state_becomes_il_properties() {
         available: "true", power: "false", mode: "cool", fan: "high", temperature: "26",
         target: "24", humidity: "81", action: "off", swing_vertical: "false",
         swing_horizontal: "false", comfort_saving: "false", wind_mode: "off",
-        auto_dry: "60min", auto_dry_remaining: "30", sleep_timer: "0", display: "100%",
+        auto_dry: "60min", auto_dry_remaining: "30", sleep_timer: "0", display: "100",
         power_draw: "0", filter_remaining: "32", filter_used: "1637", filter_life: "2400",
         error: "0"
     });
@@ -97,7 +97,7 @@ fn test_switches_and_selects_write_their_own_tag_alone() {
     d.set("swing_horizontal", "on");
     d.set("comfort_saving", "true");
     d.set("auto_dry", "smart");
-    d.set("display", "50%");
+    d.set("display", "50");
     d.set("sleep_timer", "30");
     expect_eq(t::sent_since(d, n), [
         [[0x205, 1]], [[0x206, 1]], [[0x23f, 1]], [[0x20e, 255]], [[0x21f, 150]], [[0x21a, 30]],
@@ -249,7 +249,7 @@ fn test_reconnect_restores_availability_without_a_state_frame() {
 fn test_the_dust_readings_and_air_purify_are_published() {
     let d = running();
     d.feed(t::notify([[0x333, 3], [0x334, 5], [0x335, 8], [0x20f, 1]]));
-    expect_props(d, #{ pm1: "3", "pm2.5": "5", pm10: "8", air_purify: "true" });
+    expect_props(d, #{ pm1: "3", "pm25": "5", pm10: "8", air_purify: "true" });
     d.feed(t::notify([[0x20f, 0]]));
     expect_eq(d.property("air_purify"), "false");
 }

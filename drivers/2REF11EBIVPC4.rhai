@@ -18,7 +18,7 @@ fn descriptor(ctx) {
     let props = f::props("C");
     props += #{
         express_freeze: #{ type: "binary", rw: true, label: "Express freeze" },
-        shabbat_mode: #{ type: "binary", rw: true, label: "Shabbat mode" }
+        sabbath_mode: #{ type: "binary", rw: true, label: "Shabbat mode" }
     };
     json_stringify(#{ il: 0, kind: "fridge", label: "Refrigerator", vendor: "LG",
                       model: ctx.model_id(), props: props })
@@ -38,14 +38,14 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "fridge_setpoint", half(13 - s[1]));
     il::publish_property(ctx, "freezer_setpoint", half(-(s[2] + 29)));
     il::publish_property(ctx, "express_freeze", f::express_freeze(s));
-    il::publish_property(ctx, "shabbat_mode", c::on_off(s[14]));
+    il::publish_property(ctx, "sabbath_mode", c::on_off(s[14]));
 }
 
 fn set_property(ctx, prop, value) {
     let base = if prop.ends_with("_setpoint") { f::with_unit(ctx, f::app(118)) } else { f::app(118) };
     if f::set(ctx, base, prop, value) { return; }
     switch prop {
-        "shabbat_mode" => f::write(ctx, base, 14, if c::to_bool(value) { 1 } else { 0 }),
+        "sabbath_mode" => f::write(ctx, base, 14, if c::to_bool(value) { 1 } else { 0 }),
         _ => c::reject(ctx, prop, "unknown or read-only property")
     }
 }
