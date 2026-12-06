@@ -17,37 +17,37 @@ fn last(d) { let s = d.sent(); hex_encode_upper(s[s.len() - 1]) }
 fn test_frame_fridge_38() {
     let d = device();
     d.feed(frame_fridge_38());
-    expect_props(d, #{ fridge_setpoint: "38", freezer_setpoint: "0", door: "false", ice_plus: "false", sabbath_mode: "false", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
+    expect_props(d, #{ fridge_setpoint: "38", freezer_setpoint: "0", door: "false", express_freeze: "false", sabbath_mode: "false", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
 }
 
 fn test_frame_freezer_1() {
     let d = device();
     d.feed(frame_freezer_1());
-    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "1", door: "false", ice_plus: "false", sabbath_mode: "false", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
+    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "1", door: "false", express_freeze: "false", sabbath_mode: "false", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
 }
 
 fn test_frame_ice_plus_on() {
     let d = device();
     d.feed(frame_ice_plus_on());
-    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "0", door: "false", ice_plus: "true", sabbath_mode: "false", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
+    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "0", door: "false", express_freeze: "true", sabbath_mode: "false", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
 }
 
 fn test_frame_door_open() {
     let d = device();
     d.feed(frame_door_open());
-    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "0", door: "true", ice_plus: "false", sabbath_mode: "false", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
+    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "0", door: "true", express_freeze: "false", sabbath_mode: "false", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
 }
 
 fn test_frame_smart_learner_on() {
     let d = device();
     d.feed(frame_smart_learner_on());
-    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "0", door: "false", ice_plus: "false", sabbath_mode: "false", smart_learner: "true", fresh_air_filter: "100", water_filter: "100" });
+    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "0", door: "false", express_freeze: "false", sabbath_mode: "false", smart_learner: "true", fresh_air_filter: "100", water_filter: "100" });
 }
 
 fn test_frame_sabbath_on() {
     let d = device();
     d.feed(frame_sabbath_on());
-    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "0", door: "false", ice_plus: "false", sabbath_mode: "true", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
+    expect_props(d, #{ fridge_setpoint: "37", freezer_setpoint: "0", door: "false", express_freeze: "false", sabbath_mode: "true", smart_learner: "false", fresh_air_filter: "100", water_filter: "100" });
 }
 
 fn test_frame_usage_gallon() {
@@ -70,8 +70,8 @@ fn test_writes_match_upstream() {
     for w in [
         ["fridge_setpoint", "38", "AA7CF017FF06FFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFA5BB"],
         ["freezer_setpoint", "1", "AA7CF017FFFF05FFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBABB"],
-        ["ice_plus", "true", "AA7CF017FFFFFF02FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBEBB"],
-        ["ice_plus", "false", "AA7CF017FFFFFF01FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFBB"],
+        ["express_freeze", "true", "AA7CF017FFFFFF02FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBEBB"],
+        ["express_freeze", "false", "AA7CF017FFFFFF01FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFBB"],
         ["smart_learner", "true", "AA7CF017FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF01FFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFBB"],
         ["smart_learner", "false", "AA7CF017FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBCBB"],
         ["sabbath_mode", "true", "AA7CF017FFFFFFFFFFFFFFFFFFFFFFFFFFFF01FFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFBB"],

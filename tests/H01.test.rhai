@@ -38,7 +38,7 @@ fn test_the_descriptor() {
     expect_eq(desc.props.cool_dry.rw, true);
     expect_eq(desc.props.cool_dry.category, "config");
     expect_eq(desc.props.steam.rw, ());
-    expect_eq(desc.props.target_course.options, ["자동", "강력", "표준", "통살균", "건조단독", "야간조용"]);
+    expect_eq(desc.props.target_course.options, ["auto", "heavy_intensive", "normal_eco", "machine_clean", "dry_only", "silent_night"]);
     expect_eq(hex_encode_upper(d.sent()[0]), "AA0EF0ED1211010000010400EBBB");
     expect_eq(d.script_error(), ());
 }
@@ -67,23 +67,23 @@ fn test_start_course_needs_a_target() {
 fn test_start_course() {
     let d = device();
     d.start();
-    d.set("target_course", "표준");
-    expect_eq(d.property("target_course"), "표준");
+    d.set("target_course", "normal_eco");
+    expect_eq(d.property("target_course"), "normal_eco");
     d.set("start_course", "");
     expect_eq(hex_encode(d.sent()[1]), "aa0df02610050000000000b7bb");
     // An unknown course is refused by the descriptor.
     let n = d.sent().len();
     d.set("target_course", "다운로드");
-    expect_eq(d.property("target_course"), "표준");
+    expect_eq(d.property("target_course"), "normal_eco");
     expect_eq(d.sent().len(), n);
 }
 
 fn test_a_reload_keeps_the_target_course() {
     let d = device();
     d.start();
-    d.set("target_course", "강력");
+    d.set("target_course", "heavy_intensive");
     d.start();
-    expect_eq(d.property("target_course"), "강력");
+    expect_eq(d.property("target_course"), "heavy_intensive");
 }
 
 // "the ack frame is accepted and publishes nothing"

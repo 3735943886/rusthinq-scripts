@@ -62,7 +62,7 @@ fn test_the_captured_state_becomes_il_properties() {
         available: "true", power: "true", mode: "cool", fan: "auto", temperature: "29",
         target: "18", action: "cooling", swing_vertical: "true", swing_horizontal: "false",
         vane_position: "4", humidity: "47", power_draw: "177", odu_power: "3469",
-        auto_dry: "60min", auto_dry_remaining: "10", display: "50%", comfort_saving: "false",
+        auto_dry: "60min", auto_dry_remaining: "10", display: "50", comfort_saving: "false",
         wind_mode: "off", filter_remaining: "2", filter_used: "2353", filter_life: "2400",
         preset: "none"
     });
@@ -252,7 +252,7 @@ fn test_the_model_settings_write_the_ts_drivers_frames() {
     d.set("sleep_timer", "30");
     d.set("sleep_timer", "420");
     d.set("auto_dry", "smart");
-    d.set("display", "50%");
+    d.set("display", "50");
     d.set("comfort_saving", "true");
     expect_eq(sent_hex(d, n), [
         "010104000000650201010aa400a440f540f581f5c0850e",

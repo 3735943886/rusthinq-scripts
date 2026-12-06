@@ -36,16 +36,16 @@ import "table_common" as t;
 import "il_common" as il;
 
 fn states() {
-    #{ "0": "Off", "1": "Ready", "2": "Running", "3": "Pause", "4": "Standby", "5": "End" }
+    #{ "0": "off", "1": "ready", "2": "running", "3": "paused", "4": "standby", "5": "finished" }
 }
 fn processes() {
-    #{ "0": "Idle", "1": "Delayed Start", "2": "Washing", "3": "Rinsing", "4": "Drying",
-       "5": "End", "6": "Night Dry", "99": "Cancel" }
+    #{ "0": "none", "1": "reserved", "2": "washing", "3": "rinsing", "4": "drying",
+       "5": "finished", "6": "night_dry", "99": "cancelled" }
 }
 fn courses() {
-    #{ "0": "NONE", "1": "AUTO", "2": "HEAVY-INTENSIVE", "3": "DELICATE", "4": "TURBO",
-       "5": "NORMAL-ECO", "6": "RINSE", "7": "REFRESH", "8": "EXPRESS",
-       "9": "MACHINE_CLEAN", "10": "SHORT_MODE", "11": "DOWNLOAD_CYCLE" }
+    #{ "0": "off", "1": "auto", "2": "heavy_intensive", "3": "delicate", "4": "turbo",
+       "5": "normal_eco", "6": "rinse", "7": "refresh", "8": "express",
+       "9": "machine_clean", "10": "short_mode", "11": "download_cycle" }
 }
 
 fn descriptor(ctx) {
@@ -115,7 +115,7 @@ fn record(ctx, r) {
     publish_enum(ctx, "process", processes(), b[1]);
     il::publish_property(ctx, "power", if state != 0 && state != 4 { "true" } else { "false" });
     let running = state == 2;
-    if running { publish_enum(ctx, "course", courses(), b[5]); } else { il::publish_property(ctx, "course", "NONE"); }
+    if running { publish_enum(ctx, "course", courses(), b[5]); } else { il::publish_property(ctx, "course", "off"); }
     il::publish_property(ctx, "extra_dry", if running { c::bit(b[12], 0x04) } else { "false" });
     il::publish_property(ctx, "high_temp", if running { c::bit(b[12], 0x08) } else { "false" });
     il::publish_property(ctx, "child_lock", c::bit(b[11], 0x01));

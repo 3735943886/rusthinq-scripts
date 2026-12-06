@@ -40,7 +40,7 @@ fn test_the_live_eb_becomes_il_properties() {
         right_compartment: "맛지킴 김치 (약)",
         middle_compartment: "맛지킴 김치 (중)",
         bottom_compartment: "야채·과일 (약)",
-        one_touch_filter: "false",
+        one_touch_deodorize: "false",
         door: "false"
     });
     expect_eq(d.script_error(), ());
@@ -70,7 +70,7 @@ fn test_a_constructed_ec_uses_the_second_record() {
     expect_props(d, #{
         left_compartment: "냉동",
         middle_compartment: "꺼짐",
-        one_touch_filter: "true",
+        one_touch_deodorize: "true",
         door: "true"
     });
     expect_eq(d.script_error(), ());
@@ -113,9 +113,9 @@ fn test_a_middle_compartment_write() {
 
 fn test_the_deodorize_write() {
     let d = device();
-    d.set("one_touch_filter", "true");
+    d.set("one_touch_deodorize", "true");
     expect_eq(a::inner_hex(d, 0), "f0e5000201ff0100060001");
-    d.set("one_touch_filter", "false");
+    d.set("one_touch_deodorize", "false");
     expect_eq(a::inner_hex(d, 1), "f0e5000201ff0100060000");
 }
 

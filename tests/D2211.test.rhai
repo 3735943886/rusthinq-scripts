@@ -9,5 +9,5 @@ fn running_intensive_no_options() { "AA3A32EC00180100000305020003050000720002040
 fn test_decodes_as_d0211() {
     let d = device();
     d.feed(running_intensive_no_options());
-    expect_props(d, #{ initial_time: "185", remaining_time: "185", status: "running", process: "washing", course: "intensive", door: "false" });
+    expect_props(d, #{ initial_time: "185", remaining_time: "185", status: "running", process: "washing", course: "heavy_intensive", door: "false" });
 }

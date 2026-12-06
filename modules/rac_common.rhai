@@ -64,8 +64,8 @@ fn masks_reports() { true }
 
 fn swings() { #{ "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "100": "on", "0": "off" } }
 fn swing_options() { ["1", "2", "3", "4", "5", "6", "on", "off"] }
-fn swings_h() { #{ "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "13": "1-3", "35": "3-5", "100": "on", "0": "off" } }
-fn swing_h_options() { ["1", "2", "3", "4", "5", "1-3", "3-5", "on", "off"] }
+fn swings_h() { #{ "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "13": "1_3", "35": "3_5", "100": "on", "0": "off" } }
+fn swing_h_options() { ["1", "2", "3", "4", "5", "1_3", "3_5", "on", "off"] }
 
 // Hardware revisions upstream verified to report and accept 0x21f: EEPROM checksum -> the value
 // that means on (the other one is off).

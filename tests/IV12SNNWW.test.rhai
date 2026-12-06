@@ -30,12 +30,12 @@ fn last_value(d) {
 fn test_official_state_wording() {
     let d = device();
     d.feed(state_frame());
-    expect_eq(d.property("state"), "returning_to_dock");
+    expect_eq(d.property("status"), "returning_to_dock");
     expect_eq(d.property("state_raw"), "HOMING");
     d.feed(mon_state("STATION_DRY"));
-    expect_eq(d.property("state"), "mop_drying");
+    expect_eq(d.property("status"), "mop_drying");
     d.feed(mon_state("CLEAN_ZIGZAG"));
-    expect_eq(d.property("state"), "quick_cleaning");
+    expect_eq(d.property("status"), "quick_cleaning");
 }
 
 fn test_battery_delta() {
@@ -103,7 +103,7 @@ fn test_settings_use_official_wire_shapes() {
     d.set("water_supply", "normal"); expect_eq(last_value(d).WATER_SUPPLY_LEVEL, "WATER_SUPPLY_LOW1");
     d.set("volume", "mute"); expect_eq(last_value(d).VOLUME_LEVEL, "VOLUME_MUTE");
     d.set("clean_type", "mop"); expect_eq(last_value(d).CLEAN_TYPE, "MOP");
-    d.set("clean_distance", "deep+"); expect_eq(last_value(d).ZZ_DIST, "DEEPSLOW");
+    d.set("clean_distance", "deep_plus"); expect_eq(last_value(d).ZZ_DIST, "DEEPSLOW");
     d.set("reclean_mode", "false"); expect_eq(json_parse(last_value(d)).TOGGLE_RECLEAN, "false");
     d.set("light_mode", "true"); expect_eq(json_parse(last_value(d)).LIGHT, "true");
 }
@@ -146,7 +146,7 @@ fn test_reload_republishes_kept_values() {
     d.feed(state_frame());
     let battery = d.property("battery");
     d.start();
-    expect_eq(d.property("state"), "returning_to_dock");
+    expect_eq(d.property("status"), "returning_to_dock");
     expect_eq(d.property("battery"), battery);
     expect_eq(d.clips().len(), 0);
 }

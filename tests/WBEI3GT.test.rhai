@@ -16,7 +16,7 @@ fn test_the_live_idle_frame_becomes_il_properties() {
     expect_props(d, #{
         available: "true",
         cooking: "false",
-        flex_mode: "OFF",
+        flex_mode: "off",
         remote_start: "false",
         drawer_power_level: "0",
         lf: "false", lf_state: "INIT", lf_power_level: "0",
@@ -48,7 +48,7 @@ fn test_a_constructed_lit_burner_frame() {
     d.feed(a::framed(hex_decode("42eb030101091e01000000050000000000000000000000000000000000000000000000000000000002030000000000000000")));
     expect_props(d, #{
         cooking: "true",
-        flex_mode: "LEFT_FLEX",
+        flex_mode: "left_flex",
         remote_start: "true",
         lf: "true",
         lf_state: "COOKING_IN_PROGRESS",
@@ -80,7 +80,7 @@ fn test_a_constructed_ec_uses_the_second_record() {
 fn test_writes_are_rejected_and_nothing_is_sent() {
     let d = device();
     d.start();
-    d.set("flex_mode", "LEFT_FLEX");
+    d.set("flex_mode", "left_flex");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject") != (), "a reject event is published");
     expect_eq(d.script_error(), ());

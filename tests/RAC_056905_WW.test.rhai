@@ -90,7 +90,7 @@ fn test_the_capabilities_decide_the_optional_features() {
     }
     expect(!props.contains("air_purify"), "air_purify off (0x2cc bit 0x1 unset)");
     expect_eq(props.swing_vertical.options, ["1", "2", "3", "4", "5", "6", "on", "off"]);
-    expect_eq(props.swing_horizontal.options, ["1", "2", "3", "4", "5", "1-3", "3-5", "on", "off"]);
+    expect_eq(props.swing_horizontal.options, ["1", "2", "3", "4", "5", "1_3", "3_5", "on", "off"]);
     expect_eq(props.mode.options, ["cool", "dry", "fan_only", "heat", "auto"]);
     expect_eq(props.fan.options, ["auto", "very_low", "low", "medium", "high", "very_high"]);
     expect_eq(props.target.min, 18);
@@ -327,7 +327,7 @@ fn test_t1_writes_use_the_set_envelope() {
     d.set("target", "21");
     d.set("fan", "high");
     d.set("swing_vertical", "on");
-    d.set("swing_horizontal", "1-3");
+    d.set("swing_horizontal", "1_3");
     d.set("jet", "true");
     d.set("air_purify", "false");
     expect_eq(t1_sent(d).extract(1), [

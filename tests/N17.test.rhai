@@ -37,73 +37,73 @@ fn test_statistics_two_wh() {
 fn test_ec_real_running() {
     let d = device();
     d.feed(ec_real_running());
-    expect_props(d, #{ status: "running", process: "washing", course: "auto", initial_time: "153", remaining_time: "62", delay_start_time: "0", door: "false", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "running", process: "washing", course: "auto", initial_time: "153", remaining_time: "62", delay_start_time: "0", door: "false", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_ec_real_drying_door_open() {
     let d = device();
     d.feed(ec_real_drying_door_open());
-    expect_props(d, #{ status: "running", process: "drying", course: "auto", initial_time: "153", remaining_time: "25", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "running", process: "drying", course: "auto", initial_time: "153", remaining_time: "25", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_ec_real_complete() {
     let d = device();
     d.feed(ec_real_complete());
-    expect_props(d, #{ status: "finished", process: "finished", course: "auto", initial_time: "153", remaining_time: "1", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "finished", process: "finished", course: "auto", initial_time: "153", remaining_time: "1", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_ec_real_turbo_extra_dry() {
     let d = device();
     d.feed(ec_real_turbo_extra_dry());
-    expect_props(d, #{ status: "running", process: "washing", course: "turbo", initial_time: "149", remaining_time: "149", delay_start_time: "0", door: "false", extra_dry: "true", high_temp: "false", steam: "false", remote_start: "true", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "running", process: "washing", course: "turbo", initial_time: "149", remaining_time: "149", delay_start_time: "0", door: "false", extra_dry: "true", high_temp: "false", steam: "false", remote_start: "true", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_ec_real_heavy_high_temp() {
     let d = device();
     d.feed(ec_real_heavy_high_temp());
-    expect_props(d, #{ status: "running", process: "washing", course: "heavy", initial_time: "216", remaining_time: "216", delay_start_time: "0", door: "false", extra_dry: "false", high_temp: "true", steam: "false", remote_start: "true", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "running", process: "washing", course: "heavy_intensive", initial_time: "216", remaining_time: "216", delay_start_time: "0", door: "false", extra_dry: "false", high_temp: "true", steam: "false", remote_start: "true", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_ec_real_delayed_start() {
     let d = device();
     d.feed(ec_real_delayed_start());
-    expect_props(d, #{ status: "running", process: "reserved", course: "normal", initial_time: "148", remaining_time: "148", delay_start_time: "660", door: "false", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "running", process: "reserved", course: "normal_eco", initial_time: "148", remaining_time: "148", delay_start_time: "660", door: "false", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_ec_real_normal_steam() {
     let d = device();
     d.feed(ec_real_normal_steam());
-    expect_props(d, #{ status: "running", process: "washing", course: "normal", initial_time: "223", remaining_time: "223", delay_start_time: "0", door: "false", extra_dry: "false", high_temp: "false", steam: "true", remote_start: "true", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "running", process: "washing", course: "normal_eco", initial_time: "223", remaining_time: "223", delay_start_time: "0", door: "false", extra_dry: "false", high_temp: "false", steam: "true", remote_start: "true", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_ec_real_download_tub_clean() {
     let d = device();
     d.feed(ec_real_download_tub_clean());
-    expect_props(d, #{ status: "running", process: "reserved", course: "tub_clean", initial_time: "60", remaining_time: "60", delay_start_time: "59", door: "false", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "true", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "running", process: "reserved", course: "tub_clean", initial_time: "60", remaining_time: "60", delay_start_time: "59", door: "false", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "true", rinse_level: "2", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_ec_settings_chime_on() {
     let d = device();
     d.feed(ec_settings_chime_on());
-    expect_props(d, #{ status: "ready", process: "none", course: "normal", initial_time: "148", remaining_time: "148", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "0", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "ready", process: "none", course: "normal_eco", initial_time: "148", remaining_time: "148", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "0", chime_sound: "true", end_of_cycle_tone: "true", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_ec_settings_tub_only() {
     let d = device();
     d.feed(ec_settings_tub_only());
-    expect_props(d, #{ status: "ready", process: "none", course: "normal", initial_time: "148", remaining_time: "148", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "0", chime_sound: "false", end_of_cycle_tone: "false", tub_clean_reminder: "true", clean_indicator_light: "false", automatic_selection: "false", status_indicator_light: "true" });
+    expect_props(d, #{ status: "ready", process: "none", course: "normal_eco", initial_time: "148", remaining_time: "148", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "0", chime_sound: "false", end_of_cycle_tone: "false", tub_clean_reminder: "true", clean_indicator_light: "false", auto_select: "false", status_indicator_light: "true" });
 }
 
 fn test_ec_settings_status_light_off() {
     let d = device();
     d.feed(ec_settings_status_light_off());
-    expect_props(d, #{ status: "ready", process: "none", course: "normal", initial_time: "148", remaining_time: "148", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "0", chime_sound: "false", end_of_cycle_tone: "false", tub_clean_reminder: "true", clean_indicator_light: "false", automatic_selection: "false", status_indicator_light: "false" });
+    expect_props(d, #{ status: "ready", process: "none", course: "normal_eco", initial_time: "148", remaining_time: "148", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "0", chime_sound: "false", end_of_cycle_tone: "false", tub_clean_reminder: "true", clean_indicator_light: "false", auto_select: "false", status_indicator_light: "false" });
 }
 
 fn test_ec_settings_rinse_4() {
     let d = device();
     d.feed(ec_settings_rinse_4());
-    expect_props(d, #{ status: "ready", process: "none", course: "normal", initial_time: "148", remaining_time: "148", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "4", chime_sound: "false", end_of_cycle_tone: "false", tub_clean_reminder: "false", clean_indicator_light: "true", automatic_selection: "true", status_indicator_light: "true" });
+    expect_props(d, #{ status: "ready", process: "none", course: "normal_eco", initial_time: "148", remaining_time: "148", delay_start_time: "0", door: "true", extra_dry: "false", high_temp: "false", steam: "false", remote_start: "false", rinse_level: "4", chime_sound: "false", end_of_cycle_tone: "false", tub_clean_reminder: "false", clean_indicator_light: "true", auto_select: "true", status_indicator_light: "true" });
 }
 
 fn test_foreign_class() {
@@ -122,16 +122,16 @@ fn test_writes_match_upstream() {
         ["EC_REAL_TURBO_EXTRA_DRY", [["start_course", "PRESS"]], "AA0DF026100100000000008BBB"],
         ["EC_REAL_TURBO_EXTRA_DRY", [["target_course", "download_cycle"], ["target_delay", "1"], ["start_course", "PRESS"]], "AA0DF026100B0100000000BCBB"],
         ["EC_REAL_TURBO_EXTRA_DRY", [["target_course", "turbo"], ["target_extra_dry", "true"], ["start_course", "PRESS"]], "AA0DF02610040000040000B0BB"],
-        ["EC_REAL_TURBO_EXTRA_DRY", [["target_course", "heavy"], ["target_high_temp", "true"], ["start_course", "PRESS"]], "AA0DF02610020000080000B2BB"],
-        ["EC_REAL_TURBO_EXTRA_DRY", [["target_course", "normal"], ["target_steam", "true"], ["start_course", "PRESS"]], "AA0DF0261005000080000037BB"],
-        ["EC_REAL_TURBO_EXTRA_DRY", [["target_course", "normal"], ["target_steam", "true"], ["target_high_temp", "true"], ["target_extra_dry", "true"], ["start_course", "PRESS"]], "AA0DF026100500008C00003BBB"],
+        ["EC_REAL_TURBO_EXTRA_DRY", [["target_course", "heavy_intensive"], ["target_high_temp", "true"], ["start_course", "PRESS"]], "AA0DF02610020000080000B2BB"],
+        ["EC_REAL_TURBO_EXTRA_DRY", [["target_course", "normal_eco"], ["target_steam", "true"], ["start_course", "PRESS"]], "AA0DF0261005000080000037BB"],
+        ["EC_REAL_TURBO_EXTRA_DRY", [["target_course", "normal_eco"], ["target_steam", "true"], ["target_high_temp", "true"], ["target_extra_dry", "true"], ["start_course", "PRESS"]], "AA0DF026100500008C00003BBB"],
         ["EC_SETTINGS_CHIME_ON", [["chime_sound", "false"]], "AA0EF026000068400001000022BB"],
         ["EC_SETTINGS_RINSE_4", [["rinse_level", "2"]], "AA0EF02602002840000100006CBB"],
         ["EC_SETTINGS_TUB_ONLY", [["status_indicator_light", "false"]], "AA0EF02600000140000000005ABB"],
         ["EC_SETTINGS_CHIME_ON", [["end_of_cycle_tone", "false"]], "AA0EF02600002C40000100006EBB"],
         ["EC_SETTINGS_CHIME_ON", [["tub_clean_reminder", "true"]], "AA0EF02600006D400001000029BB"],
         ["EC_SETTINGS_CHIME_ON", [["clean_indicator_light", "false"]], "AA0EF026000064400001000026BB"],
-        ["EC_SETTINGS_CHIME_ON", [["automatic_selection", "false"]], "AA0EF02600004C40000100000EBB"],
+        ["EC_SETTINGS_CHIME_ON", [["auto_select", "false"]], "AA0EF02600004C40000100000EBB"],
         ["EC_SETTINGS_TUB_ONLY", [["chime_sound", "true"]], "AA0EF026000005400001000041BB"],
     ] {
         let d = device();

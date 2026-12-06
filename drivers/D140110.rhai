@@ -37,15 +37,15 @@ fn descriptor(ctx) {
 
 // The model's Course table, keyed by the id it carries on the wire.
 fn courses() {
-    #{ "0": "none", "1": "auto", "2": "intensive", "3": "delicate", "4": "turbo", "5": "eco",
+    #{ "0": "none", "1": "auto", "2": "heavy_intensive", "3": "delicate", "4": "turbo", "5": "normal_eco",
        "6": "rinse", "7": "refresh", "8": "express", "9": "machine_clean", "11": "download_cycle" }
 }
 
 // The model's error table in its own order. Only "no error" has ever been seen; the rest
 // keep LG's two-letter codes, which are what the panel shows.
 fn errors() {
-    #{ "0": "none", "1": "HE", "2": "IE", "3": "OE", "4": "FE", "5": "TE", "6": "AE", "7": "EE",
-       "8": "LE", "9": "NE", "10": "BE", "11": "F3" }
+    #{ "0": "none", "1": "he", "2": "ie", "3": "oe", "4": "fe", "5": "te", "6": "ae", "7": "ee",
+       "8": "le", "9": "ne", "10": "be", "11": "f3" }
 }
 
 // ---- host hooks -------------------------------------------------------------------

@@ -10,7 +10,7 @@ import "table_common" as t;
 import "il_common" as il;
 
 fn courses() {
-    #{ "0": "off", "1": "auto", "2": "heavy", "3": "delicate", "4": "turbo", "5": "normal",
+    #{ "0": "off", "1": "auto", "2": "heavy_intensive", "3": "delicate", "4": "turbo", "5": "normal_eco",
        "6": "rinse", "8": "express", "9": "machine_clean" }
 }
 

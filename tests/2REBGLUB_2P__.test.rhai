@@ -27,7 +27,7 @@ fn test_the_initial_status() {
     let d = ready();
     expect_eq(runtime::descriptor(d).props.fridge_setpoint.unit, "°C");
     expect_props(d, #{ fridge_setpoint: "4", freezer_setpoint: "-18", door: "false", express_freeze: "false",
-                       super_cool: "false", smart_learner: "true", vacation: "false", fresh_converter: "cheese" });
+                       express_cool: "false", smart_learner: "true", vacation: "false", fresh_converter: "cheese" });
 }
 
 // 0x10EC status changes
@@ -36,7 +36,7 @@ fn test_status_changes() {
     d.feed(status_door_open());
     expect_eq(d.property("door"), "true");
     d.feed(status_super_cool());
-    expect_props(d, #{ door: "false", super_cool: "true" });
+    expect_props(d, #{ door: "false", express_cool: "true" });
     d.feed(status_fresh_converter_2());
     expect_eq(d.property("fresh_converter"), "meat");
 }
@@ -86,7 +86,7 @@ fn test_writes_reproduce_the_app() {
     expect_eq(write("freezer_setpoint", "-19"), [app_freezer_m19c()]);
     expect_eq(write("express_freeze", "true"), [app_express_freeze_on()]);
     expect_eq(write("vacation", "true"), [app_vacation_on()]);
-    expect_eq(write("super_cool", "true"), [app_super_cool_on()]);
+    expect_eq(write("express_cool", "true"), [app_super_cool_on()]);
     expect_eq(write("smart_learner", "false"), [app_smart_learner_off()]);
     expect_eq(write("fresh_converter", "meat"), [app_fresh_converter_2()]);
 }

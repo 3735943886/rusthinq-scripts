@@ -33,7 +33,7 @@ import "il_common" as il;
 
 fn rec_len() { 26 }
 
-fn start_courses() { #{ "1": "자동", "2": "강력", "5": "표준", "9": "통살균", "15": "건조단독", "16": "야간조용" } }
+fn start_courses() { #{ "1": "auto", "2": "heavy_intensive", "5": "normal_eco", "9": "machine_clean", "15": "dry_only", "16": "silent_night" } }
 
 // Each setting: where the record reads it, and its bit in the settings write.
 fn settings() {

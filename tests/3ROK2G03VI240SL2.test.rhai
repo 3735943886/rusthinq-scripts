@@ -42,7 +42,7 @@ fn test_three_compartments_and_the_writable_properties() {
     let props = runtime::descriptor(d).props;
     expect_eq(props.right_compartment, ());
     expect_eq(props.left_compartment, ());
-    expect_eq(props.one_touch_filter, ());
+    expect_eq(props.one_touch_deodorize.rw, true);
     expect_eq(props.top_compartment.rw, true);
     expect_eq(props.middle_compartment.rw, true);
     expect_eq(props.bottom_compartment.rw, true);

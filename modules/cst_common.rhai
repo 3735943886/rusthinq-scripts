@@ -33,7 +33,7 @@ fn masks_reports() { true }
 
 fn auto_dry_modes() { #{ "0": "off", "1": "10min", "2": "30min", "3": "60min", "255": "smart" } }
 
-fn displays() { #{ "100": "off", "150": "50%", "200": "100%" } }
+fn displays() { #{ "100": "off", "150": "50", "200": "100" } }
 
 fn extra_props(ctx) { cst_extra_props(ctx) }
 

@@ -18,9 +18,9 @@ fn test_the_live_eb_becomes_il_properties() {
     expect_props(d, #{
         available: "true",
         power: "false",
-        status: "Standby",
-        process: "Idle",
-        course: "NONE",
+        status: "standby",
+        process: "none",
+        course: "off",
         initial_time: "161",
         remaining_time: "1",
         delay_start_time: "0",
@@ -55,7 +55,7 @@ fn test_the_live_ec_publishes_the_current_record() {
     d.feed(ec());
     // The second record reads state 0 (Off); everything else matches the EB.
     expect_props(d, #{
-        status: "Off",
+        status: "off",
         power: "false",
         initial_time: "161",
         remaining_time: "1",
@@ -78,9 +78,9 @@ fn test_a_constructed_running_record() {
     d.feed(a::framed(hex_decode("32eb0018020200011e0500002d00000f0c0302000000000000000000")));
     expect_props(d, #{
         power: "true",
-        status: "Running",
-        process: "Washing",
-        course: "NORMAL-ECO",
+        status: "running",
+        process: "washing",
+        course: "normal_eco",
         initial_time: "90",
         remaining_time: "45",
         child_lock: "true",
@@ -101,8 +101,8 @@ fn test_the_course_is_gated_on_running() {
     // option bits must not surface.
     d.feed(a::framed(hex_decode("32eb0018010200011e0500002d00000f0c0302000000000000000000")));
     expect_props(d, #{
-        status: "Ready",
-        course: "NONE",
+        status: "ready",
+        course: "off",
         extra_dry: "false",
         high_temp: "false"
     });
@@ -124,7 +124,7 @@ fn test_a_read_only_property_is_rejected() {
     let d = device();
     d.start();
     let n = d.sent().len();
-    d.set("status", "Running");
+    d.set("status", "running");
     expect_eq(d.sent().len(), n);
     expect(d.event("reject") != (), "a reject event is published");
 }

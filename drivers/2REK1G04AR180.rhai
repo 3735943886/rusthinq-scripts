@@ -40,7 +40,7 @@ fn descriptor(ctx) {
         middle_compartment: #{ type: "select", options: t::options(middle_modes()), label: "Upper drawer mode" },
         bottom_compartment: #{ type: "select", options: t::options(bottom_modes()), label: "Lower drawer mode" },
         room_temperature: #{ type: "number", class: "temperature", series: "gauge", unit: "°C", label: "Room temperature (estimated)" },
-        one_touch_filter: #{ type: "binary", label: "One-touch deodorize" },
+        one_touch_deodorize: #{ type: "binary", label: "One-touch deodorize" },
         door: #{ type: "binary", class: "door", label: "Any door open" },
         door_left: #{ type: "binary", class: "door", label: "Left door" },
         door_right: #{ type: "binary", class: "door", label: "Right door" },
@@ -98,7 +98,7 @@ fn record(ctx, r) {
     mode(ctx, "right_compartment", left_modes(), r[2]);
     mode(ctx, "middle_compartment", middle_modes(), r[3]);
     mode(ctx, "bottom_compartment", bottom_modes(), r[4]);
-    il::publish_property(ctx, "one_touch_filter", c::on_off(r[6]));
+    il::publish_property(ctx, "one_touch_deodorize", c::on_off(r[6]));
     // r[8] = 1 when all doors are closed (inverse of 3REK2G04VK230D_2)
     il::publish_property(ctx, "door", if r[8] == 0 { "true" } else { "false" });
     if r[8] == 1 {
@@ -147,7 +147,7 @@ fn set_property(ctx, prop, value) {
         "right_compartment" => set_compartment(ctx, prop, left_modes(), 2, value),
         "middle_compartment" => set_compartment(ctx, prop, middle_modes(), 3, value),
         "bottom_compartment" => set_compartment(ctx, prop, bottom_modes(), 4, value),
-        "one_touch_filter" => write_field(ctx, 6, if c::to_bool(value) { 1 } else { 0 }),
+        "one_touch_deodorize" => write_field(ctx, 6, if c::to_bool(value) { 1 } else { 0 }),
         _ => { c::reject(ctx, prop, "unknown or read-only property"); }
     }
 }

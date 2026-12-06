@@ -25,7 +25,7 @@ fn descriptor(ctx) {
     let props = f::props(f::unit(ctx));
     props += #{
         express_freeze: #{ type: "binary", rw: true, label: "Express Freeze" },
-        super_cool: #{ type: "binary", rw: true, label: "Super Cool" },
+        express_cool: #{ type: "binary", rw: true, label: "Super Cool" },
         smart_learner: #{ type: "binary", rw: true, label: "Smart Learner" },
         vacation: #{ type: "binary", rw: true },
         fresh_converter: #{ type: "select", rw: true, label: "Fresh Converter+", options: t::options(fresh_converters()) },
@@ -62,7 +62,7 @@ fn on_data(ctx, data) {
 fn status(ctx, s) {
     if f::publish(ctx, s) { il::publish_il(ctx, descriptor(ctx)); }
     il::publish_property(ctx, "express_freeze", f::express_freeze(s));
-    il::publish_property(ctx, "super_cool", c::on_off(s[16]));
+    il::publish_property(ctx, "express_cool", c::on_off(s[16]));
     il::publish_property(ctx, "smart_learner", c::on_off(s[17]));
     il::publish_property(ctx, "vacation", c::on_off(s[12]));
     c::pub_name(ctx, "fresh_converter", t::name(fresh_converters(), s[95]));
@@ -99,7 +99,7 @@ fn set_property(ctx, prop, value) {
     let on = if c::to_bool(value) { 1 } else { 0 };
     switch prop {
         "vacation" => f::write(ctx, base, 12, on),
-        "super_cool" => f::write(ctx, base, 16, on),
+        "express_cool" => f::write(ctx, base, 16, on),
         "smart_learner" => f::write(ctx, base, 17, on),
         "fresh_converter" => f::write(ctx, base, 95, t::code(fresh_converters(), value)),
         _ => { if !f::set(ctx, base, prop, value) { c::reject(ctx, prop, "unknown or read-only property"); } }

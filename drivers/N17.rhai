@@ -14,7 +14,7 @@ import "table_common" as t;
 import "il_common" as il;
 
 fn courses() {
-    #{ "0": "off", "1": "auto", "2": "heavy", "4": "turbo", "5": "normal", "9": "machine_clean",
+    #{ "0": "off", "1": "auto", "2": "heavy_intensive", "4": "turbo", "5": "normal_eco", "9": "machine_clean",
        "11": "download_cycle" }
 }
 
@@ -23,13 +23,13 @@ fn smart() {
        "6": "glassware", "7": "night_care", "8": "delicate", "9": "refresh" }
 }
 
-fn start_courses() { ["auto", "heavy", "turbo", "normal", "download_cycle"] }
+fn start_courses() { ["auto", "heavy_intensive", "turbo", "normal_eco", "download_cycle"] }
 
 // Setting -> [record offset, record bit, snapshot bit]; the light has its own snapshot byte.
 fn settings() {
     #{ chime_sound: [15, 0x80, 0x04], end_of_cycle_tone: [16, 0x04, 0x40],
        tub_clean_reminder: [11, 0x20, 0x01], clean_indicator_light: [11, 0x40, 0x08],
-       automatic_selection: [11, 0x10, 0x20], status_indicator_light: [21, 0x40, 0] }
+       auto_select: [11, 0x10, 0x20], status_indicator_light: [21, 0x40, 0] }
 }
 
 fn descriptor(ctx) {

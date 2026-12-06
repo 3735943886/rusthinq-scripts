@@ -18,7 +18,7 @@ fn test_the_idle_eb_frame() {
     let d = device();
     d.feed(live_eb());
     expect_props(d, #{
-        available: "true", oven_state: "initial", standby: "standby", cook_mode: "none",
+        available: "true", oven_status: "initial", standby: "standby", cook_mode: "none",
         target_temperature: "0", remaining_time: "0", target_time: "0", preheat_phase: "false"
     });
     expect_eq(d.sent().len(), 0);
@@ -28,44 +28,44 @@ fn test_the_idle_eb_frame() {
 fn test_setting_up_air_fry_at_185() {
     let d = device();
     d.feed(pref185());
-    expect_props(d, #{ oven_state: "preference", standby: "in_use", cook_mode: "air_fry", target_temperature: "185" });
+    expect_props(d, #{ oven_status: "preference", standby: "in_use", cook_mode: "air_fry", target_temperature: "185" });
     expect_eq(d.script_error(), ());
 }
 
 fn test_dialling_through_defrost() {
     let d = device();
     d.feed(dial210());
-    expect_props(d, #{ oven_state: "preference", cook_mode: "defrost", target_temperature: "0" });
+    expect_props(d, #{ oven_status: "preference", cook_mode: "defrost", target_temperature: "0" });
 }
 
 fn test_preheating_and_pausing_in_preheat() {
     let d = device();
     d.feed(preheat());
-    expect_props(d, #{ oven_state: "preheating", preheat_phase: "true", target_temperature: "185" });
+    expect_props(d, #{ oven_status: "preheating", preheat_phase: "true", target_temperature: "185" });
     d.feed(paused_preheat());
-    expect_props(d, #{ oven_state: "paused", preheat_phase: "true" });
+    expect_props(d, #{ oven_status: "paused", preheat_phase: "true" });
 }
 
 fn test_cooking_counts_down_the_timer() {
     let d = device();
     d.feed(cooking());
-    expect_props(d, #{ oven_state: "cooking", preheat_phase: "false", remaining_time: "77", target_time: "80" });
+    expect_props(d, #{ oven_status: "cooking", preheat_phase: "false", remaining_time: "77", target_time: "80" });
     d.feed(paused_cook());
-    expect_props(d, #{ oven_state: "paused", remaining_time: "74", target_time: "80" });
+    expect_props(d, #{ oven_status: "paused", remaining_time: "74", target_time: "80" });
 }
 
 fn test_back_to_idle() {
     let d = device();
     d.feed(cooking());
     d.feed(idle());
-    expect_props(d, #{ oven_state: "initial", standby: "standby", cook_mode: "none", target_temperature: "0", remaining_time: "0" });
+    expect_props(d, #{ oven_status: "initial", standby: "standby", cook_mode: "none", target_temperature: "0", remaining_time: "0" });
 }
 
 fn test_the_short_real_frames_are_ignored() {
     let d = device();
     d.feed("AA0740C302E3BB");
     d.feed("AA07F0E90AC1BB");
-    expect(d.property("oven_state") == (), "nothing was published");
+    expect(d.property("oven_status") == (), "nothing was published");
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -84,7 +84,7 @@ fn test_a_reload_republishes_the_last_values() {
     d.feed(pref185());
     d.start();
     expect_eq(d.script_error(), ());
-    expect_props(d, #{ oven_state: "preference", cook_mode: "air_fry", target_temperature: "185" });
+    expect_props(d, #{ oven_status: "preference", cook_mode: "air_fry", target_temperature: "185" });
 }
 
 // Real capture, 20:34:20: a 10-second cook ran to the end; the cloud said "done".
@@ -93,7 +93,7 @@ fn done_frame() { "AAC440EC02300000CC04000000AF000000000100000A00000A00000000AF1
 fn test_a_finished_cook_is_done() {
     let d = device();
     d.feed(done_frame());
-    expect_props(d, #{ oven_state: "done", cook_mode: "oven", target_temperature: "175", remaining_time: "0" });
+    expect_props(d, #{ oven_status: "done", cook_mode: "oven", target_temperature: "175", remaining_time: "0" });
     expect_eq(d.script_error(), ());
 }
 
@@ -103,7 +103,7 @@ fn app_sent_oven() { "AAC440EC00300001DD0000000000000000000100000000000000000000
 fn test_a_cook_sent_from_the_app_waits_to_start() {
     let d = device();
     d.feed(app_sent_oven());
-    expect_props(d, #{ oven_state: "ready_to_start", cook_mode: "oven", target_temperature: "180" });
+    expect_props(d, #{ oven_status: "ready_to_start", cook_mode: "oven", target_temperature: "180" });
 }
 
 // ---- A second unit (KR, firmware 20250115), captured 2026-12-04 through rusthinq's LG bridge
@@ -133,19 +133,19 @@ fn armed_device() {
 fn test_remote_control_and_standby_are_separate_bits() {
     let d = device();
     d.feed(armed_idle());
-    expect_props(d, #{ oven_state: "initial", standby: "standby", remote_control: "true" });
+    expect_props(d, #{ oven_status: "initial", standby: "standby", remote_control: "true" });
     d.feed(oven_cooking());
-    expect_props(d, #{ oven_state: "cooking", standby: "in_use", remote_control: "true", cook_mode: "oven",
+    expect_props(d, #{ oven_status: "cooking", standby: "in_use", remote_control: "true", cook_mode: "oven",
                        target_temperature: "180", remaining_time: "9", target_time: "10" });
     d.feed(panel_paused());
-    expect_props(d, #{ oven_state: "paused", remote_control: "false", remaining_time: "67", target_time: "70" });
+    expect_props(d, #{ oven_status: "paused", remote_control: "false", remaining_time: "67", target_time: "70" });
     expect_eq(d.script_error(), ());
 }
 
 fn test_a_microwave_cook_sent_to_the_unit_has_no_time_yet() {
     let d = device();
     d.feed(microwave_sent());
-    expect_props(d, #{ oven_state: "ready_to_start", cook_mode: "microwave", target_time: "0", remaining_time: "0" });
+    expect_props(d, #{ oven_status: "ready_to_start", cook_mode: "microwave", target_time: "0", remaining_time: "0" });
 }
 
 fn test_brightness_and_alarm_volume_are_read() {
@@ -323,7 +323,7 @@ fn test_a_reload_keeps_the_staged_cook() {
     d.feed(oven_cooking());
     d.drop_device();
     d.start();
-    expect_props(d, #{ target_cook_mode: "air_fry", oven_state: "cooking", remote_control: "true" });
+    expect_props(d, #{ target_cook_mode: "air_fry", oven_status: "cooking", remote_control: "true" });
 }
 
 
@@ -338,7 +338,7 @@ fn test_staged_numbers_are_published_whole() {
 fn test_bad_writes_are_rejected_and_nothing_is_sent() {
     for w in [["brightness", "95"], ["brightness", "0"], ["brightness", "abc"], ["alarm_volume", "loud"],
               ["target_cook_mode", "toaster"], ["target_cook_temperature", "300"],
-              ["target_microwave_power", "350"], ["oven_state", "cooking"], ["no_such_prop", "1"]] {
+              ["target_microwave_power", "350"], ["oven_status", "cooking"], ["no_such_prop", "1"]] {
         let d = armed_device();
         let n = d.sent().len();
         d.set(w[0], w[1]);
@@ -353,7 +353,7 @@ fn test_an_unknown_cook_mode_is_named_by_its_code() {
     let body = hex_decode(oven_cooking()).extract(2, 192);
     body[2 + 95 + 5] = 0x08;
     d.feed(a::framed(body));
-    expect_props(d, #{ cook_mode: "unknown_8", oven_state: "cooking" });
+    expect_props(d, #{ cook_mode: "unknown_8", oven_status: "cooking" });
 }
 
 // Home Assistant offers a staged value only for the modes that take it.

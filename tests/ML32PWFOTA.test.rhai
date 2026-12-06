@@ -60,7 +60,7 @@ fn test_descriptor() {
 fn test_the_captured_microwave_start() {
     let d = device();
     d.feed("AA3E40EC0701000000000000000000000000000000000000000000000000000002010000000A000000000000000000000000000000000000000000007CBB");
-    expect_props(d, #{ available: "true", oven_state: "cooking", program: "microwave",
+    expect_props(d, #{ available: "true", oven_status: "cooking", program: "microwave",
                        remaining_time: "10", total_time: "10" });
     absent(d, ["target_temperature"]);
     expect_eq(d.script_error(), ());
@@ -70,7 +70,7 @@ fn test_the_captured_microwave_start() {
 fn test_cooking_in_oven_mode() {
     let d = device();
     d.feed(ec(rec(2, 4, 0, 0, 2, 0, 180), st(7)));
-    expect_props(d, #{ oven_state: "cooking", program: "oven", target_temperature: "180",
+    expect_props(d, #{ oven_status: "cooking", program: "oven", target_temperature: "180",
                        remaining_time: "120", total_time: "120" });
 }
 
@@ -78,7 +78,7 @@ fn test_cooking_in_oven_mode() {
 fn test_preheating_hides_its_time() {
     let d = device();
     d.feed(ec(rec(1, 4, 0, 0, 30, 0, 180), rec(7, 4, 0, 0, 0, 0, 180)));
-    expect_props(d, #{ oven_state: "preheating", program: "oven", target_temperature: "180" });
+    expect_props(d, #{ oven_status: "preheating", program: "oven", target_temperature: "180" });
     absent(d, ["remaining_time", "total_time"]);
 }
 
@@ -87,11 +87,11 @@ fn test_total_is_latched_through_pause_and_cleared_on_cancel() {
     let d = device();
     d.feed(ec(rec(2, 4, 0, 0, 2, 0, 180), rec(7, 4, 0, 0, 0, 0, 0)));
     d.feed(ec(rec(4, 4, 0, 0, 1, 34, 180), rec(2, 4, 0, 0, 0, 0, 0)));
-    expect_props(d, #{ oven_state: "paused", total_time: "120", remaining_time: "94" });
+    expect_props(d, #{ oven_status: "paused", total_time: "120", remaining_time: "94" });
     d.feed(ec(rec(2, 4, 0, 0, 1, 33, 180), rec(4, 4, 0, 0, 0, 0, 0)));
-    expect_props(d, #{ oven_state: "cooking", total_time: "120", remaining_time: "93" });
+    expect_props(d, #{ oven_status: "cooking", total_time: "120", remaining_time: "93" });
     d.feed(ec(st(0), rec(4, 4, 0, 0, 1, 12, 180)));
-    expect_props(d, #{ oven_state: "initial" });
+    expect_props(d, #{ oven_status: "initial" });
     absent(d, ["program", "remaining_time", "target_temperature", "total_time"]);
 }
 
@@ -101,9 +101,9 @@ fn test_cleaning_contexts_survive_a_pause() {
         let d = device();
         let m = x[2] / 60;
         d.feed(ec(rec(3, 0x12, x[0], 0, m, 0, 0), st(7)));
-        expect_props(d, #{ oven_state: "cleaning", program: x[1], total_time: x[2].to_string() });
+        expect_props(d, #{ oven_status: "cleaning", program: x[1], total_time: x[2].to_string() });
         d.feed(ec(rec(4, 0x12, x[0], 0, m - 1, 33, 0), rec(3, 0x12, x[0], 0, 0, 0, 0)));
-        expect_props(d, #{ oven_state: "paused", program: x[1], total_time: x[2].to_string() });
+        expect_props(d, #{ oven_status: "paused", program: x[1], total_time: x[2].to_string() });
     }
 }
 
@@ -136,10 +136,10 @@ fn test_preference_and_done_clear_stale_values() {
     let d = device();
     d.feed(ec(rec(2, 4, 0, 0, 2, 0, 180), st(7)));
     d.feed(ec(rec(7, 0x13, 0, 0, 1, 12, 180), st(0)));
-    expect_props(d, #{ oven_state: "preference" });
+    expect_props(d, #{ oven_status: "preference" });
     absent(d, ["program", "remaining_time", "target_temperature", "total_time"]);
     d.feed(ec(st(5), rec(2, 0, 0, 0, 0, 0, 180)));
-    expect_props(d, #{ oven_state: "done" });
+    expect_props(d, #{ oven_status: "done" });
     absent(d, ["program", "remaining_time", "target_temperature", "total_time"]);
 }
 
@@ -158,7 +158,7 @@ fn test_other_0x40_frames_are_not_state() {
     d.feed(ec(rec(2, 4, 0, 0, 0, 20, 180), st(7)));
     d.feed("AA13407200040A0000000000000000000028BB");
     d.feed(a::framed(a::bytes([0x40, 0xbf, 0x02, 0x00])));
-    expect_props(d, #{ oven_state: "cooking", program: "oven", remaining_time: "20", total_time: "20" });
+    expect_props(d, #{ oven_status: "cooking", program: "oven", remaining_time: "20", total_time: "20" });
     expect_eq(d.script_error(), ());
 }
 
@@ -166,7 +166,7 @@ fn test_other_0x40_frames_are_not_state() {
 fn test_an_eb_snapshot_is_not_a_total() {
     let d = device();
     d.feed(eb(rec(2, 4, 0, 0, 8, 30, 220)));
-    expect_props(d, #{ oven_state: "cooking", program: "oven", remaining_time: "510", target_temperature: "220" });
+    expect_props(d, #{ oven_status: "cooking", program: "oven", remaining_time: "510", target_temperature: "220" });
     absent(d, ["total_time"]);
 }
 
@@ -174,10 +174,10 @@ fn test_an_eb_snapshot_is_not_a_total() {
 fn test_unknown_codes_are_absent() {
     let d = device();
     d.feed(ec(rec(3, 4, 0, 0, 12, 0, 0), st(7)));
-    expect_props(d, #{ oven_state: "cleaning" });
+    expect_props(d, #{ oven_status: "cleaning" });
     absent(d, ["program"]);
     d.feed(ec(rec(0x99, 4, 0, 0, 1, 0, 180), rec(3, 4, 0, 0, 0, 0, 0)));
-    absent(d, ["oven_state", "program", "remaining_time", "target_temperature", "total_time"]);
+    absent(d, ["oven_status", "program", "remaining_time", "target_temperature", "total_time"]);
     d.feed(ec(rec(2, 0x99, 0, 0, 1, 0, 180), st(7)));
     absent(d, ["program", "target_temperature"]);
     d.feed(ec(rec(3, 0x12, 0x99, 0, 1, 0, 0), st(7)));
@@ -191,7 +191,7 @@ fn test_reconnect_keeps_reported_values() {
     d.feed(ec(rec(2, 4, 0, 0, 2, 0, 180), st(7)));
     d.drop_device();
     d.start();
-    expect_props(d, #{ oven_state: "cooking", remaining_time: "120" });
+    expect_props(d, #{ oven_status: "cooking", remaining_time: "120" });
     expect_eq(d.script_error(), ());
 }
 

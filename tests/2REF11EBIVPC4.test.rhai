@@ -16,37 +16,37 @@ fn last(d) { let s = d.sent(); hex_encode_upper(s[s.len() - 1]) }
 fn test_sample_initial() {
     let d = device();
     d.feed(sample_initial());
-    expect_props(d, #{ door: "false", fridge_setpoint: "3", freezer_setpoint: "-18", express_freeze: "false", shabbat_mode: "false" });
+    expect_props(d, #{ door: "false", fridge_setpoint: "3", freezer_setpoint: "-18", express_freeze: "false", sabbath_mode: "false" });
 }
 
 fn test_sample_delta_door_open() {
     let d = device();
     d.feed(sample_delta_door_open());
-    expect_props(d, #{ door: "true", fridge_setpoint: "3", freezer_setpoint: "-18", express_freeze: "false", shabbat_mode: "false" });
+    expect_props(d, #{ door: "true", fridge_setpoint: "3", freezer_setpoint: "-18", express_freeze: "false", sabbath_mode: "false" });
 }
 
 fn test_sample_delta_fridge_4c() {
     let d = device();
     d.feed(sample_delta_fridge_4c());
-    expect_props(d, #{ door: "false", fridge_setpoint: "4", freezer_setpoint: "-18", express_freeze: "false", shabbat_mode: "false" });
+    expect_props(d, #{ door: "false", fridge_setpoint: "4", freezer_setpoint: "-18", express_freeze: "false", sabbath_mode: "false" });
 }
 
 fn test_sample_delta_freezer_17c() {
     let d = device();
     d.feed(sample_delta_freezer_17c());
-    expect_props(d, #{ door: "false", fridge_setpoint: "3", freezer_setpoint: "-17", express_freeze: "false", shabbat_mode: "false" });
+    expect_props(d, #{ door: "false", fridge_setpoint: "3", freezer_setpoint: "-17", express_freeze: "false", sabbath_mode: "false" });
 }
 
 fn test_sample_delta_express_on() {
     let d = device();
     d.feed(sample_delta_express_on());
-    expect_props(d, #{ door: "false", fridge_setpoint: "3", freezer_setpoint: "-18", express_freeze: "true", shabbat_mode: "false" });
+    expect_props(d, #{ door: "false", fridge_setpoint: "3", freezer_setpoint: "-18", express_freeze: "true", sabbath_mode: "false" });
 }
 
 fn test_sample_delta_shabbat_on() {
     let d = device();
     d.feed(sample_delta_shabbat_on());
-    expect_props(d, #{ door: "false", fridge_setpoint: "3", freezer_setpoint: "-18", express_freeze: "false", shabbat_mode: "true" });
+    expect_props(d, #{ door: "false", fridge_setpoint: "3", freezer_setpoint: "-18", express_freeze: "false", sabbath_mode: "true" });
 }
 
 fn test_start() {
@@ -68,8 +68,8 @@ fn test_writes_match_upstream() {
         ["freezer_setpoint", "-15", "AA7CF017FFFF01FFFFFFFFFF01FFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB9BB"],
         ["express_freeze", "true", "AA7CF017FFFFFF02FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBEBB"],
         ["express_freeze", "false", "AA7CF017FFFFFF01FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFBB"],
-        ["shabbat_mode", "true", "AA7CF017FFFFFFFFFFFFFFFFFFFFFFFFFFFF01FFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFBB"],
-        ["shabbat_mode", "false", "AA7CF017FFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBCBB"],
+        ["sabbath_mode", "true", "AA7CF017FFFFFFFFFFFFFFFFFFFFFFFFFFFF01FFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFBB"],
+        ["sabbath_mode", "false", "AA7CF017FFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFF000000FFFF00FFFFFFFF00FFFFFFFFFFFFFFFFFF00FFFFFF1EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0AFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBCBB"],
     ] {
         d.set(w[0], w[1]);
         expect_eq(last(d), w[2]);
@@ -100,7 +100,7 @@ fn test_the_descriptor_is_celsius_from_the_start() {
     let desc = runtime::descriptor(d);
     expect_eq(desc.props.fridge_setpoint.unit, "°C");
     expect_eq(desc.props.freezer_setpoint.min, -23);
-    expect(desc.props.shabbat_mode.rw, "shabbat mode is writable");
+    expect(desc.props.sabbath_mode.rw, "shabbat mode is writable");
 }
 
 // Upstream reads setpoints in half degrees; its fixtures only carry whole ones, so this is
