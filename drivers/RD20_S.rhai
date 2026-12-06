@@ -34,7 +34,7 @@ import "aabb_common" as c;
 import "table_common" as t;
 import "il_common" as il;
 
-fn states() { #{ "0": "off", "1": "complete", "65": "running", "97": "cooling" } }
+fn states() { #{ "0": "off", "1": "end", "65": "running", "97": "cooling" } }
 fn courses() { #{ "3": "normal", "4": "ai_course" } }
 fn volumes() { #{ "0": "mute", "1": "low", "2": "medium", "3": "high", "4": "very_high" } }
 fn notifications() { #{ "0": "drying_is_complete" } }

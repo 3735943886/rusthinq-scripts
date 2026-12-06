@@ -18,14 +18,14 @@ import "il_common" as il;
 fn states() { #{ "0": "off", "1": "ready", "2": "running", "3": "paused", "4": "end", "5": "error", "100": "delayed" } }
 
 // Codes 2, 3 and 4 are all "dry" in the spec.
-fn phases() { #{ "0": "detecting", "1": "steam", "2": "drying", "3": "drying", "4": "drying", "5": "cooling", "6": "anti_crease", "7": "end" } }
+fn phases() { #{ "0": "detecting", "1": "steam", "2": "drying", "3": "drying", "4": "drying", "5": "cooling", "6": "wrinkle_care", "7": "end" } }
 
 // Course and downloaded course share one label space.
 fn courses() {
     #{ "2": "cotton_soft", "4": "duvet", "5": "easy_care", "6": "mixed_fabric", "7": "cotton",
        "8": "sportswear", "9": "quick_dry", "10": "delicate", "11": "wool", "12": "rack_dry",
        "13": "cool_air", "14": "warm_air", "16": "allergy_care", "101": "baby_wear",
-       "102": "gym_clothes", "103": "blanket", "104": "blanket_refresh", "105": "rainy_season",
+       "102": "gym_clothes", "103": "blanket", "104": "blanket_refresh", "105": "rainy_season_dry",
        "106": "single_garments", "107": "deodorization", "108": "small_load", "109": "lingerie",
        "110": "easy_iron", "111": "super_dry", "112": "economic_dry", "113": "big_size_item",
        "114": "minimize_wrinkles", "115": "shoes_fabric_doll", "116": "full_size_load" }
@@ -58,7 +58,7 @@ fn descriptor(ctx) {
         initial_time: #{ type: "number", class: "duration", unit: "min", category: "diagnostic" },
         reserve_time: #{ type: "number", class: "duration", unit: "min", label: "Delay end" },
         delay: #{ type: "binary", label: "Delay end set" },
-        anti_crease: #{ type: "binary" },
+        wrinkle_care: #{ type: "binary" },
         child_lock: #{ type: "binary", category: "diagnostic" },
         damp_dry_signal: #{ type: "binary" },
         hand_iron: #{ type: "binary" }
@@ -94,7 +94,7 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "initial_time", if off { "0" } else { minutes(r, 3) });
     il::publish_property(ctx, "reserve_time", if off { "0" } else { minutes(r, 12) });
     il::publish_property(ctx, "delay", c::bit(r[14], 0x01));
-    il::publish_property(ctx, "anti_crease", c::bit(r[14], 0x02));
+    il::publish_property(ctx, "wrinkle_care", c::bit(r[14], 0x02));
     il::publish_property(ctx, "child_lock", c::bit(r[14], 0x10));
     il::publish_property(ctx, "damp_dry_signal", c::bit(r[14], 0x40));
     il::publish_property(ctx, "hand_iron", c::bit(r[14], 0x80));

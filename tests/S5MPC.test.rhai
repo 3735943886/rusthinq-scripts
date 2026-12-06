@@ -55,11 +55,11 @@ fn test_pr_173_4() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b030027002701003200000000000028000000000000000001624200001b080014001403000300000000130008000000000000000001624200d1bb");
-    expect_props(d, #{"power": "true", "status": "reserved", "course": "styling_quick", "remaining_time": "20", "initial_time": "20", "reserve_time": "1140", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_quick"});
+    expect_props(d, #{"power": "true", "status": "reserved", "course": "styling_quick", "remaining_time": "20", "initial_time": "20", "reserve_time": "1140", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "target_course": "styling_quick"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b01003b003b1c000300000000000020000000000063000001634200001b00003b003b000001000000000000200000000000000000016342006cbb");
-    expect_props(d, #{"power": "false", "status": "power_off", "course": "none", "remaining_time": "0", "initial_time": "59", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_quick"});
+    expect_props(d, #{"power": "false", "status": "power_off", "course": "none", "remaining_time": "0", "initial_time": "59", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "target_course": "styling_quick"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -94,7 +94,7 @@ fn test_pr_173_6() {
 fn test_pr_173_7() {
     let d = device();
     d.feed("aa4031ec001b01003b003b1c000300000000000028000000000063000001634200001b010119011943000300000000000028000000000043000001794200f3bb");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "silent", "power": "true", "status": "standby", "course": "downloaded_course", "smart_course": "silent", "remaining_time": "85", "initial_time": "85", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "silent", "power": "true", "status": "standby", "course": "downloaded_course", "smart_course": "silent", "remaining_time": "85", "initial_time": "85", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -116,7 +116,7 @@ fn test_pr_173_8() {
 fn test_pr_173_9() {
     let d = device();
     d.feed("aa4031ec001b01003b003b1c000300000000000028000000000063000001634200001b010119011911000300000000000028000000000079000001794200ffbb");
-    expect_props(d, #{"smart_course_select": "golf_wear_dry", "smart_course": "golf_wear_dry", "power": "true", "status": "standby", "course": "downloaded_course", "remaining_time": "85", "initial_time": "85", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0"});
+    expect_props(d, #{"target_smart_course": "golf_wear_dry", "smart_course": "golf_wear_dry", "power": "true", "status": "standby", "course": "downloaded_course", "remaining_time": "85", "initial_time": "85", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -146,19 +146,19 @@ fn test_pr_173_11() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b320027002701000100000000000028000000000000000001624200001b03002700270100320000000000002800000000000000000162420088bb");
-    expect_props(d, #{"power": "true", "status": "paused", "course": "styling_standard", "remaining_time": "39", "initial_time": "39", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_standard"});
+    expect_props(d, #{"power": "true", "status": "paused", "course": "styling_standard", "remaining_time": "39", "initial_time": "39", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "target_course": "styling_standard"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b010001000100000000000000000028000000000000000001624200001b32002700270100010000000000002800000000000000000162420009bb");
-    expect_props(d, #{"power": "true", "status": "steam_preparing", "course": "styling_standard", "remaining_time": "39", "initial_time": "39", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_standard"});
+    expect_props(d, #{"power": "true", "status": "steam_preparing", "course": "styling_standard", "remaining_time": "39", "initial_time": "39", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "target_course": "styling_standard"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b030027002701003200000000000028000000000000000001624200001b080014001403000300000000130008000000000000000001624200d1bb");
-    expect_props(d, #{"power": "true", "status": "reserved", "course": "styling_quick", "remaining_time": "20", "initial_time": "20", "reserve_time": "1140", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_quick"});
+    expect_props(d, #{"power": "true", "status": "reserved", "course": "styling_quick", "remaining_time": "20", "initial_time": "20", "reserve_time": "1140", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "target_course": "styling_quick"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b01003b003b1c000300000000000020000000000063000001634200001b00003b003b000001000000000000200000000000000000016342006cbb");
-    expect_props(d, #{"power": "false", "status": "power_off", "course": "none", "remaining_time": "0", "initial_time": "59", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_quick"});
+    expect_props(d, #{"power": "false", "status": "power_off", "course": "none", "remaining_time": "0", "initial_time": "59", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "target_course": "styling_quick"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -187,7 +187,7 @@ fn test_pr_173_12() {
 // each write reproduces the frame LG itself sent for that command
 fn test_pr_173_13() {
     let d = device();
-    d.set("course_select", "styling_standard");
+    d.set("target_course", "styling_standard");
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("start", "");
@@ -199,7 +199,7 @@ fn test_pr_173_13() {
 // each write reproduces the frame LG itself sent for that command
 fn test_pr_173_14() {
     let d = device();
-    d.set("course_select", "styling_standard");
+    d.set("target_course", "styling_standard");
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("store", "true");
@@ -220,16 +220,16 @@ fn test_pr_173_14() {
 // each write reproduces the frame LG itself sent for that command
 fn test_pr_173_15() {
     let d = device();
-    d.set("course_select", "styling_quick");
-    expect_props(d, #{"course_select": "styling_quick"});
+    d.set("target_course", "styling_quick");
+    expect_props(d, #{"target_course": "styling_quick"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "19");
-    expect_props(d, #{"course_select": "styling_quick", "reserve_hours": "19"});
+    expect_props(d, #{"target_course": "styling_quick", "reserve_hours": "19"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("start", "");
-    expect_props(d, #{"course_select": "styling_quick", "reserve_hours": "19"});
+    expect_props(d, #{"target_course": "styling_quick", "reserve_hours": "19"});
     expect_eq(hex_encode(d.sent()[0]), "aa34f02603010004000013000082645a00000003005a00000001b4000eb4000000000000000000000000000000000000000076bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -238,7 +238,7 @@ fn test_pr_173_15() {
 // each write reproduces the frame LG itself sent for that command
 fn test_pr_173_16() {
     let d = device();
-    d.set("course_select", "styling_standard");
+    d.set("target_course", "styling_standard");
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("start", "");
@@ -262,17 +262,17 @@ fn test_pr_173_16() {
 // smart starts reproduce the captured download + start pairs
 fn test_pr_173_17() {
     let d = device();
-    d.set("smart_course_select", "golf_wear_dry");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course": "golf_wear_dry"});
+    d.set("target_smart_course", "golf_wear_dry");
+    expect_props(d, #{"target_course": "downloaded_course", "smart_course": "golf_wear_dry"});
     expect_eq(hex_encode(d.sent()[0]), "aa36f025032d11017900000000000080000000000000000000000000000055780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course": "golf_wear_dry", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "downloaded_course", "smart_course": "golf_wear_dry", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("start", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course": "golf_wear_dry", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "downloaded_course", "smart_course": "golf_wear_dry", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[1]), "aa36f025032d11017900000000000080000000000000000000000000000055780000000000000000000000000000000000000000a8bb");
     expect_eq(hex_encode(d.sent()[2]), "aa34f0261101790400000300008000000000000000000000000000005578000000000000000000000000000000000000000086bb");
     expect_eq(d.sent().len(), 3);
@@ -282,17 +282,17 @@ fn test_pr_173_17() {
 // smart starts reproduce the captured download + start pairs
 fn test_pr_173_18() {
     let d = device();
-    d.set("smart_course_select", "snow_rain_dry");
-    expect_props(d, #{"smart_course_select": "snow_rain_dry", "smart_course": "snow_rain_dry"});
+    d.set("target_smart_course", "snow_rain_dry");
+    expect_props(d, #{"target_smart_course": "snow_rain_dry", "smart_course": "snow_rain_dry"});
     expect_eq(hex_encode(d.sent()[0]), "aa36f025032d0a014c0000000000000200000000000300000000000100002d78000000000000000000000000000000000000000072bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"smart_course_select": "snow_rain_dry", "smart_course": "snow_rain_dry", "reserve_hours": "3"});
+    expect_props(d, #{"target_smart_course": "snow_rain_dry", "smart_course": "snow_rain_dry", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("start", "");
-    expect_props(d, #{"smart_course_select": "snow_rain_dry", "smart_course": "snow_rain_dry", "reserve_hours": "3"});
+    expect_props(d, #{"target_smart_course": "snow_rain_dry", "smart_course": "snow_rain_dry", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[1]), "aa36f025032d0a014c0000000000000200000000000300000000000100002d78000000000000000000000000000000000000000072bb");
     expect_eq(hex_encode(d.sent()[2]), "aa34f0260a014c0400000300000200000000000300000000000100002d780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 3);
@@ -302,8 +302,8 @@ fn test_pr_173_18() {
 // selecting a smart course downloads it straight away, like the washer
 fn test_pr_173_19() {
     let d = device();
-    d.set("smart_course_select", "golf_wear_dry");
-    expect_props(d, #{"smart_course_select": "golf_wear_dry", "smart_course": "golf_wear_dry"});
+    d.set("target_smart_course", "golf_wear_dry");
+    expect_props(d, #{"target_smart_course": "golf_wear_dry", "smart_course": "golf_wear_dry"});
     expect_eq(hex_encode(d.sent()[0]), "aa36f025032d11017900000000000080000000000000000000000000000055780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -312,7 +312,7 @@ fn test_pr_173_19() {
 // a polled idle frame does not wipe an armed smart course
 fn test_pr_173_20() {
     let d = device();
-    d.set("smart_course_select", "golf_wear_dry");
+    d.set("target_smart_course", "golf_wear_dry");
     expect_eq(hex_encode(d.sent()[0]), "aa36f025032d11017900000000000080000000000000000000000000000055780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -325,24 +325,24 @@ fn test_pr_173_20() {
 // repeated identical status frames do not rewrite the memory file
 fn test_pr_173_21() {
     let d = device();
-    d.set("smart_course_select", "golf_wear_dry");
+    d.set("target_smart_course", "golf_wear_dry");
     expect_eq(hex_encode(d.sent()[0]), "aa36f025032d11017900000000000080000000000000000000000000000055780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
-    d.set("smart_course_select", "golf_wear_dry");
+    d.set("target_smart_course", "golf_wear_dry");
     expect_eq(hex_encode(d.sent()[1]), "aa36f025032d11017900000000000080000000000000000000000000000055780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
-    d.set("smart_course_select", "golf_wear_dry");
+    d.set("target_smart_course", "golf_wear_dry");
     expect_eq(hex_encode(d.sent()[2]), "aa36f025032d11017900000000000080000000000000000000000000000055780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 3);
     expect_eq(d.script_error(), ());
 }
 
-// course_select "Downloaded Course" routes Start course to the pre-selected smart course
+// target_course "Downloaded Course" routes Start course to the pre-selected smart course
 fn test_pr_173_22() {
     let d = device();
-    d.set("smart_course_select", "golf_wear_dry");
+    d.set("target_smart_course", "golf_wear_dry");
     expect_eq(hex_encode(d.sent()[0]), "aa36f025032d11017900000000000080000000000000000000000000000055780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -350,7 +350,7 @@ fn test_pr_173_22() {
     expect_props(d, #{"reserve_hours": "3"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
-    d.set("course_select", "downloaded_course");
+    d.set("target_course", "downloaded_course");
     expect_props(d, #{"reserve_hours": "3"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -369,17 +369,17 @@ fn test_pr_173_23() {
     expect_props(d, #{"power": "true", "status": "standby", "course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("course_select", "styling_standard");
-    expect_props(d, #{"power": "true", "status": "standby", "course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_standard"});
+    d.set("target_course", "styling_standard");
+    expect_props(d, #{"power": "true", "status": "standby", "course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "target_course": "styling_standard"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("start", "");
-    expect_props(d, #{"power": "true", "status": "standby", "course": "styling_standard", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_standard"});
+    expect_props(d, #{"power": "true", "status": "standby", "course": "styling_standard", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "target_course": "styling_standard"});
     expect_eq(hex_encode(d.sent()[0]), "aa34f02601010004000000000002645a00000005005a05b45a01b4001ab40000000000000000000000000000000000000000fabb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b010001000100000000000000000028000000000000000001624200001b01000100010000000000000000002000000000000000000162420080bb");
-    expect_props(d, #{"power": "true", "status": "standby", "course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_standard"});
+    expect_props(d, #{"power": "true", "status": "standby", "course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "target_course": "styling_standard"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
@@ -420,8 +420,8 @@ fn test_pr_173_24() {
 // a reconnect restores the armed smart course instead of resetting to Pants
 fn test_pr_173_25() {
     let d = device();
-    d.set("smart_course_select", "golf_wear_dry");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course": "golf_wear_dry"});
+    d.set("target_smart_course", "golf_wear_dry");
+    expect_props(d, #{"target_course": "downloaded_course", "smart_course": "golf_wear_dry"});
     expect_eq(hex_encode(d.sent()[0]), "aa36f025032d11017900000000000080000000000000000000000000000055780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());

@@ -54,7 +54,7 @@ fn courses() {
 }
 
 fn states() {
-    #{ "0": "off", "1": "initial", "2": "running", "3": "paused", "4": "complete", "5": "error",
+    #{ "0": "off", "1": "initial", "2": "running", "3": "paused", "4": "end", "5": "error",
        "8": "audible_diagnosis", "100": "reserved" }
 }
 
@@ -62,7 +62,7 @@ fn states() {
 // the first moisture sensing to the anti-crease tumble at the end reports state running.
 fn processes() {
     #{ "0": "sensing", "1": "steam", "2": "drying_1", "3": "drying_2", "4": "drying_3",
-       "5": "cooling", "6": "anti_crease", "7": "end" }
+       "5": "cooling", "6": "wrinkle_care", "7": "end" }
 }
 
 fn dry_levels() {
@@ -88,13 +88,13 @@ fn descriptor(ctx) {
     props.mixin(#{
         process: #{ type: "select", label: "Cycle step",
                     options: ["none", "sensing", "steam", "drying_1", "drying_2", "drying_3",
-                              "cooling", "anti_crease", "end"] },
+                              "cooling", "wrinkle_care", "end"] },
         dry_level: #{ type: "select", options: t::options(dry_levels()) },
         eco_hybrid: #{ type: "select", options: t::options(eco_hybrids()) },
         // climbs during the cycle and resets to 0 at the next one
         energy: #{ type: "number", class: "energy", series: "counter", unit: "Wh", label: "Cycle energy" },
         steam: #{ type: "binary" },
-        anti_crease: #{ type: "binary" },
+        wrinkle_care: #{ type: "binary" },
         hand_iron: #{ type: "binary", label: "Easy iron" },
         damp_dry_signal: #{ type: "binary" },
         self_clean: #{ type: "binary", label: "Condenser self-clean" },
@@ -135,7 +135,7 @@ fn on_data(ctx, data) {
 
     let flags = b[p + 14];
     il::publish_property(ctx, "reservation", c::bit(flags, 0x01));
-    il::publish_property(ctx, "anti_crease", c::bit(flags, 0x02));
+    il::publish_property(ctx, "wrinkle_care", c::bit(flags, 0x02));
     il::publish_property(ctx, "child_lock", c::bit(flags, 0x10));
     il::publish_property(ctx, "self_clean", c::bit(flags, 0x20));
     il::publish_property(ctx, "damp_dry_signal", c::bit(flags, 0x40));

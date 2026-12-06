@@ -17,10 +17,10 @@ fn test_own_eb_publishes_the_idle_state() {
     d.feed(own_eb());
     expect_props(d, #{
         "course": "none", "reserve_time": "0", "remaining_time": "0", "initial_time": "0",
-        "status": "power_off", "error": "no_error",
+        "status": "off", "error": "no_error",
         "remote_start": "false", "child_lock": "false", "door_lock": "false", "remote_maintain": "false",
-        "setting_course": "standard", "setting_eco_hybrid": "auto",
-        "setting_wrinkle_care": "off", "setting_steam": "off", "setting_dry_level": "standard",
+        "target_course": "standard", "target_eco_hybrid": "auto",
+        "target_wrinkle_care": "off", "target_steam": "off", "target_dry_level": "standard",
         "power": "false", "power_transition": "standby"
     });
     expect_eq(d.sent().len(), 0);
@@ -55,7 +55,7 @@ fn test_course_two_publishes_the_ts_label() {
     let d = device();
     // PR #117 capture: course raw 2.
     d.feed("aaff340a0045000000000100eb00330000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001405bb");
-    expect_props(d, #{ "course": "towels", "status": "power_off" });
+    expect_props(d, #{ "course": "towels", "status": "off" });
     expect_eq(d.script_error(), ());
 }
 
@@ -95,7 +95,7 @@ fn test_start_course_sends_the_f026_payload() {
     // PR #117 capture: state on with remote start armed.
     d.feed("aaff340a0045000000000100eb0033000000000000000000000000000100000000000000000000000040000000000000000000000000000000000000000000000000de5dbb");
     expect_props(d, #{ "status": "on", "remote_start": "true" });
-    d.set("setting_course", "standard");
+    d.set("target_course", "standard");
     d.set("start", "");
     // course 7, dryLevel 3, ecoHybrid 2 - the same draft codes as the TS driver.
     expect_eq(hex_encode(d.sent()[0]), "aa14f0260703020000000000000000000000b5bb");
@@ -119,5 +119,5 @@ fn test_the_descriptor_covers_the_full_ts_surface() {
     let desc = runtime::descriptor(d);
     // 8 module properties + 9 public fields + 5 setting selects.
     expect_eq(desc.props.keys().len(), 22);
-    expect_eq(desc.props.setting_course.options.len(), 10);
+    expect_eq(desc.props.target_course.options.len(), 10);
 }

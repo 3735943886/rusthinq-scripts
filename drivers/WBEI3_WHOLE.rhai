@@ -61,9 +61,9 @@ fn cooking_state() { 1 }
 
 fn burners() {
     [
-        #{ key: "lf", offset: 2, id: 0x01, label: "Left front burner" },
-        #{ key: "rf", offset: 11, id: 0x05, label: "Right burner" },
-        #{ key: "lr", offset: 20, id: 0x00, label: "Left rear burner" }
+        #{ key: "left_front", offset: 2, id: 0x01, label: "Left front burner" },
+        #{ key: "right", offset: 11, id: 0x05, label: "Right burner" },
+        #{ key: "left_rear", offset: 20, id: 0x00, label: "Left rear burner" }
     ]
 }
 

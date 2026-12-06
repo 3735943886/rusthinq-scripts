@@ -26,11 +26,11 @@ fn tub() { "AAFF340A0076007705000100EC00640003020002070000000064001E010000000000
 fn test_a_cycle_reads_as_the_web_showed_it() {
     let d = device();
     d.feed(running());
-    expect_props(d, #{ status: "detecting_weight", course: "standard", power: "true", remote_start: "true" });
+    expect_props(d, #{ status: "detecting", course: "standard", power: "true", remote_start: "true" });
     d.feed(paused());
     expect_props(d, #{ status: "paused" });
     d.feed(switched_off());
-    expect_props(d, #{ status: "power_off", power: "false", course: "", remaining_time: "",
+    expect_props(d, #{ status: "off", power: "false", course: "", remaining_time: "",
                        initial_time: "", reserve_time: "" });
     expect_eq(d.script_error(), ());
 }
@@ -51,10 +51,10 @@ fn test_a_course_stages_its_defaults() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    expect_props(d, #{ setting_course: "standard", setting_eco_hybrid: "auto", setting_dry_level: "standard",
-                       setting_wrinkle_care: "off" });
-    d.set("setting_course", "bedding");
-    expect_props(d, #{ setting_course: "bedding", setting_eco_hybrid: "speed", setting_dry_level: "off" });
+    expect_props(d, #{ target_course: "standard", target_eco_hybrid: "auto", target_dry_level: "standard",
+                       target_wrinkle_care: "off" });
+    d.set("target_course", "bedding");
+    expect_props(d, #{ target_course: "bedding", target_eco_hybrid: "speed", target_dry_level: "off" });
 }
 
 // The web's own start, 14:05:38: 표준 with 에너지, 강력 and 구김방지.
@@ -62,10 +62,10 @@ fn test_the_start_matches_the_web() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "standard");
-    d.set("setting_eco_hybrid", "energy");
-    d.set("setting_dry_level", "intensive");
-    d.set("setting_wrinkle_care", "on");
+    d.set("target_course", "standard");
+    d.set("target_eco_hybrid", "energy");
+    d.set("target_dry_level", "intensive");
+    d.set("target_wrinkle_care", "on");
     let n = d.sent().len();
     d.set("start", "");
     expect_eq(d.sent().len(), n + 1);
@@ -96,8 +96,8 @@ fn test_a_start_needs_remote_control_and_a_valid_choice() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "bedding");
-    d.set("setting_eco_hybrid", "energy");
+    d.set("target_course", "bedding");
+    d.set("target_eco_hybrid", "energy");
     let n = d.sent().len();
     d.set("start", "");
     expect_eq(d.sent().len(), n);
@@ -105,9 +105,9 @@ fn test_a_start_needs_remote_control_and_a_valid_choice() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_dry_level", "low");
+    d.set("target_dry_level", "low");
     expect(d.event("reject") != (), "약 is not a 건조정도 of this model");
-    expect_props(d, #{ setting_dry_level: "standard" });
+    expect_props(d, #{ target_dry_level: "standard" });
 }
 
 fn test_resume_needs_a_pause() {
@@ -124,12 +124,12 @@ fn test_the_descriptor() {
     d.start();
     let p = runtime::descriptor(d).props;
     expect_eq(p.resume.type, "trigger");
-    expect_eq(p.setting_dry_level.options, ["off", "delicate", "standard", "intensive"]);
-    expect_eq(p.setting_eco_hybrid.options, ["energy", "auto", "speed"]);
+    expect_eq(p.target_dry_level.options, ["off", "delicate", "standard", "intensive"]);
+    expect_eq(p.target_eco_hybrid.options, ["energy", "auto", "speed"]);
     // The model file's Course list, none and download.
     expect_eq(p.course.options, ["none", "bedding", "standard", "small_quick", "wool_delicate", "bedding_shake",
                                  "condenser_care", "tub_sterilize", "padding_refresh", "timed_dry", "downloaded_course"]);
-    expect(!p.contains("setting_steam"), "no steam on this model");
+    expect(!p.contains("target_steam"), "no steam on this model");
     // The model file's error codes only; 18 is ERROR_NOFILTER, a missing filter.
     expect(p.error.options.contains("filter_missing"), "18 is a missing filter");
     expect(!p.error.options.contains("filter_installed"), "not an installed one");

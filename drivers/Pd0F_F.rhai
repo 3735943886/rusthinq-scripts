@@ -61,7 +61,7 @@ fn courses() {
 
 fn states() {
     #{ "0": "off", "1": "initial", "2": "paused", "3": "sensing", "4": "soaking", "5": "washing",
-       "6": "rinsing", "7": "spinning", "8": "complete", "9": "reserved", "10": "firmware_update",
+       "6": "rinsing", "7": "spinning", "8": "end", "9": "reserved", "10": "firmware_update",
        "11": "diagnosis" }
 }
 

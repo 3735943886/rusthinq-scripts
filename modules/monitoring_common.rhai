@@ -86,10 +86,10 @@ fn props(states, courses, startable) {
         available: #{ type: "binary", role: "available" },
         power: #{ type: "binary", class: "running", label: "Powered on" },
         status: #{ type: "select", options: t::options(states) },
-        // "course" is where the dial sits; "course_select" is what Start will ask for. They
+        // "course" is where the dial sits; "target_course" is what Start will ask for. They
         // agree until one is changed here, and turning the dial brings them back together.
         course: #{ type: "select", label: "Course (dial)", options: t::options(courses) },
-        course_select: #{ type: "select", rw: true, label: "Course for Start",
+        target_course: #{ type: "select", rw: true, label: "Course for Start",
                           options: startable_names },
         start: #{ type: "trigger", requires: "remote_start" },
         pause: #{ type: "trigger", requires: "remote_start" },
@@ -115,7 +115,7 @@ fn publish(ctx, r, states, courses, startable, errors) {
     ctx.state_set("state", state);
 
     let chosen = follow(ctx, b[p + 5], startable);
-    if chosen != () { il::publish_property(ctx, "course_select", t::name(courses, chosen)); }
+    if chosen != () { il::publish_property(ctx, "target_course", t::name(courses, chosen)); }
 
     il::publish_property(ctx, "power", if off { "false" } else { "true" });
     c::pub_name(ctx, "status", t::name(states, state));
@@ -132,16 +132,16 @@ fn publish(ctx, r, states, courses, startable, errors) {
     il::publish_property(ctx, "error_message", t::name(errors, error) ?? "Unknown error (" + error + ")");
 }
 
-// Handles course_select, pause and power_off; false for any other property. `what` names the
+// Handles target_course, pause and power_off; false for any other property. `what` names the
 // appliance in a rejection ("washer").
 fn control(ctx, prop, value, courses, startable, what) {
     switch prop {
-        "course_select" => {
+        "target_course" => {
             let code = t::code(courses, value);
             if code == () || !select(ctx, code, startable) {
                 c::reject(ctx, prop, "not a course this " + what + " can start");
             } else {
-                il::publish_property(ctx, "course_select", value);
+                il::publish_property(ctx, "target_course", value);
             }
         }
         "pause" => short_control(ctx, control_pause(), prop),

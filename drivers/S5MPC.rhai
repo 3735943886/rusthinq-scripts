@@ -55,7 +55,7 @@ fn courses() {
         "33": "fur_leather_care",
         "36": "suit_uniform_sterilize",
         "67": "silent",
-        "78": "fur_leather"
+        "78": "fur_leather_care_downloaded"
     }
 }
 fn smart_courses() {
@@ -72,7 +72,7 @@ fn smart_courses() {
         "73": "blanket_warm",
         "75": "dress_shirts",
         "76": "snow_rain_dry",
-        "78": "fur_leather",
+        "78": "fur_leather_care",
         "93": "jeans_care",
         "94": "baby_clothes_sterilize",
         "95": "doll_sterilize",
@@ -151,8 +151,8 @@ fn descriptor(ctx) {
  let smart=[];for id in smart_ids() {smart.push(t::name(smart_courses(),id));}
  json_stringify(#{il:0,kind:"clothing_care",label:"Styler",vendor:"LG",model:ctx.model_id(),props:#{
  available:#{type:"binary",role:"available"},power:#{type:"binary"},status:#{type:"select",options:t::options(states())},
- course:#{type:"select",options:t::options(courses())},course_select:#{type:"select",rw:true,options:offered},
- smart_course:#{type:"select",options:t::options(smart_courses())},smart_course_select:#{type:"select",rw:true,options:smart},
+ course:#{type:"select",options:t::options(courses())},target_course:#{type:"select",rw:true,options:offered},
+ smart_course:#{type:"select",options:t::options(smart_courses())},target_smart_course:#{type:"select",rw:true,options:smart},
  power_off:#{type:"trigger"},start:#{type:"trigger"},pause:#{type:"trigger"},resume:#{type:"trigger"},
  reserve_hours:#{type:"number",rw:true,min:0,max:19,step:1,unit:"h"},store:#{type:"binary",rw:true},
  remaining_time:#{type:"number",unit:"min"},initial_time:#{type:"number",unit:"min"},reserve_time:#{type:"number",unit:"min"},
@@ -194,8 +194,8 @@ fn notify(ctx,state,error) {
 fn get(ctx,key,fallback) {let v=ctx.state_get(key);if v==() {fallback} else {v}}
 fn choose_smart(ctx,id) {
  ctx.state_set("smart",id);ctx.state_set("smart_selected",true);ctx.state_set("base",smart_params()[id.to_string()][1]);
- il::publish_property(ctx,"course_select","downloaded_course");
- il::publish_property(ctx,"smart_course_select",t::name(smart_courses(),id));
+ il::publish_property(ctx,"target_course","downloaded_course");
+ il::publish_property(ctx,"target_smart_course",t::name(smart_courses(),id));
  il::publish_property(ctx,"smart_course",t::name(smart_courses(),id));
 }
 fn on_data(ctx,data) {
@@ -210,11 +210,11 @@ fn on_data(ctx,data) {
  if smart!=0 && t::name(smart_courses(),smart)!=() {il::publish_property(ctx,"course","downloaded_course");}
  else {c::pub_name(ctx,"course",t::name(courses(),r[5]));}
  if smart!=0 && t::name(smart_courses(),smart)!=() {c::pub_name(ctx,"smart_course",t::name(smart_courses(),smart));}
- else if smart==0 && get(ctx,"smart_selected",false) {let name=t::name(smart_courses(),get(ctx,"smart",66));il::publish_property(ctx,"smart_course_select",name);il::publish_property(ctx,"smart_course",name);}
+ else if smart==0 && get(ctx,"smart_selected",false) {let name=t::name(smart_courses(),get(ctx,"smart",66));il::publish_property(ctx,"target_smart_course",name);il::publish_property(ctx,"smart_course",name);}
  if smart!=0 && smart_ids().contains(smart) {choose_smart(ctx,smart);}
  else if course_ids().contains(r[5]) {
   ctx.state_set("selected",r[5]);ctx.state_set("base",r[5]);ctx.state_set("smart_selected",false);
-  il::publish_property(ctx,"course_select",t::name(courses(),r[5]));
+  il::publish_property(ctx,"target_course",t::name(courses(),r[5]));
  }
  il::publish_property(ctx,"remaining_time",(if state==0 || state==4 {0} else {r[1]*60+r[2]}).to_string());
  il::publish_property(ctx,"initial_time",(r[3]*60+r[4]).to_string());
@@ -239,12 +239,12 @@ fn download(ctx,smart) {
 }
 fn set_property(ctx,prop,value) {
  if prop=="power_off" || prop=="pause" {ctx.send_raw(aabb_wrap([0xf0,0x24,if prop=="pause" {4} else {1},1,0]));return;}
- if prop=="course_select" {
+ if prop=="target_course" {
   let id=t::code(courses(),value);if id==10 {ctx.state_set("smart_selected",true);}
   else {ctx.state_set("selected",id);ctx.state_set("base",id);ctx.state_set("smart_selected",false);}
   il::publish_property(ctx,prop,value);return;
  }
- if prop=="smart_course_select" {let id=t::code(smart_courses(),value);choose_smart(ctx,id);download(ctx,id);return;}
+ if prop=="target_smart_course" {let id=t::code(smart_courses(),value);choose_smart(ctx,id);download(ctx,id);return;}
  if prop=="reserve_hours" {
   let hours=value.parse_float().to_int();if hours!=0 && (hours<3 || hours>19) {c::reject(ctx,prop,"reservation is 0 or 3..19 hours");return;}
   ctx.state_set("reserve",hours);il::publish_property(ctx,prop,hours.to_string());return;
@@ -269,8 +269,8 @@ fn set_property(ctx,prop,value) {
 }
 fn publish_config(ctx) {
  il::publish_il(ctx,descriptor(ctx));
- il::publish_property(ctx,"course_select",if get(ctx,"smart_selected",false) {"downloaded_course"} else {t::name(courses(),get(ctx,"selected",1))});
- il::publish_property(ctx,"smart_course_select",t::name(smart_courses(),get(ctx,"smart",66)));
+ il::publish_property(ctx,"target_course",if get(ctx,"smart_selected",false) {"downloaded_course"} else {t::name(courses(),get(ctx,"selected",1))});
+ il::publish_property(ctx,"target_smart_course",t::name(smart_courses(),get(ctx,"smart",66)));
  il::publish_property(ctx,"reserve_hours",get(ctx,"reserve",0).to_string());
  il::publish_property(ctx,"store",if get(ctx,"store",false) {"true"} else {"false"});
  if get(ctx,"smart_selected",false) {il::publish_property(ctx,"smart_course",t::name(smart_courses(),get(ctx,"smart",66)));}

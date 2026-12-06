@@ -130,7 +130,7 @@ fn test_power_off() {
     let d = device();
     d.feed(standby());
     d.feed(powered_off());
-    expect_props(d, #{ power: "false", status: "power_off", running: "false", initial_time: "0",
+    expect_props(d, #{ power: "false", status: "off", running: "false", initial_time: "0",
                        cycles: "16", buzzer: "very_high", course: "rinse_spin", soil_wash: "normal",
                        spin: "high" });
 }
@@ -139,7 +139,7 @@ fn test_power_off() {
 fn test_the_settings_reply() {
     let d = device();
     d.feed(settings_reply_power_off());
-    expect_eq(d.property("status"), "power_off");
+    expect_eq(d.property("status"), "off");
 }
 
 // "picks up the single-record snapshot sent on reconnect"
@@ -464,7 +464,7 @@ fn test_current_course() {
 
 // "phase N is <name>" and "no declared state reads as unknown"
 fn test_state_names() {
-    let measured = [[0, "power_off"], [1, "initial"], [2, "paused"], [3, "detecting"], [37, "detecting"],
+    let measured = [[0, "off"], [1, "initial"], [2, "paused"], [3, "detecting"], [37, "detecting"],
                     [11, "running"], [40, "detecting"], [12, "rinsing"], [14, "spinning"], [41, "running"],
                     [42, "end"], [47, "refreshing"], [7, "reserved"], [16, "end"]];
     let d = device();
@@ -546,7 +546,7 @@ fn test_an_armed_reservation() {
     }
     // "powering off clears the reservation"
     d.feed(rec(#{}));
-    expect_props(d, #{ reserve_time: "0", status: "power_off" });
+    expect_props(d, #{ reserve_time: "0", status: "off" });
     // "the bit still means the drum in the phases where that was measured"
     d.feed(started());
     expect_eq(d.property("drum_active"), "true");

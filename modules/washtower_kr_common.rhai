@@ -45,7 +45,7 @@ fn descriptor(ctx) {
   let options=t::options(f.values);
   if key=="course" {options=[];for id in rules().keys() {options.push(f.values[id]);}}
   else {let codes=rule_codes(key);if codes!=() {options=options.filter(|n| codes.contains(t::code(f.values,n)));}}
-  props["setting_"+entity(key)]=#{type:"select",rw:true,options:options};
+  props["target_"+entity(key)]=#{type:"select",rw:true,options:options};
  }
  json_stringify(#{il:0,kind:if model().tag==0x33 {"washer"} else {"dryer"},label:model().deviceName,vendor:"LG",model:ctx.model_id(),props:props})
 }
@@ -127,7 +127,7 @@ fn draft(ctx) {ctx.state_get("draft") ?? #{}}
 fn dirty(ctx) {ctx.state_get("dirty") ?? #{}}
 fn publish_draft(ctx) {
  let draft=draft(ctx);
- for key in settings() {let f=field(key);if draft[key]!=() && f.values!=() {c::pub_name(ctx,"setting_"+entity(key),t::name(f.values,draft[key]));}}
+ for key in settings() {let f=field(key);if draft[key]!=() && f.values!=() {c::pub_name(ctx,"target_"+entity(key),t::name(f.values,draft[key]));}}
 }
 fn course_defaults(ctx,course,preserve) {
  let rule=rules()[course.to_string()];if rule==() {return false;}
@@ -213,9 +213,9 @@ fn start_payload(d) {
 }
 fn rejected(ctx,prop) {c::reject(ctx,prop,"command unavailable in current state or option combination");}
 fn set_property(ctx,prop,value) {
- if prop.starts_with("setting_") {
+ if prop.starts_with("target_") {
   for key in settings() {
-   if "setting_"+entity(key)!=prop {continue;}
+   if "target_"+entity(key)!=prop {continue;}
    let f=field(key);let code=t::code(f.values,value);if code==() {rejected(ctx,prop);return;}
    if key=="course" {if !course_defaults(ctx,code,false) {rejected(ctx,prop);}return;}
    let codes=rule_codes(key);if codes!=() && !codes.contains(code) {rejected(ctx,prop);return;}

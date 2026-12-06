@@ -21,7 +21,7 @@ fn test_a_real_frame_becomes_il_properties() {
     d.feed(running_1());
     expect_props(d, #{
         available: "true", power: "true", status: "running", process: "drying_1",
-        course: "cotton_normal", course_select: "cotton_normal", remaining_time: "45",
+        course: "cotton_normal", target_course: "cotton_normal", remaining_time: "45",
         initial_time: "70", reserve_time: "0", dry_level: "iron_dry", eco_hybrid: "normal",
         energy: "131", error: "false", error_message: "OK", remote_start: "true",
         steam: "false", child_lock: "false", reservation: "false"
@@ -62,7 +62,7 @@ fn test_the_flags_decode_from_their_bits() {
     p[16] = 0x08;
     d.feed(status(p));
     expect_props(d, #{
-        reservation: "true", anti_crease: "true", child_lock: "true", self_clean: "true",
+        reservation: "true", wrinkle_care: "true", child_lock: "true", self_clean: "true",
         damp_dry_signal: "true", hand_iron: "true", steam: "true"
     });
 }
@@ -108,8 +108,8 @@ fn test_pause_and_power_off_are_the_short_controls() {
 
 fn test_a_course_this_dial_does_not_have_is_not_started() {
     let d = device();
-    d.set("course_select", "refresh"); // code 1: on the family table, not on this dial
-    d.set("course_select", "nonsense");
+    d.set("target_course", "refresh"); // code 1: on the family table, not on this dial
+    d.set("target_course", "nonsense");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject") != (), "a reject event was published");
 }
@@ -117,7 +117,7 @@ fn test_a_course_this_dial_does_not_have_is_not_started() {
 fn test_a_chosen_course_is_what_start_asks_for() {
     let d = device();
     d.feed(running_1());
-    d.set("course_select", "towels");
+    d.set("target_course", "towels");
     d.set("start", "");
     // Towels: dry level 0, Eco Hybrid Normal
     expect_eq(a::inner_hex(d, 0), "f0260200020000000000000003000000");

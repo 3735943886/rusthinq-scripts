@@ -24,12 +24,12 @@ fn dry_ready() { "AAFF330A009800754B000100EC008600030502042E00000000000000009F00
 fn test_a_running_cycle_reads_as_the_app_showed_it() {
     let d = device();
     d.feed(intensive_running());
-    expect_props(d, #{ status: "detecting_weight", course: "standard", power: "true" });
+    expect_props(d, #{ status: "detecting", course: "standard", power: "true" });
     d.feed(intensive_paused());
     expect_props(d, #{ status: "paused" });
     d.feed(switched_off());
     // The record still holds 표준 and 188 min after power off; neither means anything then.
-    expect_props(d, #{ status: "power_off", power: "false", course: "", remaining_time: "",
+    expect_props(d, #{ status: "off", power: "false", course: "", remaining_time: "",
                        initial_time: "", reserve_time: "" });
     d.feed(armed_idle());
     expect_props(d, #{ course: "none", remaining_time: "153" });
@@ -59,11 +59,11 @@ fn test_a_course_stages_its_defaults() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "bedding");
-    expect_props(d, #{ setting_course: "bedding", setting_temp: "30", setting_rinse: "3x", setting_spin: "mid",
-                        setting_soil_wash: "standard", setting_turbo_wash: "off" });
-    d.set("setting_course", "standard");
-    expect_props(d, #{ setting_temp: "40", setting_rinse: "2x", setting_spin: "mid", setting_turbo_wash: "on" });
+    d.set("target_course", "bedding");
+    expect_props(d, #{ target_course: "bedding", target_temp: "30", target_rinse: "3x", target_spin: "mid",
+                        target_soil_wash: "standard", target_turbo_wash: "off" });
+    d.set("target_course", "standard");
+    expect_props(d, #{ target_temp: "40", target_rinse: "2x", target_spin: "mid", target_turbo_wash: "on" });
 }
 
 // The app's own start, 13:02:03: 표준 with 강력, 30 C, 4 rinses, 강 spin, turbo wash off.
@@ -71,12 +71,12 @@ fn test_the_start_matches_the_app() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "standard");
-    d.set("setting_soil_wash", "intensive");
-    d.set("setting_temp", "30");
-    d.set("setting_spin", "high");
-    d.set("setting_rinse", "4x");
-    d.set("setting_turbo_wash", "off");
+    d.set("target_course", "standard");
+    d.set("target_soil_wash", "intensive");
+    d.set("target_temp", "30");
+    d.set("target_spin", "high");
+    d.set("target_rinse", "4x");
+    d.set("target_turbo_wash", "off");
     let n = d.sent().len();
     d.set("start", "");
     expect_eq(d.sent().len(), n + 1);
@@ -117,8 +117,8 @@ fn test_a_start_needs_remote_control_and_a_valid_choice() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "wool");
-    d.set("setting_temp", "95");
+    d.set("target_course", "wool");
+    d.set("target_temp", "95");
     let n = d.sent().len();
     d.set("start", "");
     expect_eq(d.sent().len(), n);
@@ -131,11 +131,11 @@ fn test_no_wash_step_is_not_offered() {
     let d = device();
     d.start();
     d.feed(armed_idle());
-    d.set("setting_course", "standard");
-    d.set("setting_soil_wash", "off");
+    d.set("target_course", "standard");
+    d.set("target_soil_wash", "off");
     expect(d.event("reject") != (), "soilWash off is refused");
-    expect_props(d, #{ setting_soil_wash: "standard" });
-    expect(!runtime::descriptor(d).props.setting_soil_wash.options.contains("off"), "off is not an option");
+    expect_props(d, #{ target_soil_wash: "standard" });
+    expect(!runtime::descriptor(d).props.target_soil_wash.options.contains("off"), "off is not an option");
 }
 
 fn test_resume_needs_a_pause() {
@@ -151,9 +151,9 @@ fn test_the_descriptor() {
     let d = device();
     d.start();
     let p = runtime::descriptor(d).props;
-    expect_eq(p.setting_course.options, ["boil", "bedding", "standard", "quick_14min", "tub_sterilize", "wool"]);
+    expect_eq(p.target_course.options, ["boil", "bedding", "standard", "quick_14min", "tub_sterilize", "wool"]);
     expect_eq(p.resume.type, "trigger");
-    expect_eq(p.setting_spin.options, ["off", "delicate", "low", "mid", "high", "max", "drain_only"]);
+    expect_eq(p.target_spin.options, ["off", "delicate", "low", "mid", "high", "max", "drain_only"]);
     // The model file's Course list, none and download, and its error codes.
     expect_eq(p.course.options, ["none", "boil", "bedding", "standard", "quick_14min", "tub_sterilize", "wool",
                                  "downloaded_course"]);

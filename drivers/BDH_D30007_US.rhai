@@ -35,7 +35,7 @@ fn courses() {
        "46": "shrinkage_relief", "50": "rainy_days", "51": "easy_iron", "255": "downloaded_course" }
 }
 
-fn download_courses() { #{ "0": "none", "114": "wrinkle_prevention", "140": "rack_dry" } }
+fn download_courses() { #{ "0": "none", "114": "minimize_wrinkles", "140": "rack_dry" } }
 fn dry_levels() { #{ "0": "none", "1": "damp_dry", "2": "less_dry", "3": "iron", "4": "cupboard", "5": "very_dry" } }
 fn eco_hybrids() { #{ "0": "none", "1": "eco", "2": "normal", "3": "turbo" } }
 fn buzzers() { #{ "0": "off", "1": "1", "2": "2", "3": "3", "4": "4" } }

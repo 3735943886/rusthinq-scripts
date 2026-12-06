@@ -23,9 +23,9 @@ import "il_common" as il;
 
 fn burners() {
     [
-        #{ key: "lf", offset: 2, label: "Left front burner" },
-        #{ key: "rf", offset: 11, label: "Right front burner" },
-        #{ key: "lr", offset: 20, label: "Third burner (left rear, position unconfirmed)" }
+        #{ key: "left_front", offset: 2, label: "Left front burner" },
+        #{ key: "right_front", offset: 11, label: "Right front burner" },
+        #{ key: "left_rear", offset: 20, label: "Third burner (left rear, position unconfirmed)" }
     ]
 }
 

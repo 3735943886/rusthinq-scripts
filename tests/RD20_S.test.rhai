@@ -83,7 +83,7 @@ fn test_the_descriptor() {
     expect_eq(desc.kind, "dryer");
     expect_eq(desc.props.drum_light_auto.rw, true);
     expect_eq(desc.props.energy.series, "counter");
-    expect_eq(desc.props.status.options, ["off", "complete", "running", "cooling"]);
+    expect_eq(desc.props.status.options, ["off", "end", "running", "cooling"]);
     expect_eq(d.script_error(), ());
 }
 
@@ -173,7 +173,7 @@ fn test_running_cooling_complete() {
     d.feed(cooling_5());
     expect_eq(d.property("status"), "cooling");
     d.feed(complete_1());
-    expect_eq(d.property("status"), "complete");
+    expect_eq(d.property("status"), "end");
 }
 
 // "status 0x00 publishes power_off" / "an unrecognised status value ..." (absent here)

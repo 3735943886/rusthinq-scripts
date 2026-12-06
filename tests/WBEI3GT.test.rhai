@@ -19,10 +19,10 @@ fn test_the_live_idle_frame_becomes_il_properties() {
         flex_mode: "off",
         remote_start: "false",
         drawer_power_level: "0",
-        lf: "false", lf_state: "INIT", lf_power_level: "0",
-        lf_operation_time: "0", lf_timer_remaining: "0",
-        lr: "false", rf: "false", rr: "false", center: "false",
-        center_state: "INIT"
+        left_front: "false", left_front_state: "off", left_front_power_level: "0",
+        left_front_cooking_time: "0", left_front_timer_remaining: "0",
+        right: "false", left_rear: "false", right_rear: "false", center: "false",
+        center_state: "off"
     });
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
@@ -50,15 +50,15 @@ fn test_a_constructed_lit_burner_frame() {
         cooking: "true",
         flex_mode: "left_flex",
         remote_start: "true",
-        lf: "true",
-        lf_state: "COOKING_IN_PROGRESS",
-        lf_power_level: "9",
-        lf_operation_time: "90",
-        lf_timer_remaining: "300",
+        left_front: "true",
+        left_front_state: "cooking",
+        left_front_power_level: "9",
+        left_front_cooking_time: "1",
+        left_front_timer_remaining: "5",
         center: "true",
-        center_state: "PAUSED",
+        center_state: "paused",
         center_power_level: "3",
-        rr: "false"
+        right_rear: "false"
     });
     expect_eq(d.script_error(), ());
 }
@@ -69,10 +69,10 @@ fn test_a_constructed_ec_uses_the_second_record() {
     d.feed(a::framed(hex_decode("42ec000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001050000000000000000000000000000000000000000000000000000")));
     expect_props(d, #{
         cooking: "true",
-        rf: "true",
-        rf_state: "COOKING_IN_PROGRESS",
-        rf_power_level: "5",
-        lf: "false"
+        left_rear: "true",
+        left_rear_state: "cooking",
+        left_rear_power_level: "5",
+        left_front: "false"
     });
     expect_eq(d.script_error(), ());
 }
@@ -91,7 +91,7 @@ fn test_writes_are_rejected_and_nothing_is_sent() {
 fn test_a_fresh_start_publishes_nothing() {
     let d = device();
     d.start();
-    expect(d.property("lf_state") == (), "nothing is published before a record");
+    expect(d.property("left_front_state") == (), "nothing is published before a record");
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -101,7 +101,7 @@ fn test_a_restart_republishes_the_kept_record() {
     d.feed(a::framed(hex_decode("42eb030101091e01000000050000000000000000000000000000000000000000000000000000000002030000000000000000")));
     let sent = d.sent().len();
     d.start();
-    expect_props(d, #{ cooking: "true", lf: "true", lf_state: "COOKING_IN_PROGRESS", lf_power_level: "9", center_state: "PAUSED" });
+    expect_props(d, #{ cooking: "true", left_front: "true", left_front_state: "cooking", left_front_power_level: "9", center_state: "paused" });
     expect_eq(d.sent().len(), sent);
     expect_eq(d.script_error(), ());
 }
@@ -118,7 +118,7 @@ fn test_a_reconnect_does_not_overwrite_reported_values() {
     expect_eq(d.property("available"), "false");
     let sent = d.sent().len();
     d.start();
-    expect_props(d, #{ cooking: "true", lf: "true", lf_state: "COOKING_IN_PROGRESS", lf_power_level: "9", center_state: "PAUSED" });
+    expect_props(d, #{ cooking: "true", left_front: "true", left_front_state: "cooking", left_front_power_level: "9", center_state: "paused" });
     expect_eq(d.sent().len(), sent);
     expect_eq(d.script_error(), ());
 }

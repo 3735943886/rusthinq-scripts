@@ -40,20 +40,21 @@ import "il_common" as il;
 
 fn flex_modes() { #{ "0": "off", "1": "left_flex", "2": "right_flex" } }
 fn burner_states() {
-    #{ "0": "INIT", "1": "COOKING_IN_PROGRESS", "2": "PAUSED", "3": "LOCK" }
+    #{ "0": "off", "1": "cooking", "2": "paused", "3": "locked" }
 }
 // Labels follow this unit's physical burners, not the protocol slot names. The owner's
 // unit has three burners (left front, left rear, right); on 2026-11-06 they were lit in
 // that order at power 1, 2, 3 and the records lit lf, rf, lr in that order with those
 // power levels. On 2026-11-07 a real cook on the left front and right burners lit lf and
 // lr, and the cloud named them left_front and right_front. So slot rf is the left rear
-// burner and slot lr the right burner; rr and center never changed. Keys stay as they are so entity IDs do not move.
+// burner and slot lr the right burner; rr and center never changed. Keys name the physical burners, as on the
+// sibling cooktops (issue #51).
 fn burners() {
     [
-        #{ key: "lf", offset: 2, label: "Left front burner" },
-        #{ key: "lr", offset: 11, label: "Right burner" },
-        #{ key: "rf", offset: 20, label: "Left rear burner" },
-        #{ key: "rr", offset: 29, label: "Unused slot (right rear)" },
+        #{ key: "left_front", offset: 2, label: "Left front burner" },
+        #{ key: "right", offset: 11, label: "Right burner" },
+        #{ key: "left_rear", offset: 20, label: "Left rear burner" },
+        #{ key: "right_rear", offset: 29, label: "Unused slot (right rear)" },
         #{ key: "center", offset: 38, label: "Unused slot (center)" }
     ]
 }
@@ -70,8 +71,8 @@ fn descriptor(ctx) {
         props[b.key] = #{ type: "binary", label: b.label };
         props[b.key + "_state"] = #{ type: "select", options: t::options(burner_states()), label: b.label + " state" };
         props[b.key + "_power_level"] = #{ type: "number", label: b.label + " power level" };
-        props[b.key + "_operation_time"] = #{ type: "number", class: "duration", unit: "s", label: b.label + " operation time" };
-        props[b.key + "_timer_remaining"] = #{ type: "number", class: "duration", unit: "s", label: b.label + " timer remaining" };
+        props[b.key + "_cooking_time"] = #{ type: "number", class: "duration", unit: "min", label: b.label + " cooking time" };
+        props[b.key + "_timer_remaining"] = #{ type: "number", class: "duration", unit: "min", label: b.label + " timer remaining" };
     }
     json_stringify(#{ il: 0, kind: "cooktop", label: "Cooktop", vendor: "LG",
                       model: ctx.model_id(), props: props })
@@ -123,13 +124,15 @@ fn publish_record(ctx, r) {
     for b in burners() {
         let base = b.offset;
         let state = r[base];
-        let on = state != 0 && state != 3; // INIT and LOCK are the known not-heating states
+        let on = state != 0 && state != 3; // INIT (off) and LOCK (locked) are the known not-heating states
         if on { any_on = true; }
         il::publish_property(ctx, b.key, c::on_off(if on { 1 } else { 0 }));
         publish_enum(ctx, b.key + "_state", burner_states(), state);
         il::publish_property(ctx, b.key + "_power_level", r[base + 1].to_string());
-        il::publish_property(ctx, b.key + "_operation_time", duration(r, base + 2).to_string());
-        il::publish_property(ctx, b.key + "_timer_remaining", duration(r, base + 6).to_string());
+        // In whole minutes, as the sibling cooktops publish them: the time cooked rounded down,
+        // the timer rounded up (as a countdown display shows it).
+        il::publish_property(ctx, b.key + "_cooking_time", (duration(r, base + 2) / 60).to_string());
+        il::publish_property(ctx, b.key + "_timer_remaining", ((duration(r, base + 6) + 59) / 60).to_string());
     }
     il::publish_property(ctx, "cooking", c::on_off(if any_on { 1 } else { 0 }));
 }

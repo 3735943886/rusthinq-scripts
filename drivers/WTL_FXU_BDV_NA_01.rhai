@@ -151,7 +151,7 @@ fn dryer_errors() {
 
 fn dryer_states() {
     #{ "0": "poweroff", "1": "initial", "2": "running", "3": "pause", "4": "end", "5": "error",
-       "6": "audible_diagnosis", "7": "drying", "8": "cooling", "9": "wrinklecare", "10": "reserved",
+       "6": "audible_diagnosis", "7": "drying", "8": "cooling", "9": "wrinkle_care", "10": "reserved",
        "11": "delayload", "12": "spinreerve", "13": "autotest", "14": "detecting", "15": "steam",
        "16": "clothing_recognition", "17": "condenser_clean", "18": "beddingbrushing",
        "19": "dry_refreshing", "20": "allergy_care", "21": "condensercare",

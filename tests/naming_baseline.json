@@ -1,23 +1,14 @@
 {
   "about": "Allowed exceptions to docs/writing-a-driver.md#naming, checked by tools/check_contracts.py. Entries that predate the rule go away as renames fix them; an entry that no longer occurs fails the check until removed. near_spellings also holds pairs that look alike but are different options (say so in the PR).",
-  "non_snake_case": {
-    "WBEI3GT/center_state": ["INIT", "COOKING_IN_PROGRESS", "PAUSED", "LOCK"],
-    "WBEI3GT/lf_state": ["INIT", "COOKING_IN_PROGRESS", "PAUSED", "LOCK"],
-    "WBEI3GT/lr_state": ["INIT", "COOKING_IN_PROGRESS", "PAUSED", "LOCK"],
-    "WBEI3GT/rf_state": ["INIT", "COOKING_IN_PROGRESS", "PAUSED", "LOCK"],
-    "WBEI3GT/rr_state": ["INIT", "COOKING_IN_PROGRESS", "PAUSED", "LOCK"]
-  },
+  "non_snake_case": {},
   "near_spellings": [
     {"group": "clothing_care", "prop": "download_course", "values": ["thick_padding_care", "thick_padding_dry"]},
     {"group": "clothing_care", "prop": "smart_course", "values": ["thick_padding_care", "thick_padding_dry"]},
     {"group": "dryer", "prop": "course", "values": ["bedding_refresh", "padding_refresh"]},
-    {"group": "dryer", "prop": "course", "values": ["rainy_season", "rainy_season_dry"]},
     {"group": "dryer", "prop": "course", "values": ["steam_fresh", "steam_refresh"]},
-    {"group": "dryer", "prop": "status", "values": ["steam", "steaming"]},
     {"group": "washer", "prop": "course", "values": ["ease_care", "easy_care"]},
     {"group": "washer", "prop": "course", "values": ["rainy_season", "rainy_season_dry"]},
     {"group": "washer", "prop": "course", "values": ["steam_refresh", "steam_refresh_dry"]},
-    {"group": "washer", "prop": "status", "values": ["auto_detergent_dosing", "detergent_dosing"]},
-    {"group": "washer", "prop": "status", "values": ["steam", "steaming"]}
+    {"group": "washer", "prop": "status", "values": ["auto_detergent_dosing", "detergent_dosing"]}
   ]
 }

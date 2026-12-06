@@ -59,7 +59,7 @@ fn test_a_course_starts_pauses_and_resumes_as_the_app_and_unit_did() {
     d.start();
     d.feed(standby());
     let n = d.sent().len();
-    d.set("course_select", "styling_standard");
+    d.set("target_course", "styling_standard");
     d.set("start_course", "true");
     expect_eq(hex_encode(d.sent()[d.sent().len() - 1]).to_upper(),
         "AA34F02601010004000000000002645A00000005005A05B45A01B4001AB40000000000000000000000000000000000000000FABB");
@@ -122,7 +122,7 @@ fn test_night_dry_on_start_sends_the_apps_start_frame_with_storage() {
     expect_eq(d.property("night_dry_on_start"), "false");
     d.set("night_dry_on_start", "true");
     expect_eq(d.property("night_dry_on_start"), "true");
-    d.set("course_select", "styling_standard");
+    d.set("target_course", "styling_standard");
     let n = d.sent().len();
     d.set("start_course", "");
     expect_eq(hex_encode(d.sent()[n]).to_upper(),
@@ -143,8 +143,8 @@ fn test_steam_dry_is_course_40_on_the_f4() {
     let d = device();
     d.start();
     d.feed(standby());
-    expect_eq(runtime::descriptor(d).props.course_select.options.contains("steam_dry"), true);
-    d.set("course_select", "steam_dry");
+    expect_eq(runtime::descriptor(d).props.target_course.options.contains("steam_dry"), true);
+    d.set("target_course", "steam_dry");
     let n = d.sent().len();
     d.set("start_course", "");
     expect_eq(hex_encode(d.sent()[n]).sub_string(0, 32).to_upper(), "AA34F02628010004000000000082" + "0000");
