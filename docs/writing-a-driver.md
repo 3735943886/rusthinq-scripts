@@ -141,10 +141,19 @@ every driver of a kind, and names already published are changed only on purpose.
 2. **Reuse before inventing.** Before adding a property or a value, look at what drivers of the
    same kind already publish (`grep -rn '"paused"' drivers modules`, or the descriptors in
    their tests). If one exists for the same concept, use its spelling, even where you would
-   have named it differently.
+   have named it differently. The same LG code is the same concept: a code that another
+   model's driver already names (same field, same number) takes that name. Where drivers
+   disagree, the spelling most of them use wins; on a tie, LG's own name for the code (the
+   model JSON constant, which upstream rethink's drivers often record: `RACKDRY` → `rack_dry`,
+   `WRINKLECARE` → `wrinkle_care`).
 3. **Property names follow the family**: `status` for the run state, `course` for the selected
    course, `error`, `remaining_time`, `child_lock`, `door`, as most washers, dryers and stylers
-   already do.
+   already do. Two more conventions apply across kinds:
+   - A writable choice for the next run, next to the value the appliance reports, is
+     `target_<name>` (`target_course`, `target_spin`, `target_wrinkle_care`), not `setting_*`
+     or `*_select`.
+   - Parts are named by where they physically are (`left_front`, `left_rear`, `right`), not by
+     the protocol's slot names, which need not match the appliance (WBEI3GT's slots did not).
 4. **When nothing exists yet:**
    - Separate words with `_` (`speed_wash`, not `speedwash`).
    - Use US spelling (`color`, `deodorization`).
@@ -157,8 +166,8 @@ every driver of a kind, and names already published are changed only on purpose.
    rusthinq-local PR.
 
 `tools/check_contracts.py` enforces rules 1 and 2 (see [the checks](#common-and-il-contract-checks)).
-Names that predate these rules are listed in `tests/naming_baseline.json` and are being unified
-over time (issue #51).
+Names that predate these rules were unified in issue #51. `tests/naming_baseline.json` now holds
+only near-spelling pairs that are different options; a new entry needs that reason in its PR.
 
 ## 3. The hooks
 
