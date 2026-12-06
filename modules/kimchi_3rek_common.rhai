@@ -8,7 +8,7 @@
 // 맛지킴 김치 (강) as 0, (중) as 1 and (약) as 2, and 하칸 sent 야채/과일 (강) as 3, (중) as 4,
 // (약) as 5; the unit echoed each in its 11 EC record and the app showed (중) for 1 and 4.
 // Its other codes differ from these tables too (냉동 10, 유산균 김치+ 11, 익힘 13, (강▲) 22,
-// (약▼) 21), so it has its own tables (rok_*_modes), with the app's names and order; each code
+// (약▼) 21), so it has its own tables (rok_*_modes), in the app's order, named as the other tables (the app's Korean names are the integration's translations); each code
 // was chosen in the app on 2026-12-03 and echoed by the unit (유산균 김치+ and 익힘 on 상칸 only,
 // 중칸 assumed the same). Its compartment writes are this family's frame (index 1 top, 3 middle,
 // 4 bottom), byte for byte the app's, except that each 다목적 보관 mode (codes 31-48) carries its
@@ -60,9 +60,9 @@ import "fridge_common" as f;
 import "table_common" as t;
 import "il_common" as il;
 
-fn left_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "냉장 (중)", "4": "냉장 (강)", "5": "냉장 (약)", "6": "냉동", "7": "유산균 김치+", "8": "유산균 김치+ (1단계)", "9": "유산균 김치+ (2단계)", "10": "유산균 김치+ (3단계)", "11": "익힘", "12": "맛지킴 김치 (중) 익힘 완료", "21": "맛지킴 김치 (약)", "22": "맛지킴 김치 (강)", "45": "멀티모드 45", "46": "멀티모드 46", "47": "멀티모드 47", "48": "멀티모드 48", "59": "멀티모드 59", "60": "멀티모드 60", "61": "멀티모드 61", "101": "클라우드 보관" } }
-fn middle_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "야채·과일 (중)", "4": "야채·과일 (강)", "5": "야채·과일 (약)", "6": "구입 김치", "7": "유산균 김치+", "8": "유산균 김치+ (1단계)", "9": "유산균 김치+ (2단계)", "10": "유산균 김치+ (3단계)", "11": "익힘", "12": "맛지킴 김치 (중) 익힘 완료", "13": "꺼짐", "21": "맛지킴 김치 (약)", "22": "맛지킴 김치 (강)", "31": "멀티모드 31", "32": "멀티모드 32", "33": "멀티모드 33", "34": "멀티모드 34", "35": "멀티모드 35", "37": "멀티모드 37", "38": "멀티모드 38", "39": "멀티모드 39", "40": "멀티모드 40", "42": "멀티모드 42", "43": "멀티모드 43", "44": "멀티모드 44", "49": "멀티모드 49", "55": "멀티모드 55", "56": "멀티모드 56", "58": "멀티모드 58", "59": "멀티모드 59", "60": "멀티모드 60", "61": "멀티모드 61", "101": "클라우드 보관", "102": "클라우드 익힘", "103": "클라우드 익힘 (1단계)", "104": "클라우드 익힘 (2단계)", "105": "클라우드 익힘 (3단계)" } }
-fn bottom_modes() { #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "야채·과일 (중)", "4": "야채·과일 (강)", "5": "야채·과일 (약)", "6": "쌀·잡곡", "7": "육류/생선", "8": "오래 보관", "9": "꺼짐", "21": "맛지킴 김치 (약)", "22": "맛지킴 김치 (강)", "31": "멀티모드 31", "32": "멀티모드 32", "33": "멀티모드 33", "34": "멀티모드 34", "35": "멀티모드 35", "36": "멀티모드 36", "37": "멀티모드 37", "38": "멀티모드 38", "39": "멀티모드 39", "40": "멀티모드 40", "41": "멀티모드 41", "42": "멀티모드 42", "43": "멀티모드 43", "44": "멀티모드 44", "49": "멀티모드 49", "50": "멀티모드 50", "51": "멀티모드 51", "52": "멀티모드 52", "53": "멀티모드 53", "54": "멀티모드 54", "55": "멀티모드 55", "56": "멀티모드 56", "57": "멀티모드 57", "58": "멀티모드 58", "59": "멀티모드 59", "60": "멀티모드 60", "61": "멀티모드 61", "101": "클라우드 보관" } }
+fn left_modes() { #{ "0": "kimchi_keep_medium", "1": "kimchi_keep_high", "2": "kimchi_keep_low", "3": "fridge_medium", "4": "fridge_high", "5": "fridge_low", "6": "freezer", "7": "probiotic_kimchi_plus", "8": "probiotic_kimchi_plus_1", "9": "probiotic_kimchi_plus_2", "10": "probiotic_kimchi_plus_3", "11": "ripen", "12": "kimchi_keep_medium_ripened", "21": "kimchi_keep_low", "22": "kimchi_keep_high", "45": "multi_mode_45", "46": "multi_mode_46", "47": "multi_mode_47", "48": "multi_mode_48", "59": "multi_mode_59", "60": "multi_mode_60", "61": "multi_mode_61", "101": "cloud_storage" } }
+fn middle_modes() { #{ "0": "kimchi_keep_medium", "1": "kimchi_keep_high", "2": "kimchi_keep_low", "3": "vegetable_fruit_medium", "4": "vegetable_fruit_high", "5": "vegetable_fruit_low", "6": "store_bought_kimchi", "7": "probiotic_kimchi_plus", "8": "probiotic_kimchi_plus_1", "9": "probiotic_kimchi_plus_2", "10": "probiotic_kimchi_plus_3", "11": "ripen", "12": "kimchi_keep_medium_ripened", "13": "off", "21": "kimchi_keep_low", "22": "kimchi_keep_high", "31": "multi_mode_31", "32": "multi_mode_32", "33": "multi_mode_33", "34": "multi_mode_34", "35": "multi_mode_35", "37": "multi_mode_37", "38": "multi_mode_38", "39": "multi_mode_39", "40": "multi_mode_40", "42": "multi_mode_42", "43": "multi_mode_43", "44": "multi_mode_44", "49": "multi_mode_49", "55": "multi_mode_55", "56": "multi_mode_56", "58": "multi_mode_58", "59": "multi_mode_59", "60": "multi_mode_60", "61": "multi_mode_61", "101": "cloud_storage", "102": "cloud_ripen", "103": "cloud_ripen_1", "104": "cloud_ripen_2", "105": "cloud_ripen_3" } }
+fn bottom_modes() { #{ "0": "kimchi_keep_medium", "1": "kimchi_keep_high", "2": "kimchi_keep_low", "3": "vegetable_fruit_medium", "4": "vegetable_fruit_high", "5": "vegetable_fruit_low", "6": "rice_grain", "7": "meat_fish", "8": "long_term_storage", "9": "off", "21": "kimchi_keep_low", "22": "kimchi_keep_high", "31": "multi_mode_31", "32": "multi_mode_32", "33": "multi_mode_33", "34": "multi_mode_34", "35": "multi_mode_35", "36": "multi_mode_36", "37": "multi_mode_37", "38": "multi_mode_38", "39": "multi_mode_39", "40": "multi_mode_40", "41": "multi_mode_41", "42": "multi_mode_42", "43": "multi_mode_43", "44": "multi_mode_44", "49": "multi_mode_49", "50": "multi_mode_50", "51": "multi_mode_51", "52": "multi_mode_52", "53": "multi_mode_53", "54": "multi_mode_54", "55": "multi_mode_55", "56": "multi_mode_56", "57": "multi_mode_57", "58": "multi_mode_58", "59": "multi_mode_59", "60": "multi_mode_60", "61": "multi_mode_61", "101": "cloud_storage" } }
 
 // 3ROK2G03VI240SL2 has three compartments (no right one).
 fn three_compartment(ctx) { ctx.model_id() == "3ROK2G03VI240SL2" }
@@ -72,29 +72,29 @@ fn night_glare_modes() { #{ "0": "off", "2": "sunset_to_sunrise", "3": "custom_s
 // 3ROK2G03VI240SL2's own wire codes, as [code, name] in the ThinQ app's order and with its names
 // (each chosen in the app on one unit, 2026-12-03, and echoed in the 11 EC record).
 fn rok_kimchi() {
-    [[22, "맛지킴 김치 (강▲)"], [0, "맛지킴 김치 (강)"], [1, "맛지킴 김치 (중)"], [2, "맛지킴 김치 (약)"],
-     [21, "맛지킴 김치 (약▼)"]]
+    [[22, "kimchi_keep_high_plus"], [0, "kimchi_keep_high"], [1, "kimchi_keep_medium"], [2, "kimchi_keep_low"],
+     [21, "kimchi_keep_low_minus"]]
 }
 // 다목적 보관 modes (each compartment's list in the app is the user's pick of these, at most five;
 // all were added in the app's editor and saved on one unit, 2026-12-03). The app shows the fruit
 // ones as 과일 (<fruit>) and writes each with its own byte before the code (rok_flags).
-fn rok_drinks() { [[46, "맥주/소주"], [47, "우유/요거트"], [48, "주스/탄산/소스"], [45, "막걸리"]] }
+fn rok_drinks() { [[46, "beer_soju"], [47, "milk_yogurt"], [48, "juice_soda_sauce"], [45, "makgeolli"]] }
 fn rok_produce(bottom) {
-    let fruit = [[32, "과일 (사과)"], [33, "과일 (배)"], [34, "과일 (복숭아)"], [35, "과일 (멜론)"]];
-    if bottom { fruit += [[36, "과일 (바나나)"]]; }
-    fruit += [[37, "과일 (포도/자두)"], [38, "과일 (키위)"], [39, "과일 (수박)"], [40, "과일 (딸기/오렌지)"]];
-    let veg = if bottom { [[41, "호박/가지"]] } else { [] };
-    [[31, "야채 샐러드"]] + fruit + veg + [[42, "잎 채소"], [43, "줄기 채소"], [44, "뿌리 채소"]]
+    let fruit = [[32, "fruit_apple"], [33, "fruit_pear"], [34, "fruit_peach"], [35, "fruit_melon"]];
+    if bottom { fruit += [[36, "fruit_banana"]]; }
+    fruit += [[37, "fruit_grape_plum"], [38, "fruit_kiwi"], [39, "fruit_watermelon"], [40, "fruit_strawberry_orange"]];
+    let veg = if bottom { [[41, "squash_eggplant"]] } else { [] };
+    [[31, "vegetable_salad"]] + fruit + veg + [[42, "leafy_vegetables"], [43, "stem_vegetables"], [44, "root_vegetables"]]
 }
 fn rok_top_modes() {
-    rok_kimchi() + [[3, "냉장 (강)"], [4, "냉장 (중)"], [5, "냉장 (약)"], [10, "냉동"], [11, "유산균 김치+"],
-                    [13, "익힘"]] + rok_drinks()
+    rok_kimchi() + [[3, "fridge_high"], [4, "fridge_medium"], [5, "fridge_low"], [10, "freezer"], [11, "probiotic_kimchi_plus"],
+                    [13, "ripen"]] + rok_drinks()
 }
 fn rok_middle_modes() {
-    rok_kimchi() + [[3, "야채/과일 (강)"], [4, "야채/과일 (중)"], [5, "야채/과일 (약)"], [6, "구입 김치"],
-                    [11, "유산균 김치+"], [13, "익힘"]] + rok_produce(false)
+    rok_kimchi() + [[3, "vegetable_fruit_high"], [4, "vegetable_fruit_medium"], [5, "vegetable_fruit_low"], [6, "store_bought_kimchi"],
+                    [11, "probiotic_kimchi_plus"], [13, "ripen"]] + rok_produce(false)
 }
-fn rok_bottom_modes() { [[3, "야채/과일 (강)"], [4, "야채/과일 (중)"], [5, "야채/과일 (약)"]] + rok_produce(true) }
+fn rok_bottom_modes() { [[3, "vegetable_fruit_high"], [4, "vegetable_fruit_medium"], [5, "vegetable_fruit_low"]] + rok_produce(true) }
 // The byte the app writes before each 다목적 보관 code (00 for the other modes), as listed in
 // the app's F0 0B save of the lists: the same for a mode in every compartment.
 fn rok_flags() {

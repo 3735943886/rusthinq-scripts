@@ -27,18 +27,18 @@ import "table_common" as t;
 import "il_common" as il;
 
 fn top_modes() {
-    #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "냉장 (중)",
-       "4": "냉장 (강)", "5": "냉장 (약)", "6": "냉동", "7": "익힘", "9": "꺼짐", "10": "유산균 김치+" }
+    #{ "0": "kimchi_keep_medium", "1": "kimchi_keep_high", "2": "kimchi_keep_low", "3": "fridge_medium",
+       "4": "fridge_high", "5": "fridge_low", "6": "freezer", "7": "ripen", "9": "off", "10": "probiotic_kimchi_plus" }
 }
 fn middle_modes() {
-    #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "야채·과일 (중)",
-       "4": "야채·과일 (강)", "5": "야채·과일 (약)", "6": "구입 김치", "7": "유산균 김치+", "11": "익힘",
-       "13": "꺼짐" }
+    #{ "0": "kimchi_keep_medium", "1": "kimchi_keep_high", "2": "kimchi_keep_low", "3": "vegetable_fruit_medium",
+       "4": "vegetable_fruit_high", "5": "vegetable_fruit_low", "6": "store_bought_kimchi", "7": "probiotic_kimchi_plus", "11": "ripen",
+       "13": "off" }
 }
 fn bottom_modes() {
-    #{ "0": "맛지킴 김치 (중)", "1": "맛지킴 김치 (강)", "2": "맛지킴 김치 (약)", "3": "야채·과일 (중)",
-       "4": "야채·과일 (강)", "5": "야채·과일 (약)", "6": "쌀·잡곡", "7": "육류/생선", "8": "오래 보관",
-       "9": "꺼짐" }
+    #{ "0": "kimchi_keep_medium", "1": "kimchi_keep_high", "2": "kimchi_keep_low", "3": "vegetable_fruit_medium",
+       "4": "vegetable_fruit_high", "5": "vegetable_fruit_low", "6": "rice_grain", "7": "meat_fish", "8": "long_term_storage",
+       "9": "off" }
 }
 fn notifications() { #{ "23": "door_is_open" } }
 

@@ -36,10 +36,10 @@ fn test_the_live_eb_becomes_il_properties() {
     d.feed(eb());
     expect_props(d, #{
         available: "true",
-        left_compartment: "맛지킴 김치 (약)",
-        right_compartment: "맛지킴 김치 (약)",
-        middle_compartment: "맛지킴 김치 (중)",
-        bottom_compartment: "야채·과일 (약)",
+        left_compartment: "kimchi_keep_low",
+        right_compartment: "kimchi_keep_low",
+        middle_compartment: "kimchi_keep_medium",
+        bottom_compartment: "vegetable_fruit_low",
         one_touch_deodorize: "false",
         door: "false"
     });
@@ -52,10 +52,10 @@ fn test_the_live_ec_publishes_the_current_record() {
     // In this capture the two records differ only at [10] (outside the decoded
     // head), so the published values match the EB's.
     expect_props(d, #{
-        left_compartment: "맛지킴 김치 (약)",
-        right_compartment: "맛지킴 김치 (약)",
-        middle_compartment: "맛지킴 김치 (중)",
-        bottom_compartment: "야채·과일 (약)"
+        left_compartment: "kimchi_keep_low",
+        right_compartment: "kimchi_keep_low",
+        middle_compartment: "kimchi_keep_medium",
+        bottom_compartment: "vegetable_fruit_low"
     });
     expect_eq(d.script_error(), ());
 }
@@ -68,8 +68,8 @@ fn test_a_constructed_ec_uses_the_second_record() {
     let r2 = "0206000d00ff010001000000000000000000000000000000000000000000000000000000000000";
     d.feed(a::framed(hex_decode("11ec" + r1 + r2)));
     expect_props(d, #{
-        left_compartment: "냉동",
-        middle_compartment: "꺼짐",
+        left_compartment: "freezer",
+        middle_compartment: "off",
         one_touch_deodorize: "true",
         door: "true"
     });
@@ -92,7 +92,7 @@ fn test_energy_is_the_running_total() {
 
 fn test_a_compartment_write_is_the_single_field_frame() {
     let d = device();
-    d.set("left_compartment", "냉동");
+    d.set("left_compartment", "freezer");
     // header + <index 1> 00 <code 6>
     expect_eq(a::inner_hex(d, 0), "f0e5000201ff0100010006");
     expect_eq(d.sent().len(), 1);
@@ -101,13 +101,13 @@ fn test_a_compartment_write_is_the_single_field_frame() {
 fn test_a_duplicate_label_encodes_to_the_lowest_code() {
     let d = device();
     // '맛지킴 김치 (약)' exists at codes 2 and 21; the TS driver encodes 2.
-    d.set("left_compartment", "맛지킴 김치 (약)");
+    d.set("left_compartment", "kimchi_keep_low");
     expect_eq(a::inner_hex(d, 0), "f0e5000201ff0100010002");
 }
 
 fn test_a_middle_compartment_write() {
     let d = device();
-    d.set("middle_compartment", "꺼짐");
+    d.set("middle_compartment", "off");
     expect_eq(a::inner_hex(d, 0), "f0e5000201ff010003000d");
 }
 
@@ -131,7 +131,7 @@ fn test_an_unknown_mode_is_rejected() {
 fn test_writes_do_not_publish_optimistically() {
     let d = device();
     d.feed(eb());
-    d.set("left_compartment", "냉동");
+    d.set("left_compartment", "freezer");
     // Still the wire value until the 11 EC push arrives (the TS driver's rule).
-    expect_eq(d.property("left_compartment"), "맛지킴 김치 (약)");
+    expect_eq(d.property("left_compartment"), "kimchi_keep_low");
 }
