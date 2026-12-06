@@ -43,8 +43,8 @@ fn states() {
     #{ "0": "off", "1": "initial", "2": "paused", "3": "detecting", "5": "draining",
        "6": "detecting_detergent_amount", "7": "reserved", "8": "soaking", "9": "pre_wash",
        "11": "washing", "12": "rinsing", "13": "rinse_hold", "14": "spinning", "15": "drying",
-       "16": "end", "21": "fresh_care", "23": "error_auto_off", "27": "freeze_prevention_initial",
-       "28": "freeze_prevention_paused", "29": "freeze_prevention_running", "34": "audible_diagnosis",
+       "16": "end", "21": "fresh_care", "23": "error_auto_off", "27": "freeze_protection_initial",
+       "28": "freeze_protection_paused", "29": "freeze_protection_running", "34": "audible_diagnosis",
        "35": "auto_detergent_open_pause", "36": "waiting_for_control", "37": "detecting_load",
        "38": "adding_detergent", "39": "adding_softener", "40": "detecting_soil", "41": "tub_cleaning",
        "42": "end_remote_maintain_on", "43": "steam", "47": "laundry_care", "48": "ezdispense_cleaning",
@@ -58,7 +58,7 @@ fn idle_states() { [0, 1, 16, 23, 42] }
 fn courses() {
     #{ "8": "baby_care", "27": "bedding", "46": "normal", "55": "rinse_spin", "74": "quick_wash",
        "76": "speed_boil", "78": "spin_only", "85": "tub_clean", "94": "hand_wool", "114": "ai_wash",
-       "136": "microplastics_care" }
+       "136": "microplastic_care" }
 }
 fn soils() { #{ "0": "none", "1": "light", "3": "normal", "5": "heavy", "6": "pre_wash", "7": "soaking" } }
 fn rinses() { #{ "0": "none", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5" } }

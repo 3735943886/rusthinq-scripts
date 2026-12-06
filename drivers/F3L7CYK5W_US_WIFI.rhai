@@ -24,7 +24,7 @@ fn statuses() {
 fn courses() {
     #{ "0": "none", "254": "none", "1": "tub_clean", "2": "allergiene", "3": "sanitary",
        "4": "bedding", "5": "heavy_duty", "6": "normal", "7": "bright_whites", "8": "perm_press",
-       "9": "delicates", "10": "towels", "11": "speed_wash", "12": "downloaded" }
+       "9": "delicate", "10": "towels", "11": "speed_wash", "12": "downloaded_course" }
 }
 
 fn descriptor(ctx) {

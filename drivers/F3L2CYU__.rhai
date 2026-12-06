@@ -20,7 +20,7 @@ fn statuses() {
 fn courses() {
     #{ "0": "none", "254": "none", "1": "tub_clean", "2": "bright_whites", "3": "allergiene",
        "4": "sanitary", "5": "bedding", "6": "heavy_duty", "7": "normal", "8": "sportswear",
-       "9": "perm_press", "10": "delicates", "11": "towels", "12": "speed_wash", "13": "rinse_spin",
+       "9": "perm_press", "10": "delicate", "11": "towels", "12": "speed_wash", "13": "rinse_spin",
        "14": "small_load" }
 }
 

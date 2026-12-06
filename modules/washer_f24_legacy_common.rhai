@@ -42,7 +42,7 @@ fn states() {
 fn courses() {
     #{ "0": "none", "1": "steam_refresh", "2": "allergy_care", "3": "functional_wear",
        "4": "economy_boil", "5": "baby_wear", "6": "heavy_duty", "7": "cotton", "8": "speed_wash",
-       "9": "quiet", "10": "colour_care", "11": "duvet", "12": "lingerie_wool",
+       "9": "quiet", "10": "color_care", "11": "duvet", "12": "lingerie_wool",
        "13": "rinse_spin", "14": "downloaded_course", "15": "tub_clean" }
 }
 
@@ -52,7 +52,7 @@ fn op_courses() {
     #{ "0": "none", "1": "steam_cleaning", "2": "allergy_care", "3": "utility", "4": "speed_wash",
        "5": "cotton", "6": "cotton_eco", "7": "silent", "8": "lingerie_wool", "9": "duvet",
        "10": "tub_clean", "11": "baby_wear", "12": "easy_care", "13": "boil_wash",
-       "14": "heavy_duty", "15": "cold_wash", "16": "colour_care", "17": "rinse_spin",
+       "14": "heavy_duty", "15": "cold_wash", "16": "color_care", "17": "rinse_spin",
        "18": "smart_energy", "19": "blanket", "20": "air_wash", "21": "spin_only",
        "22": "double_rinse", "23": "speed_dry", "24": "speed_wash_dry", "25": "pet_care",
        "26": "quick_tub_clean" }
@@ -61,13 +61,13 @@ fn op_courses() {
 // The course sitting in the download slot (rec[20]). Confirmed against real traffic: this
 // washer sends 0x39 (Kids' Wear) there, and 0x41 read as DEODORIZATION in the cloud snapshot.
 fn download_courses() {
-    #{ "0": "none", "51": "cold_wash", "52": "small_load", "53": "skin_care", "54": "rainy_day",
-       "55": "sweat_stains", "56": "single_garments", "57": "kids_wear", "58": "shirts",
-       "59": "school_uniform", "60": "static_reduce", "62": "colour_care", "63": "spin_only",
-       "64": "air_wash", "65": "deodorisation", "66": "bedding_care", "67": "cloth_care",
+    #{ "0": "none", "51": "cold_wash", "52": "small_load", "53": "skin_care", "54": "rainy_days",
+       "55": "sweat_stains", "56": "single_garments", "57": "kids_wear", "58": "shirt",
+       "59": "school_uniform", "60": "static_reduce", "62": "color_care", "63": "spin_only",
+       "64": "air_wash", "65": "deodorization", "66": "bedding_care", "67": "cloth_care",
        "68": "smart_rinse", "69": "eco_wash", "70": "double_rinse", "71": "heavy_duty",
        "73": "wash_dry", "74": "silent_wash", "75": "wrinkle_care", "77": "rinse_spin",
-       "78": "baby_wear", "79": "sportswear", "80": "towels", "81": "shirts_1h",
+       "78": "baby_wear", "79": "sportswear", "80": "towels", "81": "shirt_1h",
        "82": "allergy_care", "83": "hygiene", "84": "speed_wash", "85": "pet_care",
        "86": "quick_tub_clean" }
 }

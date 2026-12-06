@@ -31,7 +31,7 @@ fn states() {
 
 // The codes are LG's own, not the model JSON's list order.
 fn courses() {
-    #{ "0": "none", "1": "normal", "2": "heavy_duty", "4": "delicates", "5": "waterproof",
+    #{ "0": "none", "1": "normal", "2": "heavy_duty", "4": "delicate", "5": "waterproof",
        "7": "speed_wash", "8": "bedding", "12": "tub_clean", "17": "rinse_spin", "18": "spin_only",
        "25": "deep_wash", "41": "pre_wash_normal" }
 }

@@ -107,17 +107,17 @@ fn test_the_post_cycle_replay_is_ignored() {
 // real course selections map to their panel names
 fn test_real_course_selections() {
     for pair in [[dial_normal(), "normal"], [dial_bedding(), "bedding"], [dial_sanitary(), "sanitary"],
-                 [dial_downloaded(), "downloaded"], [dial_drain_spin(), "drain_spin"], [dial_delicates(), "delicates"]] {
+                 [dial_downloaded(), "downloaded_course"], [dial_drain_spin(), "spin_drain"], [dial_delicates(), "delicate"]] {
         expect_eq(fed([pair[0]]).property("course"), pair[1]);
     }
 }
 
 // the full captured course table maps every code
 fn test_every_course_code() {
-    for pair in [[0x05, "allergiene"], [0x0d, "bedding"], [0x16, "delicates"], [0x19, "drain_spin"],
+    for pair in [[0x05, "allergiene"], [0x0d, "bedding"], [0x16, "delicate"], [0x19, "spin_drain"],
                  [0x23, "heavy_duty"], [0x2e, "normal"], [0x30, "perm_press"], [0x3c, "sanitary"],
                  [0x4a, "speed_wash"], [0x4f, "sportswear"], [0x54, "towels"], [0x55, "tub_clean"],
-                 [0x5a, "bright_whites"], [0xff, "downloaded"]] {
+                 [0x5a, "bright_whites"], [0xff, "downloaded_course"]] {
         expect_eq(fed([patched([[6, pair[0]]])]).property("course"), pair[1]);
     }
 }

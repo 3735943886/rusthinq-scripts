@@ -55,7 +55,7 @@ fn start_payload(course, resume) {
 fn courses() {
     #{ "0": "none", "1": "small_load", "2": "underwear", "3": "wool", "4": "light_boil",
        "5": "baby_care", "6": "rinse_spin", "7": "tub_clean", "8": "spin_only", "9": "hand_wash",
-       "10": "speed_wash", "11": "active_wear", "12": "intimate", "13": "cotton_eco_full",
+       "10": "speed_wash", "11": "activewear", "12": "intimate", "13": "cotton_eco_full",
        "14": "cotton_eco_half", "15": "cotton_20" }
 }
 

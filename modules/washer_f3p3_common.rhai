@@ -31,9 +31,9 @@ fn states() {
 }
 
 fn courses() {
-    #{ "0": "none", "5": "allergiene", "13": "bedding", "22": "delicates", "25": "drain_spin",
+    #{ "0": "none", "5": "allergiene", "13": "bedding", "22": "delicate", "25": "spin_drain",
        "35": "heavy_duty", "46": "normal", "48": "perm_press", "60": "sanitary", "74": "speed_wash",
-       "79": "sportswear", "84": "towels", "85": "tub_clean", "90": "bright_whites", "255": "downloaded" }
+       "79": "sportswear", "84": "towels", "85": "tub_clean", "90": "bright_whites", "255": "downloaded_course" }
 }
 
 fn soils() { #{ "0": "none", "1": "light", "2": "light_normal", "3": "normal", "4": "normal_heavy", "5": "heavy" } }
