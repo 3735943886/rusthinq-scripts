@@ -73,7 +73,8 @@ fn descriptor(ctx) {
 
 - **One property per thing the old driver published**, no more. Its name is a free
   `[a-z0-9_]+` string (`il.md` section 3); reuse the TS driver's own MQTT property name unless
-  it collides with a role name below.
+  it collides with a role name below or another driver of the same kind already names the same
+  thing differently (see [Naming](#naming)).
 - **Roles** (`il.md` section 9) are what let a consumer build a composite (climate,
   humidifier, fan, ...) or a generic UI hint (`available`). Use one only when the property
   really is that thing; do not force a role to fit (a fridge's two independent setpoints get
@@ -126,6 +127,38 @@ fn descriptor(ctx) {
   An unknown code reads as `()`. For a `text` property only, such as an error message,
   `t::name(errors(), v) ?? "Unknown error (" + v + ")"` gives a fallback. Several codes may share a name; `t::code` returns the lowest, so a model that
   writes another code keeps a separate write table (see `DHUM_056905_WW`).
+
+### Naming
+
+Consumers match property names and option values, not labels: a Home Assistant automation, a
+translation in the integration, a history graph. One concept therefore has one spelling across
+every driver of a kind, and names already published are changed only on purpose.
+
+1. **Option values are lowercase snake_case English**, `[a-z0-9_]+`: no Korean, no uppercase,
+   no spaces, `%`, `·` or `-`. Display names (Korean or otherwise) belong in the integration's
+   translations (rusthinq-local `custom_components/rusthinq/translations/*.json`), keyed by
+   these values.
+2. **Reuse before inventing.** Before adding a property or a value, look at what drivers of the
+   same kind already publish (`grep -rn '"paused"' drivers modules`, or the descriptors in
+   their tests). If one exists for the same concept, use its spelling, even where you would
+   have named it differently.
+3. **Property names follow the family**: `status` for the run state, `course` for the selected
+   course, `error`, `remaining_time`, `child_lock`, `door`, as most washers, dryers and stylers
+   already do.
+4. **When nothing exists yet:**
+   - Separate words with `_` (`speed_wash`, not `speedwash`).
+   - Use US spelling (`color`, `deodorization`).
+   - Use `-ed` or `-ing` for states (`paused`, `soaking`, `finished`).
+   - Follow the app's English for plurals (`towels`, `delicates`).
+5. **A published name changes only in a rename PR**, not inside a feature or fix PR. The PR
+   lists each old and new value, so the dated release notes can repeat them for people whose
+   automations match the old one.
+6. **New user-facing values get translations**: add the `ko.json` entries in a companion
+   rusthinq-local PR.
+
+`tools/check_contracts.py` enforces rules 1 and 2 (see [the checks](#common-and-il-contract-checks)).
+Names that predate these rules are listed in `tests/naming_baseline.json` and are being unified
+over time (issue #51).
 
 ## 3. The hooks
 
@@ -316,6 +349,8 @@ driver is yours to keep; it does not belong in this repository.
 - [ ] the driver header and the `docs/drivers.md` status say which values come from captures and
       which from constructed frames only
 - [ ] no `select` value outside `options`; unknown codes are absent or leave the last reading
+- [ ] property names and option values follow [Naming](#naming): snake_case, and the spelling
+      other drivers of the same kind already use
 - [ ] power off clears running values; a pause does not
 - [ ] nothing is published from a write, and a driver-summed total states that it covers one session
 - [ ] energy is one `class: "energy"`, `series: "counter"` property in Wh or kWh, with no
@@ -349,6 +384,15 @@ The checker then runs the model tests themselves with a temporary `il_common` th
 any `select` value outside the current descriptor's `options` (il.md V-3). It sees only values
 those tests produce, so a code table needs a test that feeds an unknown code; see
 [Tests](#7-tests-testsmodeltestrhai).
+
+Last, the checker dumps every IL descriptor as published on start and checks
+[Naming](#naming). It fails on a `select` or `event` option that is not snake_case. It also fails
+when two values of one property, in one kind of device, look like one value spelled two ways and
+no single driver offers both. Examples are `pause`/`paused`, `speedwash`/`speed_wash` and
+`colour_care`/`color_care`. `tests/naming_baseline.json` lists the cases that predate the rule.
+When a rename fixes one, remove its entry, because an entry that no longer occurs also fails.
+When the check flags two values that really are different options, add the pair to
+`near_spellings` and say why in the PR.
 
 Raw drivers receive the common lifecycle checks without an IL requirement.
 The short inputs are smoke tests, not exhaustive malformed-frame fuzzing.
