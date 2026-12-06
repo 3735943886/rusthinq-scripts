@@ -44,7 +44,7 @@ import "table_common" as t;
 import "il_common" as il;
 
 fn states() {
-    #{ "0": "power_off", "1": "standby", "2": "styling", "3": "pause", "4": "course_complete",
+    #{ "0": "power_off", "1": "standby", "2": "styling", "3": "paused", "4": "course_complete",
        "58": "course_complete", "59": "course_complete", "5": "check_appliance",
        "6": "smart_diagnosing", "7": "storing", "8": "reserved", "9": "power_save_running",
        "50": "steam_preparing", "51": "refreshing", "52": "refreshing", "53": "refreshing",
@@ -179,9 +179,9 @@ fn descriptor(ctx) {
         buzzer: #{ type: "select", rw: true, category: "config", label: "Alert sound", options: t::options(buzzers()) },
         end_melody: #{ type: "select", rw: true, category: "config", options: t::options(melodies()) },
         keep_last_course: #{ type: "binary", rw: true, category: "config" },
-        smart_care_finedust: #{ type: "binary", rw: true, category: "config" },
+        smart_care_fine_dust: #{ type: "binary", rw: true, category: "config" },
         smart_care_humidity: #{ type: "binary", rw: true, category: "config" },
-        smart_care_nightcare: #{ type: "binary", rw: true, category: "config" },
+        smart_care_night_care: #{ type: "binary", rw: true, category: "config" },
         night_care_start: #{ type: "text", rw: true, category: "config", label: "Night-care start (HH:MM, on the half hour)" },
         night_care_end: #{ type: "text", rw: true, category: "config", label: "Night-care end (HH:MM, on the half hour)" },
         tcl_count: #{ type: "number", category: "diagnostic", label: "Sterilize-tank clean alerts" },
@@ -262,9 +262,9 @@ fn on_data(ctx, data) {
     c::pub_name(ctx, "buzzer", t::name(buzzers(), r[30]));
     c::pub_name(ctx, "end_melody", t::name(melodies(), r[32]));
     il::publish_property(ctx, "keep_last_course", c::bit(r[34], 0x01));
-    il::publish_property(ctx, "smart_care_finedust", c::bit(r[34], 0x02));
+    il::publish_property(ctx, "smart_care_fine_dust", c::bit(r[34], 0x02));
     il::publish_property(ctx, "smart_care_humidity", c::bit(r[34], 0x04));
-    il::publish_property(ctx, "smart_care_nightcare", c::bit(r[34], 0x08));
+    il::publish_property(ctx, "smart_care_night_care", c::bit(r[34], 0x08));
     il::publish_property(ctx, "night_care_start", pad2(r[35]) + ":" + pad2(r[36]));
     il::publish_property(ctx, "night_care_end", pad2(r[37]) + ":" + pad2(r[38]));
     named_or_absent(ctx, "download_course", t::name(smart_courses(), r[26]));
@@ -325,9 +325,9 @@ fn set_property(ctx, prop, value) {
             echo(ctx, prop, if on { "true" } else { "false" });
         }
         "keep_last_course" => flag_setting(ctx, 0x09, prop, value),
-        "smart_care_finedust" => flag_setting(ctx, 0x04, prop, value),
+        "smart_care_fine_dust" => flag_setting(ctx, 0x04, prop, value),
         "smart_care_humidity" => flag_setting(ctx, 0x05, prop, value),
-        "smart_care_nightcare" => flag_setting(ctx, 0x06, prop, value),
+        "smart_care_night_care" => flag_setting(ctx, 0x06, prop, value),
         "buzzer" => { let code=t::code(buzzers(),value);if code==() {c::reject(ctx,prop,"unknown option");return;}up_center(ctx,0x03,[code]);echo(ctx,prop,value); }
         "end_melody" => { let code=t::code(melodies(),value);if code==() {c::reject(ctx,prop,"unknown option");return;}up_center(ctx,0x01,[code]);echo(ctx,prop,value); }
         "course_select" => {

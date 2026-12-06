@@ -47,7 +47,7 @@ fn test_pr_173_3() {
 fn test_pr_173_4() {
     let d = device();
     d.feed("aa4031ec001b320027002701000100000000000028000000000000000001624200001b03002700270100320000000000002800000000000000000162420088bb");
-    expect_props(d, #{"power": "true", "status": "pause", "course": "styling_standard", "remaining_time": "39", "initial_time": "39", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0"});
+    expect_props(d, #{"power": "true", "status": "paused", "course": "styling_standard", "remaining_time": "39", "initial_time": "39", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b010001000100000000000000000028000000000000000001624200001b32002700270100010000000000002800000000000000000162420009bb");
@@ -76,7 +76,7 @@ fn test_pr_173_5() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b01003b003b1c000300000000000020000000000063000001634200001b04003b003b0000010000000000002000000000000000000163420068bb");
-    expect_props(d, #{"power": "true", "status": "complete", "course": "none", "remaining_time": "0", "initial_time": "59", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0"});
+    expect_props(d, #{"power": "true", "status": "course_complete", "course": "none", "remaining_time": "0", "initial_time": "59", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -107,7 +107,7 @@ fn test_pr_173_8() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b01003b003b1c000300000000000020000000000063000001634200001b06003b003b000001000000000000200000000000000000016342006abb");
-    expect_props(d, #{"power": "true", "status": "smart_diagnosis", "course": "none", "remaining_time": "59", "initial_time": "59", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "true", "energy": "0"});
+    expect_props(d, #{"power": "true", "status": "smart_diagnosing", "course": "none", "remaining_time": "59", "initial_time": "59", "reserve_time": "0", "remote_start": "false", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "true", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -146,7 +146,7 @@ fn test_pr_173_11() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b320027002701000100000000000028000000000000000001624200001b03002700270100320000000000002800000000000000000162420088bb");
-    expect_props(d, #{"power": "true", "status": "pause", "course": "styling_standard", "remaining_time": "39", "initial_time": "39", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_standard"});
+    expect_props(d, #{"power": "true", "status": "paused", "course": "styling_standard", "remaining_time": "39", "initial_time": "39", "reserve_time": "0", "remote_start": "true", "child_lock": "false", "error": "false", "error_message": "Normal", "smart_diagnosis": "false", "energy": "0", "course_select": "styling_standard"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa4031ec001b010001000100000000000000000028000000000000000001624200001b32002700270100010000000000002800000000000000000162420009bb");
@@ -282,17 +282,17 @@ fn test_pr_173_17() {
 // smart starts reproduce the captured download + start pairs
 fn test_pr_173_18() {
     let d = device();
-    d.set("smart_course_select", "snow_raing_drying");
-    expect_props(d, #{"smart_course_select": "snow_raing_drying", "smart_course": "snow_raing_drying"});
+    d.set("smart_course_select", "snow_rain_dry");
+    expect_props(d, #{"smart_course_select": "snow_rain_dry", "smart_course": "snow_rain_dry"});
     expect_eq(hex_encode(d.sent()[0]), "aa36f025032d0a014c0000000000000200000000000300000000000100002d78000000000000000000000000000000000000000072bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"smart_course_select": "snow_raing_drying", "smart_course": "snow_raing_drying", "reserve_hours": "3"});
+    expect_props(d, #{"smart_course_select": "snow_rain_dry", "smart_course": "snow_rain_dry", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("start", "");
-    expect_props(d, #{"smart_course_select": "snow_raing_drying", "smart_course": "snow_raing_drying", "reserve_hours": "3"});
+    expect_props(d, #{"smart_course_select": "snow_rain_dry", "smart_course": "snow_rain_dry", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[1]), "aa36f025032d0a014c0000000000000200000000000300000000000100002d78000000000000000000000000000000000000000072bb");
     expect_eq(hex_encode(d.sent()[2]), "aa34f0260a014c0400000300000200000000000300000000000100002d780000000000000000000000000000000000000000a8bb");
     expect_eq(d.sent().len(), 3);
@@ -461,7 +461,7 @@ fn test_complete_after_standby_announces_nothing() {
     d.feed("aa4031ec001b040001012c0c003800000000000028000002510000000001634200001b000001012c000004000000000000200000025100000000016342004abb");
     d.feed("aa4031ec001b01003b003b1c000300000000000020000000000063000001634200001b00003b003b000001000000000000200000000000000000016342006cbb");
     d.feed("aa4031ec001b01003b003b1c000300000000000020000000000063000001634200001b04003b003b0000010000000000002000000000000000000163420068bb");
-    expect_eq(d.property("status"), "complete");
+    expect_eq(d.property("status"), "course_complete");
     expect_eq(d.event("notification"), ());
     expect_eq(d.script_error(), ());
 }

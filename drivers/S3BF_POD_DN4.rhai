@@ -32,7 +32,7 @@ fn dev() { 0x31 }
 fn payload_len() { 28 }
 
 fn states() {
-    #{ "0": "off", "1": "initial", "2": "running", "3": "paused", "4": "complete", "5": "error",
+    #{ "0": "off", "1": "initial", "2": "running", "3": "paused", "4": "course_complete", "5": "error",
        "6": "diagnosis", "7": "night_dry", "8": "reserved", "9": "sleep",
        // 50-59 are the steps of a running cycle; a real Indoor Dry run reported 55
        "50": "pre_steam", "51": "pre_heat", "52": "steam", "53": "stay", "54": "cooling",
@@ -56,29 +56,29 @@ fn errors() {
 // family is authoritative: the same table the cloud decoded an injected course=5 with (STRONG).
 fn courses() {
     #{ "0": "none", "1": "standard", "3": "quick", "5": "heavy", "6": "wool_knitwear",
-       "7": "suits_coats", "8": "sportswear", "9": "download_course", "10": "functional_wear",
+       "7": "suit_coat", "8": "sportswear", "9": "downloaded_course", "10": "functional_wear",
        "11": "sanitary_standard", "12": "bedding", "13": "kids", "14": "dolls",
-       "15": "drying_normal", "16": "drying_wool_knitwear", "17": "time_dry_30",
-       "18": "time_dry_60", "19": "time_dry_90", "20": "time_dry_120", "21": "time_dry_150",
+       "15": "drying_normal", "16": "drying_wool_knitwear", "17": "timed_dry_30",
+       "18": "timed_dry_60", "19": "timed_dry_90", "20": "timed_dry_120", "21": "timed_dry_150",
        "22": "rain_snow",
        // dries the room, hence the door-open requirement
        "23": "indoor_dry_120", "24": "indoor_dry_240",
        "25": "night_care", "26": "sanitary_professional", "27": "uniform_care",
-       "28": "padding_care", "29": "trouser_crease_care", "30": "fine_dust", "31": "virus_care",
-       "32": "jeans", "33": "fur_leather", "34": "static_removal", "35": "kids_items",
+       "28": "padding_care", "29": "trouser_crease_care", "30": "fine_dust", "31": "virus",
+       "32": "jeans_care", "33": "fur_leather", "34": "static_removal", "35": "kids_items",
        "67": "silent_downloaded", "78": "fur_leather_downloaded" }
 }
 
 // Smart (downloadable) course codes, likewise from the model JSON's ConvertingRule.
 fn smart_courses() {
-    #{ "0": "none", "61": "suits_uniforms", "62": "scarves", "63": "athletic_wear",
+    #{ "0": "none", "61": "suit_uniform_sterilize", "62": "scarves", "63": "athletic_wear",
        "64": "smoke_removal", "65": "food_odour_removal", "66": "trousers", "67": "silent",
-       "68": "coat_warmer", "69": "static_removal", "70": "uniform_care", "71": "stored_items",
-       "72": "allergy_care", "73": "blanket_warmer", "74": "uniform_drying", "75": "dress_shirts",
-       "76": "rain_snow_drying", "77": "spot_drying", "78": "fur_leather", "90": "swimwear_drying",
-       "91": "fine_dust_removal", "92": "virus_care", "93": "jeans_care",
-       "94": "baby_clothes_sanitary", "95": "doll_sanitary", "96": "wool_delicate_drying",
-       "97": "rainy_days", "98": "uniform", "99": "padding_care", "100": "thin_padding_care",
+       "68": "coat_warm", "69": "static_removal", "70": "uniform_care", "71": "stored_items",
+       "72": "allergy_care", "73": "blanket_warm", "74": "uniform_drying", "75": "dress_shirts",
+       "76": "snow_rain_dry", "77": "spot_drying", "78": "fur_leather", "90": "swimwear_dry",
+       "91": "fine_dust_removal", "92": "virus", "93": "jeans_care",
+       "94": "baby_clothes_sterilize", "95": "doll_sterilize", "96": "wool_delicate_dry",
+       "97": "rainy_season_laundry_dry", "98": "uniform", "99": "padding_care", "100": "thin_padding_care",
        "101": "thick_padding_care", "102": "silk_care" }
 }
 

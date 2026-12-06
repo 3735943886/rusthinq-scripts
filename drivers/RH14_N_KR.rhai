@@ -45,10 +45,10 @@ fn start_payload(course, resume) {
 
 fn courses() {
     #{ "0": "none", "1": "refresh", "2": "towels", "3": "jeans", "4": "bulky_items",
-       "5": "easy_care", "6": "mixed_fabrics", "7": "cotton_normal", "8": "sportswear",
-       "9": "quick_dry", "10": "delicates", "11": "wool", "12": "rack_dry", "13": "cool_air",
+       "5": "easy_care", "6": "mixed_fabric", "7": "cotton_normal", "8": "sportswear",
+       "9": "quick_dry", "10": "delicate", "11": "wool", "12": "rack_dry", "13": "cool_air",
        "14": "warm_air", "15": "bedding_brush", "16": "allergy_care", "17": "power",
-       "18": "condenser_care", "19": "tub_clean", "20": "padding_refresh", "21": "time_dry",
+       "18": "condenser_care", "19": "tub_clean", "20": "padding_refresh", "21": "timed_dry",
        "22": "water_repellent", "23": "baby_wear", "24": "small_load", "25": "cotton_plus",
        "26": "perm_press", "27": "pet_care" }
 }
@@ -96,7 +96,7 @@ fn descriptor(ctx) {
         steam: #{ type: "binary" },
         anti_crease: #{ type: "binary" },
         hand_iron: #{ type: "binary", label: "Easy iron" },
-        damp_dry_beep: #{ type: "binary" },
+        damp_dry_signal: #{ type: "binary" },
         self_clean: #{ type: "binary", label: "Condenser self-clean" },
         reservation: #{ type: "binary" },
         child_lock: #{ type: "binary", category: "diagnostic" }
@@ -138,7 +138,7 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "anti_crease", c::bit(flags, 0x02));
     il::publish_property(ctx, "child_lock", c::bit(flags, 0x10));
     il::publish_property(ctx, "self_clean", c::bit(flags, 0x20));
-    il::publish_property(ctx, "damp_dry_beep", c::bit(flags, 0x40));
+    il::publish_property(ctx, "damp_dry_signal", c::bit(flags, 0x40));
     il::publish_property(ctx, "hand_iron", c::bit(flags, 0x80));
     il::publish_property(ctx, "remote_start", c::bit(b[p + 15], 0x01));
     il::publish_property(ctx, "steam", c::bit(b[p + 16], 0x08));

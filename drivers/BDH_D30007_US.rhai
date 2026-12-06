@@ -29,10 +29,10 @@ fn states() {
 
 fn courses() {
     #{ "0": "none", "2": "towels", "4": "bedding", "5": "perm_press", "7": "normal", "8": "activewear",
-       "9": "small_load", "10": "delicates", "13": "air_dry", "15": "bedding_refresh", "16": "power_dry",
+       "9": "small_load", "10": "delicate", "13": "air_dry", "15": "bedding_refresh", "16": "power_dry",
        "17": "heavy_duty", "18": "condenser_care", "19": "drum_care", "20": "down_jacket_refresh",
        "21": "timed_dry", "22": "outerwear_refresh", "23": "quick_dry", "44": "ai_dry", "45": "silent_dry",
-       "46": "shrinkage_relief", "50": "rainy_days", "51": "easy_ironing", "255": "downloaded_cycle" }
+       "46": "shrinkage_relief", "50": "rainy_days", "51": "easy_iron", "255": "downloaded_course" }
 }
 
 fn download_courses() { #{ "0": "none", "114": "wrinkle_prevention", "140": "rack_dry" } }

@@ -16,8 +16,8 @@ fn test_the_standby_frame_reads_as_the_lg_cloud_reported() {
     expect_props(d, #{ status: "standby", power: "true", previous_status: "power_off", course: "none",
         error: "false", remaining_time: "1", initial_time: "1", remote_start: "true",
         remote_maintain: "true", child_lock: "false", night_dry: "false", buzzer: "very_large",
-        end_melody: "vivaldi_winter", keep_last_course: "false", smart_care_finedust: "false",
-        smart_care_humidity: "false", smart_care_nightcare: "false", night_care_start: "22:00",
+        end_melody: "vivaldi_winter", keep_last_course: "false", smart_care_fine_dust: "false",
+        smart_care_humidity: "false", smart_care_night_care: "false", night_care_start: "22:00",
         night_care_end: "06:00", tcl_count: "50", download_course: "thick_padding_dry" });
     expect_eq(d.script_error(), ());
 }
@@ -70,13 +70,13 @@ fn test_a_course_starts_pauses_and_resumes_as_the_app_and_unit_did() {
     d.set("pause_course", "true");
     expect_eq(hex_encode(d.sent()[n]).to_upper(), "AA09F02404010099BB");
     d.feed(paused());
-    expect_props(d, #{ status: "pause", previous_status: "steam_preparing", remaining_time: "35" });
+    expect_props(d, #{ status: "paused", previous_status: "steam_preparing", remaining_time: "35" });
     n = d.sent().len();
     d.set("resume_course", "true");
     expect_eq(hex_encode(d.sent()[n]).to_upper(),
         "AA33F026010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000A1BB");
     d.feed(resumed());
-    expect_props(d, #{ status: "steam_preparing", previous_status: "pause" });
+    expect_props(d, #{ status: "steam_preparing", previous_status: "paused" });
     expect_eq(d.script_error(), ());
 }
 

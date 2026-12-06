@@ -8,10 +8,10 @@ fn states() {
         "0": "power_off",
         "1": "standby",
         "2": "running",
-        "3": "pause",
-        "4": "complete",
+        "3": "paused",
+        "4": "course_complete",
         "5": "error",
-        "6": "smart_diagnosis",
+        "6": "smart_diagnosing",
         "7": "storing",
         "8": "reserved",
         "9": "power_save_running",
@@ -23,8 +23,8 @@ fn states() {
         "55": "drying",
         "56": "drying",
         "57": "sterilizing",
-        "58": "complete",
-        "59": "complete"
+        "58": "course_complete",
+        "59": "course_complete"
     }
 }
 fn courses() {
@@ -39,15 +39,15 @@ fn courses() {
         "10": "downloaded_course",
         "11": "sterilize_standard",
         "12": "bedding_sterilize",
-        "13": "baby_clothing_sanitary",
-        "14": "doll_sanitary",
+        "13": "baby_clothes_sterilize",
+        "14": "doll_sterilize",
         "15": "auto_dry",
         "16": "wool_delicate_dry",
         "17": "timed_dry_30",
         "18": "timed_dry_60",
         "19": "timed_dry_90",
         "20": "timed_dry_120",
-        "27": "uniform_management",
+        "27": "uniform_care",
         "28": "padding_care",
         "30": "fine_dust",
         "31": "virus",
@@ -62,30 +62,30 @@ fn smart_courses() {
     #{
         "0": "none",
         "1": "panel_course",
-        "61": "suits_uniforms",
+        "61": "suit_uniform_sterilize",
         "62": "scarves",
-        "66": "pants",
+        "66": "pants_care",
         "67": "silent",
-        "68": "coat_warmer",
+        "68": "coat_warm",
         "69": "static_removal",
         "71": "stored_items",
-        "73": "blanket_warmer",
+        "73": "blanket_warm",
         "75": "dress_shirts",
-        "76": "snow_raing_drying",
+        "76": "snow_rain_dry",
         "78": "fur_leather",
-        "93": "jeans_management",
-        "94": "baby_clothing_sanitary",
-        "95": "doll_sanitary",
+        "93": "jeans_care",
+        "94": "baby_clothes_sterilize",
+        "95": "doll_sterilize",
         "96": "wool_delicate_dry",
-        "97": "rainy_days",
-        "98": "uniform",
-        "99": "padding_management",
-        "100": "thin_padding_management",
-        "101": "thick_padding_management",
+        "97": "rainy_season_laundry_dry",
+        "98": "uniform_care",
+        "99": "padding_care",
+        "100": "thin_padding_care",
+        "101": "thick_padding_care",
         "102": "silk_care",
         "112": "athleisure_refresh",
         "113": "athleisure_dry",
-        "114": "swimsuit_dry",
+        "114": "swimwear_dry",
         "120": "golf_wear_care",
         "121": "golf_wear_dry"
     }
@@ -185,7 +185,7 @@ fn notify(ctx,state,error) {
  let name=t::name(states(),state);let was=ctx.state_get("notify_status");let was_error=ctx.state_get("notify_error");
  if name!=() {ctx.state_set("notify_status",name);}
  ctx.state_set("notify_error",error);
- if name=="complete" && working_states().contains(was) {il::publish_event(ctx,"notification","styling_is_complete");}
+ if name=="course_complete" && working_states().contains(was) {il::publish_event(ctx,"notification","styling_is_complete");}
  if ![0,23].contains(error) && was_error!=() && error!=was_error {
   il::publish_event(ctx,"notification","error_has_occurred");
   il::publish_event(ctx,"error_event",t::name(error_events(),error) ?? "unknown_error");

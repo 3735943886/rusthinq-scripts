@@ -37,7 +37,7 @@ fn test_the_eb_reply() {
     expect_props(fed([eb_ready_cotton()]), #{ power: "true", status: "ready", phase: "none", course: "cotton",
         dry_level: "cupboard", eco_hybrid: "eco", remaining_time: "150", initial_time: "0", reserve_time: "0",
         error: "false", error_message: "OK", delay: "false", anti_crease: "false", child_lock: "false",
-        damp_dry_beep: "false", hand_iron: "false" });
+        damp_dry_signal: "false", hand_iron: "false" });
 }
 
 // 0xEC frames use the second (current) record: power off clears the course fields

@@ -52,7 +52,7 @@ fn test_app_only_cycles_use_the_panel_names() {
 
 // a downloaded cycle is a sentinel course plus its own identifier
 fn test_a_downloaded_cycle() {
-    expect_props(fed([downloaded_cycle()]), #{ course: "downloaded_cycle", download_course: "wrinkle_prevention" });
+    expect_props(fed([downloaded_cycle()]), #{ course: "downloaded_course", download_course: "wrinkle_prevention" });
     expect_eq(fed([towels()]).property("download_course"), "none");
 }
 

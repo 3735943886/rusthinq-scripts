@@ -55,7 +55,7 @@ fn test_pr_182_5() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa2130eb0019080000000000000000000000000000000000000000000077002bbb");
-    expect_props(d, #{"power": "true", "status": "smart_diagnosis", "child_lock": "false", "anti_crease": "false", "reservation": "false", "remote_start": "false", "error": "false", "error_message": "normal", "smart_diagnosis": "true", "course": "off", "dry_level": "off", "eco_hybrid": "off", "steam": "false", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "energy": "0"});
+    expect_props(d, #{"power": "true", "status": "smart_diagnosing", "child_lock": "false", "anti_crease": "false", "reservation": "false", "remote_start": "false", "error": "false", "error_message": "normal", "smart_diagnosis": "true", "course": "off", "dry_level": "off", "eco_hybrid": "off", "steam": "false", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -89,7 +89,7 @@ fn test_pr_182_7() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa3c30ec001902010f010f070003020200000000001b000000010000007700001903010f010f070003020200000000081b00000002000000770091bb");
-    expect_props(d, #{"power": "true", "status": "pause", "child_lock": "false", "anti_crease": "false", "reservation": "false", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "standard", "dry_level": "standard", "eco_hybrid": "auto", "steam": "false", "remaining_time": "75", "initial_time": "75", "reserve_time": "0", "energy": "0"});
+    expect_props(d, #{"power": "true", "status": "paused", "child_lock": "false", "anti_crease": "false", "reservation": "false", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "standard", "dry_level": "standard", "eco_hybrid": "auto", "steam": "false", "remaining_time": "75", "initial_time": "75", "reserve_time": "0", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -154,7 +154,7 @@ fn test_pr_182_12() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa3c30ec001902010f010f070003020200000000001b000000010000007700001903010f010f070003020200000000081b00000002000000770091bb");
-    expect_props(d, #{"power": "true", "status": "pause", "child_lock": "false", "anti_crease": "false", "reservation": "false", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "standard", "dry_level": "standard", "eco_hybrid": "auto", "steam": "false", "remaining_time": "75", "initial_time": "75", "reserve_time": "0", "energy": "0"});
+    expect_props(d, #{"power": "true", "status": "paused", "child_lock": "false", "anti_crease": "false", "reservation": "false", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "standard", "dry_level": "standard", "eco_hybrid": "auto", "steam": "false", "remaining_time": "75", "initial_time": "75", "reserve_time": "0", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -210,11 +210,11 @@ fn test_pr_182_16() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa3c30ec00190202370237040000030204000400031b00000003000000770000190202370237040000030204000400031900000003000000770039bb");
-    expect_props(d, #{"power": "true", "status": "reserved", "child_lock": "false", "anti_crease": "true", "reservation": "true", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "bulky_item", "dry_level": "off", "eco_hybrid": "speed", "steam": "false", "remaining_time": "175", "initial_time": "175", "reserve_time": "240", "energy": "0", "course_select": "bulky_item"});
+    expect_props(d, #{"power": "true", "status": "reserved", "child_lock": "false", "anti_crease": "true", "reservation": "true", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "bulky_items", "dry_level": "off", "eco_hybrid": "speed", "steam": "false", "remaining_time": "175", "initial_time": "175", "reserve_time": "240", "energy": "0", "course_select": "bulky_items"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa3c30ec00190301000100170000020204000400091b0000000200000077000019020128012802000002000300030001990000000300000077003ebb");
-    expect_props(d, #{"power": "true", "status": "reserved", "child_lock": "false", "anti_crease": "false", "reservation": "true", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "towel", "dry_level": "off", "eco_hybrid": "auto", "steam": "false", "remaining_time": "100", "initial_time": "100", "reserve_time": "180", "energy": "0", "course_select": "towel"});
+    expect_props(d, #{"power": "true", "status": "reserved", "child_lock": "false", "anti_crease": "false", "reservation": "true", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "towels", "dry_level": "off", "eco_hybrid": "auto", "steam": "false", "remaining_time": "100", "initial_time": "100", "reserve_time": "180", "energy": "0", "course_select": "towels"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa3c30ec001903010a010a0500020202023b023b0b1900000002000000770000190200200020010000020103000300011908000003000000770002bb");
@@ -252,16 +252,16 @@ fn test_pr_182_17() {
 // Start course replays the captured template per course with reserve folded in
 fn test_pr_182_18() {
     let d = device();
-    d.set("course_select", "towel");
-    expect_props(d, #{"course_select": "towel", "dry_level_select": "off"});
+    d.set("course_select", "towels");
+    expect_props(d, #{"course_select": "towels", "dry_level_select": "off"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "0");
-    expect_props(d, #{"course_select": "towel", "dry_level_select": "off"});
+    expect_props(d, #{"course_select": "towels", "dry_level_select": "off"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "towel", "dry_level_select": "off"});
+    expect_props(d, #{"course_select": "towels", "dry_level_select": "off"});
     expect_eq(hex_encode(d.sent()[0]), "aa14f02602000200000000000000030000008ebb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -270,16 +270,16 @@ fn test_pr_182_18() {
 // Start course replays the captured template per course with reserve folded in
 fn test_pr_182_19() {
     let d = device();
-    d.set("course_select", "bulky_item");
-    expect_props(d, #{"course_select": "bulky_item", "dry_level_select": "off", "eco_hybrid_select": "speed", "anti_crease_select": "true"});
+    d.set("course_select", "bulky_items");
+    expect_props(d, #{"course_select": "bulky_items", "dry_level_select": "off", "eco_hybrid_select": "speed", "anti_crease_select": "true"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "0");
-    expect_props(d, #{"course_select": "bulky_item", "dry_level_select": "off", "eco_hybrid_select": "speed", "anti_crease_select": "true"});
+    expect_props(d, #{"course_select": "bulky_items", "dry_level_select": "off", "eco_hybrid_select": "speed", "anti_crease_select": "true"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "bulky_item", "dry_level_select": "off", "eco_hybrid_select": "speed", "anti_crease_select": "true"});
+    expect_props(d, #{"course_select": "bulky_items", "dry_level_select": "off", "eco_hybrid_select": "speed", "anti_crease_select": "true"});
     expect_eq(hex_encode(d.sent()[0]), "aa14f0260400030000000000000203000000b5bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -321,16 +321,16 @@ fn test_pr_182_21() {
 // Start course replays the captured template per course with reserve folded in
 fn test_pr_182_22() {
     let d = device();
-    d.set("course_select", "sports_wear");
-    expect_props(d, #{"course_select": "sports_wear", "dry_level_select": "off", "eco_hybrid_select": "energy"});
+    d.set("course_select", "sportswear");
+    expect_props(d, #{"course_select": "sportswear", "dry_level_select": "off", "eco_hybrid_select": "energy"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "0");
-    expect_props(d, #{"course_select": "sports_wear", "dry_level_select": "off", "eco_hybrid_select": "energy"});
+    expect_props(d, #{"course_select": "sportswear", "dry_level_select": "off", "eco_hybrid_select": "energy"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "sports_wear", "dry_level_select": "off", "eco_hybrid_select": "energy"});
+    expect_props(d, #{"course_select": "sportswear", "dry_level_select": "off", "eco_hybrid_select": "energy"});
     expect_eq(hex_encode(d.sent()[0]), "aa14f0260800010000000000000003000000b5bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -465,16 +465,16 @@ fn test_pr_182_29() {
 // Start course replays the captured template per course with reserve folded in
 fn test_pr_182_30() {
     let d = device();
-    d.set("course_select", "time_dry");
-    expect_props(d, #{"course_select": "time_dry", "dry_level_select": "off"});
+    d.set("course_select", "timed_dry");
+    expect_props(d, #{"course_select": "timed_dry", "dry_level_select": "off"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "0");
-    expect_props(d, #{"course_select": "time_dry", "dry_level_select": "off"});
+    expect_props(d, #{"course_select": "timed_dry", "dry_level_select": "off"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "time_dry", "dry_level_select": "off"});
+    expect_props(d, #{"course_select": "timed_dry", "dry_level_select": "off"});
     expect_eq(hex_encode(d.sent()[0]), "aa14f0261500021e0000000000000300000059bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -637,12 +637,12 @@ fn test_pr_182_38() {
 // selecting a course resets options to the model defaults
 fn test_pr_182_39() {
     let d = device();
-    d.set("course_select", "bulky_item");
-    expect_props(d, #{"course_select": "bulky_item", "dry_level_select": "off", "eco_hybrid_select": "speed", "anti_crease_select": "true"});
+    d.set("course_select", "bulky_items");
+    expect_props(d, #{"course_select": "bulky_items", "dry_level_select": "off", "eco_hybrid_select": "speed", "anti_crease_select": "true"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("course_select", "sports_wear");
-    expect_props(d, #{"course_select": "sports_wear", "dry_level_select": "off", "eco_hybrid_select": "energy", "anti_crease_select": "false"});
+    d.set("course_select", "sportswear");
+    expect_props(d, #{"course_select": "sportswear", "dry_level_select": "off", "eco_hybrid_select": "energy", "anti_crease_select": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -698,7 +698,7 @@ fn test_pr_182_42() {
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa3c30ec001902010f010f070003020200000000001b000000010000007700001903010f010f070003020200000000081b00000002000000770091bb");
-    expect_props(d, #{"power": "true", "status": "pause", "child_lock": "false", "anti_crease": "false", "reservation": "false", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "standard", "dry_level": "standard", "eco_hybrid": "auto", "steam": "false", "remaining_time": "75", "initial_time": "75", "reserve_time": "0", "energy": "0"});
+    expect_props(d, #{"power": "true", "status": "paused", "child_lock": "false", "anti_crease": "false", "reservation": "false", "remote_start": "true", "error": "false", "error_message": "normal", "smart_diagnosis": "false", "course": "standard", "dry_level": "standard", "eco_hybrid": "auto", "steam": "false", "remaining_time": "75", "initial_time": "75", "reserve_time": "0", "energy": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa3c30ec0019030020002001000002010d380d3801130800010200000077000019030020002001000002010d380d38011b0800010200000077005fbb");
