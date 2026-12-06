@@ -110,7 +110,7 @@ fn model() {
                     "22": "delicate_dry",
                     "23": "ready_to_wear",
                     "24": "double_rinse",
-                    "25": "drain_spin",
+                    "25": "spin_drain",
                     "26": "dry_only",
                     "27": "bedding",
                     "28": "bedding_wash",
@@ -118,7 +118,7 @@ fn model() {
                     "30": "favorite",
                     "31": "soft_care",
                     "32": "half_load",
-                    "33": "handwash",
+                    "33": "hand_wash",
                     "34": "handwash_wool",
                     "35": "heavy_soil",
                     "36": "focus_60min",
@@ -254,7 +254,7 @@ fn model() {
                     "166": "ai_wash_dry",
                     "167": "delicate_dry",
                     "168": "wrinkle_prevent_dry",
-                    "169": "cuffs_collar",
+                    "169": "cuffs_collars",
                     "255": "downloaded_course"
                 }
             },

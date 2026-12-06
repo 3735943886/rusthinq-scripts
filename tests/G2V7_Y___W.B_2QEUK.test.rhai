@@ -52,7 +52,7 @@ fn test_a_pushed_pair() {
     expect_props(d, #{ course: "easy_care", initial_time: "148" });
     d.feed(pair_download_cycle());
     // Rinse + Spin heats nothing
-    expect_props(d, #{ course: "download_cycle", temp: "", spin: "1200", initial_time: "16" });
+    expect_props(d, #{ course: "downloaded_course", temp: "", spin: "1200", initial_time: "16" });
 }
 
 // the zero settings sit past the top of their scales

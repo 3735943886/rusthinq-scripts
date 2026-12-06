@@ -259,7 +259,7 @@ fn test_smart_course_base_cycles() {
     expect_eq(prop(dl_curtains(), "course"), "bedding");
     expect_eq(prop(dl_small_load(), "course"), "normal");
     expect_eq(prop(dl_sweat_stains(), "course"), "heavy_duty");
-    expect_eq(prop(dl_swimwear(), "course"), "delicates");
+    expect_eq(prop(dl_swimwear(), "course"), "delicate");
 }
 
 // the downloaded slot is reported separately from the active smart course

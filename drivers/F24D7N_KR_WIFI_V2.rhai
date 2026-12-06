@@ -36,20 +36,20 @@ fn states() {
 // Dial order on this model (checked by turning the dial on the panel). Differs from F24VDD.
 fn courses() {
     #{ "0": "none", "1": "lingerie_wool", "2": "functional_wear", "3": "economy_boil", "4": "baby_wear",
-       "5": "heavy_duty", "6": "cotton", "7": "speed_wash", "8": "quiet", "9": "colour_care", "10": "duvet",
+       "5": "heavy_duty", "6": "cotton", "7": "speed_wash", "8": "quiet", "9": "color_care", "10": "duvet",
        "11": "rinse_spin", "12": "downloaded_course" }
 }
 // Downloaded course ids (same numbering as F24VDD's smart_ids, extended).
 fn downloads() {
-    #{ "0": "none", "51": "cold_wash", "52": "small_load", "53": "skin_care", "54": "rainy_day",
-       "55": "sweat_stain", "56": "single_garments", "57": "kids_wear", "58": "shirt", "59": "school_uniform",
-       "60": "static_reduce", "62": "colour_care", "63": "spin_only", "64": "air_wash", "65": "deodorization",
+    #{ "0": "none", "51": "cold_wash", "52": "small_load", "53": "skin_care", "54": "rainy_days",
+       "55": "sweat_stains", "56": "single_garments", "57": "kids_wear", "58": "shirt", "59": "school_uniform",
+       "60": "static_reduce", "62": "color_care", "63": "spin_only", "64": "air_wash", "65": "deodorization",
        "66": "bedding_care", "67": "cloth_care", "68": "smart_rinse", "69": "eco_wash", "70": "rinse_twice",
        "71": "heavy_duty", "73": "wash_dry", "74": "quiet", "75": "wrinkle_care", "77": "rinse_spin",
        "78": "baby_wear", "79": "sportswear", "80": "towels", "81": "shirt_1h", "82": "allergy_care",
        "83": "hygiene_wash", "84": "speed_wash", "85": "pet_care", "86": "quick_tub_clean" }
 }
-fn soils() { #{ "0": "none", "1": "light", "2": "normal", "3": "heavy", "4": "pre_wash", "5": "soak" } }
+fn soils() { #{ "0": "none", "1": "light", "2": "normal", "3": "heavy", "4": "pre_wash", "5": "soaking" } }
 fn spins() { #{ "0": "no_spin", "1": "very_low", "2": "low", "3": "medium", "4": "high", "5": "extra_high" } }
 fn temps() { #{ "0": "none", "1": "cold", "2": "30", "3": "40", "4": "60", "5": "95" } }
 fn errors() {

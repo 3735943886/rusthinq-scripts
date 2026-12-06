@@ -49,12 +49,12 @@ import "il_common" as il;
 fn rec_len() { 66 }
 
 fn states() {
-    #{ "0": "power_off", "1": "initial", "2": "pause", "3": "detecting", "5": "add_drain",
-       "6": "detergent_amount", "7": "reserved", "8": "soak", "9": "prewash", "11": "running",
-       "12": "rinsing", "13": "rinsehold", "14": "spinning", "15": "drying", "16": "end",
-       "21": "refreshing", "23": "error_auto_off", "27": "frozen_prevent_initial",
-       "28": "frozen_prevent_pause", "29": "frozen_prevent_running", "34": "audible_diagnosis",
-       "35": "auto_dt_open_pause", "36": "confirm_start_for_control", "37": "detecting",
+    #{ "0": "power_off", "1": "initial", "2": "paused", "3": "detecting", "5": "add_drain",
+       "6": "detergent_amount", "7": "reserved", "8": "soaking", "9": "pre_wash", "11": "running",
+       "12": "rinsing", "13": "rinse_hold", "14": "spinning", "15": "drying", "16": "end",
+       "21": "refreshing", "23": "error_auto_off", "27": "freeze_protection_initial",
+       "28": "freeze_protection_paused", "29": "freeze_protection_running", "34": "audible_diagnosis",
+       "35": "auto_door_open_pause", "36": "confirm_start_for_control", "37": "detecting",
        "38": "detergent_input", "39": "softener_input", "40": "detecting", "41": "running",
        "42": "end", "43": "steam", "47": "refreshing", "48": "ezdispense_cleaning", "49": "end_waiting" }
 }
@@ -64,12 +64,12 @@ fn cycle_phases() { [3, 37, 11, 40, 12, 14, 41, 47, 2] }
 fn finished_phases() { [0, 1, 42, 47] }
 
 fn courses() {
-    #{ "5": "allergycare", "6": "ansimcold", "8": "babycare", "18": "colorcare", "27": "duvet",
-       "46": "normal", "54": "refresh", "55": "rinse_spin", "56": "rinseonly", "65": "silent",
-       "70": "soak", "74": "speedwash", "76": "speedboil", "78": "spin_only", "79": "sports_wears",
-       "84": "towels", "85": "tub_clean", "89": "washonly", "94": "wool", "102": "cloth_care",
-       "105": "kids_wear", "106": "rainy_day", "108": "shirt", "109": "single_garments",
-       "113": "sweat_stain", "114": "ai_course", "134": "quick_tub_rinse", "135": "quick_steam_sanitize" }
+    #{ "5": "allergy_care", "6": "ansimcold", "8": "baby_care", "18": "color_care", "27": "duvet",
+       "46": "normal", "54": "refresh", "55": "rinse_spin", "56": "rinse_only", "65": "silent",
+       "70": "soak", "74": "speed_wash", "76": "speed_boil", "78": "spin_only", "79": "sportswear",
+       "84": "towels", "85": "tub_clean", "89": "wash_only", "94": "wool", "102": "cloth_care",
+       "105": "kids_wear", "106": "rainy_days", "108": "shirt", "109": "single_garments",
+       "113": "sweat_stains", "114": "ai_course", "134": "quick_tub_rinse", "135": "quick_steam_sanitize" }
 }
 fn ext_courses() { #{ "245": "normal_1", "246": "towels_1" } }
 fn washes() { #{ "0": "none", "1": "light_soil", "3": "normal", "5": "intensive", "6": "pre_wash", "7": "soak" } }

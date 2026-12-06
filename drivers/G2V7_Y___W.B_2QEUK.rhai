@@ -30,7 +30,7 @@ fn states() {
 fn courses() {
     #{ "46": "cotton", "19": "eco_40_60", "43": "mix", "29": "easy_care", "94": "hand_wool",
        "79": "activewear", "114": "ai_wash", "122": "turbo_wash_39", "75": "quick_14", "4": "allergy_care",
-       "136": "microplastic_care", "255": "download_cycle" }
+       "136": "microplastic_care", "255": "downloaded_course" }
 }
 
 fn temps() { #{ "8": "cold", "1": "20", "2": "30", "3": "40", "5": "60", "6": "95" } }

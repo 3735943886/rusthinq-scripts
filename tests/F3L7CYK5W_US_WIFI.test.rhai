@@ -46,7 +46,7 @@ fn test_a_single_record_frame() {
 fn test_the_course_table_is_this_models_own() {
     expect_eq(fed([dial_normal()]).property("course"), "normal"); // the sibling says heavy duty
     expect_eq(fed([dial_speed_wash()]).property("course"), "speed_wash");
-    expect_eq(fed([dial_downloaded()]).property("course"), "downloaded");
+    expect_eq(fed([dial_downloaded()]).property("course"), "downloaded_course");
     expect_eq(fed([dial_tub_clean()]).property("course"), "tub_clean");
 }
 

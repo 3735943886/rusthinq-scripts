@@ -391,7 +391,7 @@ fn test_dial_revisions() {
     d.feed(declared_20());
     o = course_options(d);
     expect_eq(o.len(), 20);
-    expect_eq(o[19], "colorcare");
+    expect_eq(o[19], "color_care");
     expect(!o.contains("shirt"), "shirt left the dial");
 }
 
@@ -464,7 +464,7 @@ fn test_current_course() {
 
 // "phase N is <name>" and "no declared state reads as unknown"
 fn test_state_names() {
-    let measured = [[0, "power_off"], [1, "initial"], [2, "pause"], [3, "detecting"], [37, "detecting"],
+    let measured = [[0, "power_off"], [1, "initial"], [2, "paused"], [3, "detecting"], [37, "detecting"],
                     [11, "running"], [40, "detecting"], [12, "rinsing"], [14, "spinning"], [41, "running"],
                     [42, "end"], [47, "refreshing"], [7, "reserved"], [16, "end"]];
     let d = device();

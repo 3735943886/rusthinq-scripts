@@ -66,7 +66,7 @@ fn test_the_descriptor() {
 // 0xd0 status packet decodes washer state
 fn test_status_decodes_the_washer() {
     expect_props(fed([status_washer_running()]), #{ washer_power: "true", washer_state: "running",
-        washer_course: "delicates", washer_temp: "not_applicable", washer_remaining_time: "45",
+        washer_course: "delicate", washer_temp: "not_applicable", washer_remaining_time: "45",
         washer_initial_time: "45", init_lcd: "summer_2" });
 }
 
