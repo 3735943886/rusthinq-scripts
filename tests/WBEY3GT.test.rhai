@@ -40,8 +40,8 @@ fn test_idle_every_burner_off_nothing_locked_no_remote_start() {
         let want = #{};
         want[k + "_state"] = "off";
         want[k + "_power_level"] = "0";
-        want[k + "_cook_time"] = "0";
-        want[k + "_remaining_time"] = "0";
+        want[k + "_cooking_time"] = "0";
+        want[k + "_timer_remaining"] = "0";
         expect_props(d, want);
     }
 }
@@ -58,7 +58,7 @@ fn test_power_level_set_before_the_ring_lights() {
     d.feed(armed());
     expect_props(d, #{
         right_power_level: "9", right_state: "off", cooking: "false",
-        right_remaining_time: "60" // the hour of auto-off is already on the clock
+        right_timer_remaining: "60" // the hour of auto-off is already on the clock
     });
 }
 
@@ -67,8 +67,8 @@ fn test_cooking_state_level_and_both_timers() {
     d.feed(cooking());
     expect_props(d, #{
         cooking: "true", right_state: "cooking", right_power_level: "9",
-        right_cook_time: "0",        // 0:00:01
-        right_remaining_time: "59",  // 0:59:59
+        right_cooking_time: "0",        // 0:00:01
+        right_timer_remaining: "59",  // 0:59:59
         left_rear_state: "off", left_front_power_level: "0"
     });
 }
@@ -77,8 +77,8 @@ fn test_two_rings_at_once_keep_separate_counters() {
     let d = device();
     d.feed(two_burners());
     expect_props(d, #{
-        right_power_level: "9", right_cook_time: "2", right_remaining_time: "57",
-        left_rear_power_level: "5", left_rear_cook_time: "0", left_rear_remaining_time: "59"
+        right_power_level: "9", right_cooking_time: "2", right_timer_remaining: "57",
+        left_rear_power_level: "5", left_rear_cooking_time: "0", left_rear_timer_remaining: "59"
     });
 }
 
@@ -89,7 +89,7 @@ fn test_locking_mid_cook_does_not_put_the_rings_out() {
     expect_props(d, #{
         locked: "true", cooking: "true", right_state: "cooking", left_rear_state: "cooking",
         left_front_state: "off", // not alight: reads off, not locked
-        right_cook_time: "2", right_remaining_time: "57", left_rear_remaining_time: "59"
+        right_cooking_time: "2", right_timer_remaining: "57", left_rear_timer_remaining: "59"
     });
 }
 
@@ -111,7 +111,7 @@ fn test_switched_off_everything_clears() {
     d.feed(cooking());
     d.feed(idle());
     expect_props(d, #{
-        cooking: "false", right_state: "off", right_power_level: "0", right_remaining_time: "0"
+        cooking: "false", right_state: "off", right_power_level: "0", right_timer_remaining: "0"
     });
 }
 
@@ -127,7 +127,7 @@ fn test_switching_a_burner_off_names_that_burner() {
 fn test_setting_a_timer_restates_the_burner_power_level() {
     let d = device();
     d.feed(remote_start());
-    d.set("right_remaining_time", "56");
+    d.set("right_timer_remaining", "56");
     // burner 5, still at level 9, 0h 56m
     expect_eq(inner(d), "F043200805090038" + "00000000");
 }
@@ -136,11 +136,11 @@ fn test_a_timer_past_the_appliance_maximum_is_refused_not_clamped_or_wrapped() {
     let d = device();
     d.start();
     d.feed(remote_start());
-    d.set("right_remaining_time", "9999");
+    d.set("right_timer_remaining", "9999");
     // 11:59 is the most ControlTimerHour/Min can carry: the descriptor's maximum is 719
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject").contains("above the maximum of 719"), "il_common names the maximum");
-    d.set("right_remaining_time", "719");
+    d.set("right_timer_remaining", "719");
     expect_eq(inner(d), "F043200805090B3B" + "00000000");
 }
 
@@ -150,9 +150,9 @@ fn test_il_common_enforces_requires_remote_start_before_the_driver_is_asked() {
     d.feed(cooking()); // cooking, but remote start is not granted
     d.set("right_off", "");
     d.set("power_off", "");
-    d.set("right_remaining_time", "30");
+    d.set("right_timer_remaining", "30");
     expect_eq(d.sent().len(), 0);
-    expect_eq(d.event("reject"), "{\"code\":\"requires_unmet\",\"prop\":\"right_remaining_time\",\"reason\":\"requires remote_start\"}");
+    expect_eq(d.event("reject"), "{\"code\":\"requires_unmet\",\"prop\":\"right_timer_remaining\",\"reason\":\"requires remote_start\"}");
 }
 
 fn test_switching_the_whole_cooktop_off() {
@@ -181,7 +181,7 @@ fn test_a_timer_on_a_ring_that_is_not_lit_is_not_sent() {
     let d = device();
     d.feed(remote_start());
     // the left rear ring is off in that frame, and a level of 0 would mean "switch off"
-    d.set("left_rear_remaining_time", "30");
+    d.set("left_rear_timer_remaining", "30");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject") != (), "a reject event was published");
 }
@@ -217,7 +217,7 @@ fn test_the_descriptor_groups_burner_properties_and_marks_the_controls() {
     expect_eq(desc.kind, "cooktop");
     expect_eq(desc.props.right_state.group, "right");
     expect_eq(desc.props.right_off.type, "trigger");
-    expect_eq(desc.props.right_remaining_time.requires, "remote_start");
+    expect_eq(desc.props.right_timer_remaining.requires, "remote_start");
     expect_eq(desc.props.power_off.requires, "remote_start");
 }
 

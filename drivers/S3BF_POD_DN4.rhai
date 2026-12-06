@@ -65,8 +65,8 @@ fn courses() {
        "23": "indoor_dry_120", "24": "indoor_dry_240",
        "25": "night_care", "26": "sanitary_professional", "27": "uniform_care",
        "28": "padding_care", "29": "trouser_crease_care", "30": "fine_dust", "31": "virus",
-       "32": "jeans_care", "33": "fur_leather", "34": "static_removal", "35": "kids_items",
-       "67": "silent_downloaded", "78": "fur_leather_downloaded" }
+       "32": "jeans_care", "33": "fur_leather_care", "34": "static_removal", "35": "kids_items",
+       "67": "silent_downloaded", "78": "fur_leather_care_downloaded" }
 }
 
 // Smart (downloadable) course codes, likewise from the model JSON's ConvertingRule.
@@ -75,7 +75,7 @@ fn smart_courses() {
        "64": "smoke_removal", "65": "food_odour_removal", "66": "trousers", "67": "silent",
        "68": "coat_warm", "69": "static_removal", "70": "uniform_care", "71": "stored_items",
        "72": "allergy_care", "73": "blanket_warm", "74": "uniform_drying", "75": "dress_shirts",
-       "76": "snow_rain_dry", "77": "spot_drying", "78": "fur_leather", "90": "swimwear_dry",
+       "76": "snow_rain_dry", "77": "spot_drying", "78": "fur_leather_care", "90": "swimwear_dry",
        "91": "fine_dust_removal", "92": "virus", "93": "jeans_care",
        "94": "baby_clothes_sterilize", "95": "doll_sterilize", "96": "wool_delicate_dry",
        "97": "rainy_season_laundry_dry", "98": "uniform", "99": "padding_care", "100": "thin_padding_care",

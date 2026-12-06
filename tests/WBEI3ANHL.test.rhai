@@ -15,9 +15,9 @@ fn test_the_idle_eb_becomes_il_properties() {
     d.feed(eb_idle());
     expect_props(d, #{
         available: "true", cooking: "false",
-        lf: "false", lf_power_level: "0",
-        rf: "false", rf_power_level: "0",
-        lr: "false", lr_power_level: "0"
+        left_front: "false", left_front_power_level: "0",
+        right_front: "false", right_front_power_level: "0",
+        left_rear: "false", left_rear_power_level: "0"
     });
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
@@ -37,14 +37,14 @@ fn test_device_frames_are_acknowledged() {
 fn test_the_ec_uses_the_current_record_left_front() {
     let d = device();
     d.feed(ec_lf3());
-    expect_props(d, #{ cooking: "true", lf: "true", lf_power_level: "3", rf: "false", lr: "false" });
+    expect_props(d, #{ cooking: "true", left_front: "true", left_front_power_level: "3", right_front: "false", left_rear: "false" });
     expect_eq(d.script_error(), ());
 }
 
 fn test_the_ec_uses_the_current_record_right_front() {
     let d = device();
     d.feed(ec_rf1());
-    expect_props(d, #{ cooking: "true", lf: "false", rf: "true", rf_power_level: "1", lr: "false" });
+    expect_props(d, #{ cooking: "true", left_front: "false", right_front: "true", right_front_power_level: "1", left_rear: "false" });
     expect_eq(d.script_error(), ());
 }
 
@@ -63,7 +63,7 @@ fn test_a_reconnect_does_not_overwrite_reported_values() {
     expect_eq(d.property("available"), "false");
     let sent = d.sent().len();
     d.start();
-    expect_props(d, #{ cooking: "true", lf: "true", lf_power_level: "3" });
+    expect_props(d, #{ cooking: "true", left_front: "true", left_front_power_level: "3" });
     expect_eq(d.sent().len(), sent);
     expect_eq(d.script_error(), ());
 }
@@ -71,7 +71,7 @@ fn test_a_reconnect_does_not_overwrite_reported_values() {
 fn test_writes_are_rejected_and_nothing_is_sent() {
     let d = device();
     d.start();
-    d.set("lf", "true");
+    d.set("left_front", "true");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject") != (), "a reject event is published");
     expect_eq(d.script_error(), ());

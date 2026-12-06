@@ -54,7 +54,7 @@ fn test_the_dial_course_and_the_running_course_are_reported_apart() {
     d.feed(status(p));
     expect_props(d, #{ course: "downloaded_course", op_course: "cotton" });
     // a dial position start cannot express is not adopted as the selection
-    expect_eq(d.property("course_select"), ());
+    expect_eq(d.property("target_course"), ());
 }
 
 fn test_the_flags_decode_from_their_bits() {
@@ -73,21 +73,21 @@ fn test_the_flags_decode_from_their_bits() {
 
 fn test_colour_care_start_as_the_app_sent_it() {
     let d = device();
-    d.set("course_select", "color_care");
+    d.set("target_course", "color_care");
     d.set("start", "");
     expect_eq(a::payload_hex(d, 0), "0a0202020300002000201000000000000000000000");
 }
 
 fn test_heavy_duty_start_as_the_app_sent_it() {
     let d = device();
-    d.set("course_select", "heavy_duty");
+    d.set("target_course", "heavy_duty");
     d.set("start", "");
     expect_eq(a::payload_hex(d, 0), "060303040300002000200e00000000000000000000");
 }
 
 fn test_steam_refresh_sets_the_steam_bit_and_the_app_agreed() {
     let d = device();
-    d.set("course_select", "steam_refresh");
+    d.set("target_course", "steam_refresh");
     d.set("start", "");
     // the course fixes steam on: the flags byte carries 0x10 beside the remote-start 0x20
     expect_eq(a::payload_hex(d, 0), "010200000000003000200100000000000000000000");
@@ -95,7 +95,7 @@ fn test_steam_refresh_sets_the_steam_bit_and_the_app_agreed() {
 
 fn test_resuming_clears_the_initial_bit_and_changes_nothing_else() {
     let d = device();
-    d.set("course_select", "heavy_duty");
+    d.set("target_course", "heavy_duty");
     d.set("start", "");
     let paused = heavy_duty_wash();
     paused[0] = 6;
@@ -111,7 +111,7 @@ fn test_resuming_clears_the_initial_bit_and_changes_nothing_else() {
 
 fn test_a_course_with_no_preset_is_not_started() {
     let d = device();
-    d.set("course_select", "none");
+    d.set("target_course", "none");
     d.set("start", ""); // nothing valid selected
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject") != (), "a reject event was published");
@@ -153,7 +153,7 @@ fn test_the_descriptor_offers_captured_downloaded_courses_too() {
     d.start();
     let desc = runtime::descriptor(d);
     expect_eq(desc["class"], "washing_machine");
-    let options = desc.props.course_select.options;
+    let options = desc.props.target_course.options;
     expect_eq(options.len(), 15);
     expect(options.contains("downloaded_course"), "captured downloads can now be started");
     expect_eq(desc.props.start.requires, "remote_start");
@@ -217,59 +217,59 @@ fn test_pr_180_1() {
 fn test_pr_180_2() {
     let d = device();
     d.feed("aa5220ec0024000000000000000000000000000000020000070633040f000000000002022d1e0000010000240000000000000000000000000000000200000706340404000000000002022d1e00000100c5bb");
-    expect_props(d, #{"smart_course_select": "small_load", "power": "false", "status": "off", "course": "none", "smart_course": "small_load", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "small_load", "power": "false", "status": "off", "course": "none", "smart_course": "small_load", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec00240000000000000000000000000000000200000706340404000000000002022d1e000001000024000000000000000000000000000000020000000633040f000000000002022d1e00000100dcbb");
-    expect_props(d, #{"smart_course_select": "cold_wash", "power": "false", "status": "off", "course": "none", "smart_course": "cold_wash", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "cold_wash", "power": "false", "status": "off", "course": "none", "smart_course": "cold_wash", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec00240000000000000000000000000000000200000006340404000000000002022d1e000001000024000000000000000000000000000000020000000637040e000000000002022d1e00000100d0bb");
-    expect_props(d, #{"smart_course_select": "sweat_stains", "power": "false", "status": "off", "course": "none", "smart_course": "sweat_stains", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "sweat_stains", "power": "false", "status": "off", "course": "none", "smart_course": "sweat_stains", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec0024000000000000000000000000000000020000000637040e000000000002022d1e0000010000240000000000000000000000000000000200000006380404000000000002022d1e00000100dcbb");
-    expect_props(d, #{"smart_course_select": "single_garments", "power": "false", "status": "off", "course": "none", "smart_course": "single_garments", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "single_garments", "power": "false", "status": "off", "course": "none", "smart_course": "single_garments", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec00240000000000000000000000000000000200000006380404000000000002022d1e000001000024000000000000000000000000000000020000000639040e000000000002022d1e00000100debb");
-    expect_props(d, #{"smart_course_select": "kids_wear", "power": "false", "status": "off", "course": "none", "smart_course": "kids_wear", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "kids_wear", "power": "false", "status": "off", "course": "none", "smart_course": "kids_wear", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec0024000000000000000000000000000000020000000639040e000000000002022d1e00000100002400000000000000000000000000000002000000063a040e000000000002022d1e00000100c2bb");
-    expect_props(d, #{"smart_course_select": "shirt", "power": "false", "status": "off", "course": "none", "smart_course": "shirt", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "shirt", "power": "false", "status": "off", "course": "none", "smart_course": "shirt", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec002400000000000000000000000000000002000000063a040e000000000002022d1e00000100002400000000000000000000000000000002000000063b0405000000000002022d1e00000100c5bb");
-    expect_props(d, #{"smart_course_select": "school_uniform", "power": "false", "status": "off", "course": "none", "smart_course": "school_uniform", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "school_uniform", "power": "false", "status": "off", "course": "none", "smart_course": "school_uniform", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec002400000000000000000000000000000002000000063b0405000000000002022d1e00000100002400000000000000000000000000000002000000063c0401000000000002022d1e00000100d0bb");
-    expect_props(d, #{"smart_course_select": "static_reduce", "power": "false", "status": "off", "course": "none", "smart_course": "static_reduce", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "static_reduce", "power": "false", "status": "off", "course": "none", "smart_course": "static_reduce", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec002400000000000000000000000000000002000000063c0401000000000002022d1e00000100002400000000000000000000000000000002000000063f0415000000000002022d1e00000100ccbb");
-    expect_props(d, #{"smart_course_select": "spin_only", "power": "false", "status": "off", "course": "none", "smart_course": "spin_only", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "spin_only", "power": "false", "status": "off", "course": "none", "smart_course": "spin_only", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec002400000000000000000000000000000002000000063f0415000000000002022d1e0000010000240000000000000000000000000000000200000006410401000000000002022d1e00000100cbbb");
-    expect_props(d, #{"smart_course_select": "deodorization", "power": "false", "status": "off", "course": "none", "smart_course": "deodorization", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "deodorization", "power": "false", "status": "off", "course": "none", "smart_course": "deodorization", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec00240000000000000000000000000000000200000006410401000000000002022d1e0000010000240000000000000000000000000000000200000006430408000000000002022d1e00000100c0bb");
-    expect_props(d, #{"smart_course_select": "cloth_care", "power": "false", "status": "off", "course": "none", "smart_course": "cloth_care", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "cloth_care", "power": "false", "status": "off", "course": "none", "smart_course": "cloth_care", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec00240000000000000000000000000000000200000006430408000000000002022d1e0000010000240000000000000000000000000000000200000006440405000000000002022d1e00000100c9bb");
-    expect_props(d, #{"smart_course_select": "smart_rinse", "power": "false", "status": "off", "course": "none", "smart_course": "smart_rinse", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "smart_rinse", "power": "false", "status": "off", "course": "none", "smart_course": "smart_rinse", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec00240000000000000000000000000000000200000706340404000000000002022d1e000001000024000000000000000000000000000000020000000633040f000000000002022d1e00000100dcbb");
-    expect_props(d, #{"smart_course_select": "cold_wash", "power": "false", "status": "off", "course": "none", "smart_course": "cold_wash", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "cold_wash", "power": "false", "status": "off", "course": "none", "smart_course": "cold_wash", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa5220ec00240000000000000000000000000000000200000706340404000000000002022d1e000001000024000000000000000000000000000000020000000663040f000000000002022d1e00000100ecbb");
-    expect_props(d, #{"smart_course_select": "cold_wash", "power": "false", "status": "off", "course": "none", "smart_course": "cold_wash", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_smart_course": "cold_wash", "power": "false", "status": "off", "course": "none", "smart_course": "cold_wash", "spin": "no_spin", "temp": "none", "rinse": "0", "remaining_time": "0", "initial_time": "0", "reserve_time": "0", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -532,19 +532,19 @@ fn test_pr_180_23() {
 // HA smart-course selection and Start reproduce the separately captured Cold Wash commands
 fn test_pr_180_24() {
     let d = device();
-    d.set("smart_course_select", "cold_wash");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_smart_course", "cold_wash");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0204010300000000000f330000000000000000001bbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "19");
-    expect_props(d, #{"course_select": "downloaded_course", "reserve_hours": "19"});
+    expect_props(d, #{"target_course": "downloaded_course", "reserve_hours": "19"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "reserve_hours": "19", "smart_course": "cold_wash"});
+    expect_props(d, #{"target_course": "downloaded_course", "reserve_hours": "19", "smart_course": "cold_wash"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0204010313002000200f33000000000000000000ddbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -553,15 +553,15 @@ fn test_pr_180_24() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_25() {
     let d = device();
-    d.set("smart_course_select", "cold_wash");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_smart_course", "cold_wash");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0204010300000000000f330000000000000000001bbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course": "cold_wash"});
+    expect_props(d, #{"target_course": "downloaded_course", "smart_course": "cold_wash"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0204010300002000200f3300000000000000000020bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -570,15 +570,15 @@ fn test_pr_180_25() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_26() {
     let d = device();
-    d.set("smart_course_select", "small_load");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "small_load"});
+    d.set("target_smart_course", "small_load");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "small_load"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020300020000108000043400000000000000000084bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "small_load", "smart_course": "small_load"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "small_load", "smart_course": "small_load"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0203000200003080200434000000000000000000adbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -587,15 +587,15 @@ fn test_pr_180_26() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_27() {
     let d = device();
-    d.set("smart_course_select", "skin_care");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "skin_care"});
+    d.set("target_smart_course", "skin_care");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "skin_care"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e02040304000000800005350000000000000000009cbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "skin_care", "smart_course": "skin_care"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "skin_care", "smart_course": "skin_care"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0204030400002080200535000000000000000000a5bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -604,15 +604,15 @@ fn test_pr_180_27() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_28() {
     let d = device();
-    d.set("smart_course_select", "rainy_days");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "rainy_days"});
+    d.set("target_smart_course", "rainy_days");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "rainy_days"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e02050302000000800005360000000000000000009cbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "rainy_days", "smart_course": "rainy_days"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "rainy_days", "smart_course": "rainy_days"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0205030200002080200536000000000000000000a5bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -621,15 +621,15 @@ fn test_pr_180_28() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_29() {
     let d = device();
-    d.set("smart_course_select", "sweat_stains");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "sweat_stains"});
+    d.set("target_smart_course", "sweat_stains");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "sweat_stains"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0303030300000000000e3700000000000000000006bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "sweat_stains", "smart_course": "sweat_stains"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "sweat_stains", "smart_course": "sweat_stains"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0303030300002000200e370000000000000000002fbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -638,15 +638,15 @@ fn test_pr_180_29() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_30() {
     let d = device();
-    d.set("smart_course_select", "single_garments");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "single_garments"});
+    d.set("target_smart_course", "single_garments");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "single_garments"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020300010000108000043800000000000000000081bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "single_garments", "smart_course": "single_garments"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "single_garments", "smart_course": "single_garments"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0203000100003080200438000000000000000000aebb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -655,15 +655,15 @@ fn test_pr_180_30() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_31() {
     let d = device();
-    d.set("smart_course_select", "kids_wear");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "kids_wear"});
+    d.set("target_smart_course", "kids_wear");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "kids_wear"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0303040400000000000e3900000000000000000002bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "kids_wear", "smart_course": "kids_wear"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "kids_wear", "smart_course": "kids_wear"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0303040400002000200e390000000000000000002bbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -672,15 +672,15 @@ fn test_pr_180_31() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_32() {
     let d = device();
-    d.set("smart_course_select", "shirt");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "shirt"});
+    d.set("target_smart_course", "shirt");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "shirt"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0302040300000000000e3a00000000000000000003bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "shirt", "smart_course": "shirt"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "shirt", "smart_course": "shirt"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0302040300002000200e3a00000000000000000028bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -689,15 +689,15 @@ fn test_pr_180_32() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_33() {
     let d = device();
-    d.set("smart_course_select", "school_uniform");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "school_uniform"});
+    d.set("target_smart_course", "school_uniform");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "school_uniform"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020303020000008000053b00000000000000000099bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "school_uniform", "smart_course": "school_uniform"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "school_uniform", "smart_course": "school_uniform"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e020303020000208020053b000000000000000000a6bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -706,15 +706,15 @@ fn test_pr_180_33() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_34() {
     let d = device();
-    d.set("smart_course_select", "static_reduce");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "static_reduce"});
+    d.set("target_smart_course", "static_reduce");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "static_reduce"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020000000000100000013c00000000000000000004bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "static_reduce", "smart_course": "static_reduce"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "static_reduce", "smart_course": "static_reduce"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e020000000000300020013c0000000000000000002dbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -723,15 +723,15 @@ fn test_pr_180_34() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_35() {
     let d = device();
-    d.set("smart_course_select", "spin_only");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "spin_only"});
+    d.set("target_smart_course", "spin_only");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "spin_only"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e000300000000000000153f0000000000000000000cbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "spin_only", "smart_course": "spin_only"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "spin_only", "smart_course": "spin_only"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e000300000000200020153f000000000000000000d5bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -740,15 +740,15 @@ fn test_pr_180_35() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_36() {
     let d = device();
-    d.set("smart_course_select", "deodorization");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "deodorization"});
+    d.set("target_smart_course", "deodorization");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "deodorization"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020000000000100000014100000000000000000003bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "deodorization", "smart_course": "deodorization"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "deodorization", "smart_course": "deodorization"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e020000000000300020014100000000000000000028bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -757,15 +757,15 @@ fn test_pr_180_36() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_37() {
     let d = device();
-    d.set("smart_course_select", "cloth_care");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "cloth_care"});
+    d.set("target_smart_course", "cloth_care");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "cloth_care"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020203030000000000084300000000000000000002bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "cloth_care", "smart_course": "cloth_care"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "cloth_care", "smart_course": "cloth_care"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e02020303000020002008430000000000000000002bbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -774,15 +774,15 @@ fn test_pr_180_37() {
 // HA can select, download, and start every captured smart course
 fn test_pr_180_38() {
     let d = device();
-    d.set("smart_course_select", "smart_rinse");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "smart_rinse"});
+    d.set("target_smart_course", "smart_rinse");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "smart_rinse"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e02040304000000800005440000000000000000008dbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "smart_rinse", "smart_course": "smart_rinse"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "smart_rinse", "smart_course": "smart_rinse"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0204030400002080200544000000000000000000aabb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -791,19 +791,19 @@ fn test_pr_180_38() {
 // smart-course Start with a 3-hour reservation reproduces the captured Cold Wash reserved-start frame
 fn test_pr_180_39() {
     let d = device();
-    d.set("smart_course_select", "cold_wash");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_smart_course", "cold_wash");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0204010300000000000f330000000000000000001bbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "downloaded_course", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "downloaded_course", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "reserve_hours": "3", "smart_course": "cold_wash"});
+    expect_props(d, #{"target_course": "downloaded_course", "reserve_hours": "3", "smart_course": "cold_wash"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0204010303002000200f330000000000000000002dbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -812,15 +812,15 @@ fn test_pr_180_39() {
 // smart-course Resume reproduces the captured Cold Wash resume frame (flag byte flipped)
 fn test_pr_180_40() {
     let d = device();
-    d.set("smart_course_select", "cold_wash");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_smart_course", "cold_wash");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0204010300000000000f330000000000000000001bbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course": "cold_wash"});
+    expect_props(d, #{"target_course": "downloaded_course", "smart_course": "cold_wash"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0204010300002000000f3300000000000000000000bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -829,15 +829,15 @@ fn test_pr_180_40() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_41() {
     let d = device();
-    d.set("smart_course_select", "small_load");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "small_load"});
+    d.set("target_smart_course", "small_load");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "small_load"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020300020000108000043400000000000000000084bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "small_load", "smart_course": "small_load"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "small_load", "smart_course": "small_load"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e02030002000030800004340000000000000000008dbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -846,15 +846,15 @@ fn test_pr_180_41() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_42() {
     let d = device();
-    d.set("smart_course_select", "skin_care");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "skin_care"});
+    d.set("target_smart_course", "skin_care");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "skin_care"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e02040304000000800005350000000000000000009cbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "skin_care", "smart_course": "skin_care"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "skin_care", "smart_course": "skin_care"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e020403040000208000053500000000000000000085bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -863,15 +863,15 @@ fn test_pr_180_42() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_43() {
     let d = device();
-    d.set("smart_course_select", "rainy_days");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "rainy_days"});
+    d.set("target_smart_course", "rainy_days");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "rainy_days"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e02050302000000800005360000000000000000009cbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "rainy_days", "smart_course": "rainy_days"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "rainy_days", "smart_course": "rainy_days"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e020503020000208000053600000000000000000085bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -880,15 +880,15 @@ fn test_pr_180_43() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_44() {
     let d = device();
-    d.set("smart_course_select", "sweat_stains");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "sweat_stains"});
+    d.set("target_smart_course", "sweat_stains");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "sweat_stains"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0303030300000000000e3700000000000000000006bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "sweat_stains", "smart_course": "sweat_stains"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "sweat_stains", "smart_course": "sweat_stains"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0303030300002000000e370000000000000000000fbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -897,15 +897,15 @@ fn test_pr_180_44() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_45() {
     let d = device();
-    d.set("smart_course_select", "single_garments");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "single_garments"});
+    d.set("target_smart_course", "single_garments");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "single_garments"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020300010000108000043800000000000000000081bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "single_garments", "smart_course": "single_garments"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "single_garments", "smart_course": "single_garments"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e02030001000030800004380000000000000000008ebb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -914,15 +914,15 @@ fn test_pr_180_45() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_46() {
     let d = device();
-    d.set("smart_course_select", "kids_wear");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "kids_wear"});
+    d.set("target_smart_course", "kids_wear");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "kids_wear"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0303040400000000000e3900000000000000000002bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "kids_wear", "smart_course": "kids_wear"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "kids_wear", "smart_course": "kids_wear"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0303040400002000000e390000000000000000000bbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -931,15 +931,15 @@ fn test_pr_180_46() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_47() {
     let d = device();
-    d.set("smart_course_select", "shirt");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "shirt"});
+    d.set("target_smart_course", "shirt");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "shirt"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0302040300000000000e3a00000000000000000003bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "shirt", "smart_course": "shirt"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "shirt", "smart_course": "shirt"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0302040300002000000e3a00000000000000000008bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -948,15 +948,15 @@ fn test_pr_180_47() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_48() {
     let d = device();
-    d.set("smart_course_select", "school_uniform");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "school_uniform"});
+    d.set("target_smart_course", "school_uniform");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "school_uniform"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020303020000008000053b00000000000000000099bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "school_uniform", "smart_course": "school_uniform"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "school_uniform", "smart_course": "school_uniform"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e020303020000208000053b00000000000000000086bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -965,15 +965,15 @@ fn test_pr_180_48() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_49() {
     let d = device();
-    d.set("smart_course_select", "static_reduce");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "static_reduce"});
+    d.set("target_smart_course", "static_reduce");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "static_reduce"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020000000000100000013c00000000000000000004bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "static_reduce", "smart_course": "static_reduce"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "static_reduce", "smart_course": "static_reduce"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e020000000000300000013c0000000000000000000dbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -982,15 +982,15 @@ fn test_pr_180_49() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_50() {
     let d = device();
-    d.set("smart_course_select", "spin_only");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "spin_only"});
+    d.set("target_smart_course", "spin_only");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "spin_only"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e000300000000000000153f0000000000000000000cbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "spin_only", "smart_course": "spin_only"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "spin_only", "smart_course": "spin_only"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e000300000000200000153f00000000000000000035bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -999,15 +999,15 @@ fn test_pr_180_50() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_51() {
     let d = device();
-    d.set("smart_course_select", "deodorization");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "deodorization"});
+    d.set("target_smart_course", "deodorization");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "deodorization"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020000000000100000014100000000000000000003bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "deodorization", "smart_course": "deodorization"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "deodorization", "smart_course": "deodorization"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e020000000000300000014100000000000000000008bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -1016,15 +1016,15 @@ fn test_pr_180_51() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_52() {
     let d = device();
-    d.set("smart_course_select", "cloth_care");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "cloth_care"});
+    d.set("target_smart_course", "cloth_care");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "cloth_care"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e020203030000000000084300000000000000000002bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "cloth_care", "smart_course": "cloth_care"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "cloth_care", "smart_course": "cloth_care"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e02020303000020000008430000000000000000000bbb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -1033,15 +1033,15 @@ fn test_pr_180_52() {
 // smart-course Resume works for every captured course, using the same start-frame-with-flag-flipped pattern
 fn test_pr_180_53() {
     let d = device();
-    d.set("smart_course_select", "smart_rinse");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "smart_rinse"});
+    d.set("target_smart_course", "smart_rinse");
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "smart_rinse"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e02040304000000800005440000000000000000008dbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course_select": "smart_rinse", "smart_course": "smart_rinse"});
+    expect_props(d, #{"target_course": "downloaded_course", "target_smart_course": "smart_rinse", "smart_course": "smart_rinse"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e02040304000020800005440000000000000000008abb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -1050,50 +1050,50 @@ fn test_pr_180_53() {
 // selecting a normal course after a smart course makes normal Start win again
 fn test_pr_180_54() {
     let d = device();
-    d.set("smart_course_select", "cold_wash");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_smart_course", "cold_wash");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0204010300000000000f330000000000000000001bbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
-    d.set("course_select", "cotton");
-    expect_props(d, #{"course_select": "cotton"});
+    d.set("target_course", "cotton");
+    expect_props(d, #{"target_course": "cotton"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "cotton"});
+    expect_props(d, #{"target_course": "cotton"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf026070201040100002080200500000000000000000000fabb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
 }
 
-// course_select "Downloaded Course" routes Start course to the pre-selected smart course
+// target_course "Downloaded Course" routes Start course to the pre-selected smart course
 fn test_pr_180_55() {
     let d = device();
-    d.set("smart_course_select", "cold_wash");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_smart_course", "cold_wash");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0204010300000000000f330000000000000000001bbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
-    d.set("course_select", "downloaded_course");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_course", "downloaded_course");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course": "cold_wash"});
+    expect_props(d, #{"target_course": "downloaded_course", "smart_course": "cold_wash"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0204010300002000200f3300000000000000000020bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
 }
 
-// selecting a smart course syncs course_select to "Downloaded Course"
+// selecting a smart course syncs target_course to "Downloaded Course"
 fn test_pr_180_56() {
     let d = device();
-    d.set("smart_course_select", "cold_wash");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_smart_course", "cold_wash");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0204010300000000000f330000000000000000001bbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1102,15 +1102,15 @@ fn test_pr_180_56() {
 // Cold Wash Start with no reservation preserves the captured zero reserve byte
 fn test_pr_180_57() {
     let d = device();
-    d.set("smart_course_select", "cold_wash");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_smart_course", "cold_wash");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0204010300000000000f330000000000000000001bbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "smart_course": "cold_wash"});
+    expect_props(d, #{"target_course": "downloaded_course", "smart_course": "cold_wash"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0204010300002000200f3300000000000000000020bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -1119,19 +1119,19 @@ fn test_pr_180_57() {
 // Cold Wash Start at an intermediate reservation changes only the reserve byte
 fn test_pr_180_58() {
     let d = device();
-    d.set("smart_course_select", "cold_wash");
-    expect_props(d, #{"course_select": "downloaded_course"});
+    d.set("target_smart_course", "cold_wash");
+    expect_props(d, #{"target_course": "downloaded_course"});
     expect_eq(hex_encode(d.sent()[0]), "aa1df02503150e0204010300000000000f330000000000000000001bbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "7");
-    expect_props(d, #{"course_select": "downloaded_course", "reserve_hours": "7"});
+    expect_props(d, #{"target_course": "downloaded_course", "reserve_hours": "7"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "downloaded_course", "reserve_hours": "7", "smart_course": "cold_wash"});
+    expect_props(d, #{"target_course": "downloaded_course", "reserve_hours": "7", "smart_course": "cold_wash"});
     expect_eq(hex_encode(d.sent()[1]), "aa1bf0260e0204010307002000200f3300000000000000000029bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -1140,7 +1140,7 @@ fn test_pr_180_58() {
 // unknown smart-course input sends nothing and does not take over the normal course
 fn test_pr_180_59() {
     let d = device();
-    d.set("smart_course_select", "not_captured");
+    d.set("target_smart_course", "not_captured");
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
@@ -1151,21 +1151,21 @@ fn test_pr_180_59() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select then start_course reproduces the captured 19-hour Steam Refresh start
+// HA write target_course then start_course reproduces the captured 19-hour Steam Refresh start
 fn test_pr_180_60() {
     let d = device();
-    d.set("course_select", "steam_refresh");
-    expect_props(d, #{"course_select": "steam_refresh"});
+    d.set("target_course", "steam_refresh");
+    expect_props(d, #{"target_course": "steam_refresh"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "19");
-    expect_props(d, #{"course_select": "steam_refresh", "reserve_hours": "19"});
+    expect_props(d, #{"target_course": "steam_refresh", "reserve_hours": "19"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "steam_refresh", "reserve_hours": "19"});
+    expect_props(d, #{"target_course": "steam_refresh", "reserve_hours": "19"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf02601020000001300300020010000000000000000000017bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1174,27 +1174,27 @@ fn test_pr_180_60() {
 // HA write reserve_hours then resume reproduces the captured 5-hour Steam Refresh resume
 fn test_pr_180_61() {
     let d = device();
-    d.set("course_select", "steam_refresh");
-    expect_props(d, #{"course_select": "steam_refresh"});
+    d.set("target_course", "steam_refresh");
+    expect_props(d, #{"target_course": "steam_refresh"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "5");
-    expect_props(d, #{"course_select": "steam_refresh", "reserve_hours": "5"});
+    expect_props(d, #{"target_course": "steam_refresh", "reserve_hours": "5"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("resume", "");
-    expect_props(d, #{"course_select": "steam_refresh", "reserve_hours": "5"});
+    expect_props(d, #{"target_course": "steam_refresh", "reserve_hours": "5"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf02601020000000500300000010000000000000000000041bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select with an unknown course does not change the selection
+// HA write target_course with an unknown course does not change the selection
 fn test_pr_180_62() {
     let d = device();
-    d.set("course_select", "download");
+    d.set("target_course", "download");
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
@@ -1257,7 +1257,7 @@ fn test_pr_180_64() {
 fn test_pr_180_65() {
     let d = device();
     d.feed("aa5220ec002414011401140e000204010300130020460000000533040f000000000002022d1e0000010000240a011001100e000204010300130020460000001433040f010000000002022d1e0000010077bb");
-    expect_props(d, #{"course_select": "downloaded_course", "power": "true", "status": "reserved", "course": "downloaded_course", "smart_course": "cold_wash", "spin": "high", "temp": "cold", "rinse": "3", "remaining_time": "76", "initial_time": "76", "reserve_time": "1140", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
+    expect_props(d, #{"target_course": "downloaded_course", "power": "true", "status": "reserved", "course": "downloaded_course", "smart_course": "cold_wash", "spin": "high", "temp": "cold", "rinse": "3", "remaining_time": "76", "initial_time": "76", "reserve_time": "1140", "error": "false", "error_message": "OK", "smart_diagnosis": "false", "child_lock": "false", "turbo_shot": "false", "steam": "false"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1280,29 +1280,29 @@ fn test_pr_180_67() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write spin_select/temperature_select/rinse_count then start_course reproduces the captured frame
+// HA write target_spin/target_temperature/rinse_count then start_course reproduces the captured frame
 fn test_pr_180_68() {
     let d = device();
-    d.set("spin_select", "high");
-    expect_props(d, #{"spin_select": "high"});
+    d.set("target_spin", "high");
+    expect_props(d, #{"target_spin": "high"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "40");
-    expect_props(d, #{"spin_select": "high", "temperature_select": "40"});
+    d.set("target_temperature", "40");
+    expect_props(d, #{"target_spin": "high", "target_temperature": "40"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "2");
-    expect_props(d, #{"spin_select": "high", "temperature_select": "40", "rinse_count": "2"});
+    expect_props(d, #{"target_spin": "high", "target_temperature": "40", "rinse_count": "2"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"spin_select": "high", "temperature_select": "40", "rinse_count": "2", "reserve_hours": "3"});
+    expect_props(d, #{"target_spin": "high", "target_temperature": "40", "rinse_count": "2", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"spin_select": "high", "temperature_select": "40", "rinse_count": "2", "reserve_hours": "3"});
+    expect_props(d, #{"target_spin": "high", "target_temperature": "40", "rinse_count": "2", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026070204030203002080200500000000000000000000e0bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1311,35 +1311,35 @@ fn test_pr_180_68() {
 // spin/temperature/rinse writes are refused for a course without a captured options frame
 fn test_pr_180_69() {
     let d = device();
-    d.set("course_select", "steam_refresh");
-    expect_props(d, #{"course_select": "steam_refresh"});
+    d.set("target_course", "steam_refresh");
+    expect_props(d, #{"target_course": "steam_refresh"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "high");
-    expect_props(d, #{"course_select": "steam_refresh", "spin_select": "high"});
+    d.set("target_spin", "high");
+    expect_props(d, #{"target_course": "steam_refresh", "target_spin": "high"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "40");
-    expect_props(d, #{"course_select": "steam_refresh", "spin_select": "high", "temperature_select": "40"});
+    d.set("target_temperature", "40");
+    expect_props(d, #{"target_course": "steam_refresh", "target_spin": "high", "target_temperature": "40"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "2");
-    expect_props(d, #{"course_select": "steam_refresh", "spin_select": "high", "temperature_select": "40", "rinse_count": "2"});
+    expect_props(d, #{"target_course": "steam_refresh", "target_spin": "high", "target_temperature": "40", "rinse_count": "2"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "steam_refresh", "spin_select": "high", "temperature_select": "40", "rinse_count": "2"});
+    expect_props(d, #{"target_course": "steam_refresh", "target_spin": "high", "target_temperature": "40", "rinse_count": "2"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260102000000000030002001000000000000000000007abb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write spin_select with an unrecognised value is refused
+// HA write target_spin with an unrecognised value is refused
 fn test_pr_180_70() {
     let d = device();
-    d.set("spin_select", "ultra_spin");
+    d.set("target_spin", "ultra_spin");
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
@@ -1373,29 +1373,29 @@ fn test_pr_180_72() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write temperature_select=30 then start_course reproduces the captured 30C frame
+// HA write target_temperature=30 then start_course reproduces the captured 30C frame
 fn test_pr_180_73() {
     let d = device();
-    d.set("spin_select", "low");
-    expect_props(d, #{"spin_select": "low"});
+    d.set("target_spin", "low");
+    expect_props(d, #{"target_spin": "low"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "30");
-    expect_props(d, #{"spin_select": "low", "temperature_select": "30"});
+    d.set("target_temperature", "30");
+    expect_props(d, #{"target_spin": "low", "target_temperature": "30"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"spin_select": "low", "temperature_select": "30", "rinse_count": "3"});
+    expect_props(d, #{"target_spin": "low", "target_temperature": "30", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"spin_select": "low", "temperature_select": "30", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_spin": "low", "target_temperature": "30", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"spin_select": "low", "temperature_select": "30", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_spin": "low", "target_temperature": "30", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026070202020303002080200500000000000000000000e6bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1410,29 +1410,29 @@ fn test_pr_180_74() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write temperature_select=Cold then start_course reproduces the captured cold-water frame
+// HA write target_temperature=Cold then start_course reproduces the captured cold-water frame
 fn test_pr_180_75() {
     let d = device();
-    d.set("spin_select", "medium");
-    expect_props(d, #{"spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "cold");
-    expect_props(d, #{"spin_select": "medium", "temperature_select": "cold"});
+    d.set("target_temperature", "cold");
+    expect_props(d, #{"target_spin": "medium", "target_temperature": "cold"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "4");
-    expect_props(d, #{"spin_select": "medium", "temperature_select": "cold", "rinse_count": "4"});
+    expect_props(d, #{"target_spin": "medium", "target_temperature": "cold", "rinse_count": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"spin_select": "medium", "temperature_select": "cold", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_spin": "medium", "target_temperature": "cold", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"spin_select": "medium", "temperature_select": "cold", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_spin": "medium", "target_temperature": "cold", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026070203010403002080200500000000000000000000e1bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1447,29 +1447,29 @@ fn test_pr_180_76() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write spin_select=Extra high, rinse_count=5 then start_course reproduces the captured frame
+// HA write target_spin=Extra high, rinse_count=5 then start_course reproduces the captured frame
 fn test_pr_180_77() {
     let d = device();
-    d.set("spin_select", "extra_high");
-    expect_props(d, #{"spin_select": "extra_high"});
+    d.set("target_spin", "extra_high");
+    expect_props(d, #{"target_spin": "extra_high"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "60");
-    expect_props(d, #{"spin_select": "extra_high"});
+    d.set("target_temperature", "60");
+    expect_props(d, #{"target_spin": "extra_high"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "5");
-    expect_props(d, #{"spin_select": "extra_high", "rinse_count": "5"});
+    expect_props(d, #{"target_spin": "extra_high", "rinse_count": "5"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"spin_select": "extra_high", "rinse_count": "5", "reserve_hours": "3"});
+    expect_props(d, #{"target_spin": "extra_high", "rinse_count": "5", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"spin_select": "extra_high", "rinse_count": "5", "reserve_hours": "3"});
+    expect_props(d, #{"target_spin": "extra_high", "rinse_count": "5", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026070205040503002080200500000000000000000000efbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1484,29 +1484,29 @@ fn test_pr_180_78() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write spin_select=None, rinse_count=0 then start_course reproduces the captured off/off frame
+// HA write target_spin=None, rinse_count=0 then start_course reproduces the captured off/off frame
 fn test_pr_180_79() {
     let d = device();
-    d.set("spin_select", "no_spin");
-    expect_props(d, #{"spin_select": "no_spin"});
+    d.set("target_spin", "no_spin");
+    expect_props(d, #{"target_spin": "no_spin"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "40");
-    expect_props(d, #{"spin_select": "no_spin", "temperature_select": "40"});
+    d.set("target_temperature", "40");
+    expect_props(d, #{"target_spin": "no_spin", "target_temperature": "40"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "0");
-    expect_props(d, #{"spin_select": "no_spin", "temperature_select": "40", "rinse_count": "0"});
+    expect_props(d, #{"target_spin": "no_spin", "target_temperature": "40", "rinse_count": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "4");
-    expect_props(d, #{"spin_select": "no_spin", "temperature_select": "40", "rinse_count": "0", "reserve_hours": "4"});
+    expect_props(d, #{"target_spin": "no_spin", "target_temperature": "40", "rinse_count": "0", "reserve_hours": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"spin_select": "no_spin", "temperature_select": "40", "rinse_count": "0", "reserve_hours": "4"});
+    expect_props(d, #{"target_spin": "no_spin", "target_temperature": "40", "rinse_count": "0", "reserve_hours": "4"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026070200030004002080200500000000000000000000e5bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1521,33 +1521,33 @@ fn test_pr_180_80() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Quiet with rinse/spin/temp reproduces the captured Quiet start frame
+// HA write target_course=Quiet with rinse/spin/temp reproduces the captured Quiet start frame
 fn test_pr_180_81() {
     let d = device();
-    d.set("course_select", "quiet");
-    expect_props(d, #{"course_select": "quiet"});
+    d.set("target_course", "quiet");
+    expect_props(d, #{"target_course": "quiet"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "low");
-    expect_props(d, #{"course_select": "quiet", "spin_select": "low"});
+    d.set("target_spin", "low");
+    expect_props(d, #{"target_course": "quiet", "target_spin": "low"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "40");
-    expect_props(d, #{"course_select": "quiet", "spin_select": "low", "temperature_select": "40"});
+    d.set("target_temperature", "40");
+    expect_props(d, #{"target_course": "quiet", "target_spin": "low", "target_temperature": "40"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "4");
-    expect_props(d, #{"course_select": "quiet", "spin_select": "low", "temperature_select": "40", "rinse_count": "4"});
+    expect_props(d, #{"target_course": "quiet", "target_spin": "low", "target_temperature": "40", "rinse_count": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "quiet", "spin_select": "low", "temperature_select": "40", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "quiet", "target_spin": "low", "target_temperature": "40", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "quiet", "spin_select": "low", "temperature_select": "40", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "quiet", "target_spin": "low", "target_temperature": "40", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260902020304030020002007000000000000000000006cbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1562,33 +1562,33 @@ fn test_pr_180_82() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Quiet with a different rinse/spin/temp combo reproduces the second captured frame
+// HA write target_course=Quiet with a different rinse/spin/temp combo reproduces the second captured frame
 fn test_pr_180_83() {
     let d = device();
-    d.set("course_select", "quiet");
-    expect_props(d, #{"course_select": "quiet"});
+    d.set("target_course", "quiet");
+    expect_props(d, #{"target_course": "quiet"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "very_low");
-    expect_props(d, #{"course_select": "quiet"});
+    d.set("target_spin", "very_low");
+    expect_props(d, #{"target_course": "quiet"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "60");
-    expect_props(d, #{"course_select": "quiet"});
+    d.set("target_temperature", "60");
+    expect_props(d, #{"target_course": "quiet"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "1");
-    expect_props(d, #{"course_select": "quiet"});
+    expect_props(d, #{"target_course": "quiet"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "quiet", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "quiet", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "quiet", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "quiet", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf02609020104010300200020070000000000000000000063bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1603,61 +1603,61 @@ fn test_pr_180_84() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Speedwash with rinse/spin reproduces the captured Speedwash start frame
+// HA write target_course=Speedwash with rinse/spin reproduces the captured Speedwash start frame
 fn test_pr_180_85() {
     let d = device();
-    d.set("course_select", "speed_wash");
-    expect_props(d, #{"course_select": "speed_wash"});
+    d.set("target_course", "speed_wash");
+    expect_props(d, #{"target_course": "speed_wash"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "speed_wash", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "speed_wash", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "1");
-    expect_props(d, #{"course_select": "speed_wash", "spin_select": "medium"});
+    expect_props(d, #{"target_course": "speed_wash", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "speed_wash", "spin_select": "medium", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "speed_wash", "target_spin": "medium", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "speed_wash", "spin_select": "medium", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "speed_wash", "target_spin": "medium", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf02608020300010300308020040000000000000000000095bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write temperature_select for Speedwash is ignored: temp has never been captured varying for it
+// HA write target_temperature for Speedwash is ignored: temp has never been captured varying for it
 fn test_pr_180_86() {
     let d = device();
-    d.set("course_select", "speed_wash");
-    expect_props(d, #{"course_select": "speed_wash"});
+    d.set("target_course", "speed_wash");
+    expect_props(d, #{"target_course": "speed_wash"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "60");
-    expect_props(d, #{"course_select": "speed_wash"});
+    d.set("target_temperature", "60");
+    expect_props(d, #{"target_course": "speed_wash"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "speed_wash", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "speed_wash", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "1");
-    expect_props(d, #{"course_select": "speed_wash", "spin_select": "medium"});
+    expect_props(d, #{"target_course": "speed_wash", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "speed_wash", "spin_select": "medium", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "speed_wash", "target_spin": "medium", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "speed_wash", "spin_select": "medium", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "speed_wash", "target_spin": "medium", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf02608020300010300308020040000000000000000000095bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1672,65 +1672,65 @@ fn test_pr_180_87() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Colorcare with rinse/spin/temp reproduces the captured Colorcare start frame
+// HA write target_course=Colorcare with rinse/spin/temp reproduces the captured Colorcare start frame
 fn test_pr_180_88() {
     let d = device();
-    d.set("course_select", "color_care");
-    expect_props(d, #{"course_select": "color_care"});
+    d.set("target_course", "color_care");
+    expect_props(d, #{"target_course": "color_care"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "low");
-    expect_props(d, #{"course_select": "color_care", "spin_select": "low"});
+    d.set("target_spin", "low");
+    expect_props(d, #{"target_course": "color_care", "target_spin": "low"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "30");
-    expect_props(d, #{"course_select": "color_care", "spin_select": "low", "temperature_select": "30"});
+    d.set("target_temperature", "30");
+    expect_props(d, #{"target_course": "color_care", "target_spin": "low", "target_temperature": "30"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "color_care", "spin_select": "low", "temperature_select": "30", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "color_care", "target_spin": "low", "target_temperature": "30", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "color_care", "spin_select": "low", "temperature_select": "30", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "color_care", "target_spin": "low", "target_temperature": "30", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "color_care", "spin_select": "low", "temperature_select": "30", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "color_care", "target_spin": "low", "target_temperature": "30", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260a020202030300200020100000000000000000000014bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write temperature_select=60 for Colorcare is ignored: 60C is outside its captured Cold/30/40 whitelist
+// HA write target_temperature=60 for Colorcare is ignored: 60C is outside its captured Cold/30/40 whitelist
 fn test_pr_180_89() {
     let d = device();
-    d.set("course_select", "color_care");
-    expect_props(d, #{"course_select": "color_care"});
+    d.set("target_course", "color_care");
+    expect_props(d, #{"target_course": "color_care"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "60");
-    expect_props(d, #{"course_select": "color_care"});
+    d.set("target_temperature", "60");
+    expect_props(d, #{"target_course": "color_care"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "low");
-    expect_props(d, #{"course_select": "color_care", "spin_select": "low"});
+    d.set("target_spin", "low");
+    expect_props(d, #{"target_course": "color_care", "target_spin": "low"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "color_care", "spin_select": "low", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "color_care", "target_spin": "low", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "color_care", "spin_select": "low", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "color_care", "target_spin": "low", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "color_care", "spin_select": "low", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "color_care", "target_spin": "low", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260a020202030300200020100000000000000000000014bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1745,57 +1745,57 @@ fn test_pr_180_90() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Rinse+Spin with rinse/spin reproduces the captured Rinse+Spin start frame
+// HA write target_course=Rinse+Spin with rinse/spin reproduces the captured Rinse+Spin start frame
 fn test_pr_180_91() {
     let d = device();
-    d.set("course_select", "rinse_spin");
-    expect_props(d, #{"course_select": "rinse_spin"});
+    d.set("target_course", "rinse_spin");
+    expect_props(d, #{"target_course": "rinse_spin"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "rinse_spin", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "rinse_spin", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "1");
-    expect_props(d, #{"course_select": "rinse_spin", "spin_select": "medium"});
+    expect_props(d, #{"target_course": "rinse_spin", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "rinse_spin", "spin_select": "medium", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "rinse_spin", "target_spin": "medium", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "rinse_spin", "spin_select": "medium", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "rinse_spin", "target_spin": "medium", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260d000300010300200020110000000000000000000015bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write rinse_count=0/spin_select=None for Rinse+Spin are both ignored: this course has no off value
+// HA write rinse_count=0/target_spin=None for Rinse+Spin are both ignored: this course has no off value
 fn test_pr_180_92() {
     let d = device();
-    d.set("course_select", "rinse_spin");
-    expect_props(d, #{"course_select": "rinse_spin"});
+    d.set("target_course", "rinse_spin");
+    expect_props(d, #{"target_course": "rinse_spin"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "0");
-    expect_props(d, #{"course_select": "rinse_spin", "rinse_count": "0"});
+    expect_props(d, #{"target_course": "rinse_spin", "rinse_count": "0"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "no_spin");
-    expect_props(d, #{"course_select": "rinse_spin", "rinse_count": "0", "spin_select": "no_spin"});
+    d.set("target_spin", "no_spin");
+    expect_props(d, #{"target_course": "rinse_spin", "rinse_count": "0", "target_spin": "no_spin"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "rinse_spin", "rinse_count": "0", "spin_select": "no_spin", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "rinse_spin", "rinse_count": "0", "target_spin": "no_spin", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "rinse_spin", "rinse_count": "0", "spin_select": "no_spin", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "rinse_spin", "rinse_count": "0", "target_spin": "no_spin", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260d000300010300200020110000000000000000000015bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1810,61 +1810,61 @@ fn test_pr_180_93() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Speedboil with rinse/spin reproduces the captured Speedboil start frame
+// HA write target_course=Speedboil with rinse/spin reproduces the captured Speedboil start frame
 fn test_pr_180_94() {
     let d = device();
-    d.set("course_select", "economy_boil");
-    expect_props(d, #{"course_select": "economy_boil"});
+    d.set("target_course", "economy_boil");
+    expect_props(d, #{"target_course": "economy_boil"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "economy_boil", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "economy_boil", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "economy_boil", "spin_select": "medium", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "economy_boil", "target_spin": "medium", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "economy_boil", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "economy_boil", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "economy_boil", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "economy_boil", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026040203050303002000200d0000000000000000000069bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write temperature_select for Speedboil is ignored: 95C cannot be changed for this course
+// HA write target_temperature for Speedboil is ignored: 95C cannot be changed for this course
 fn test_pr_180_95() {
     let d = device();
-    d.set("course_select", "economy_boil");
-    expect_props(d, #{"course_select": "economy_boil"});
+    d.set("target_course", "economy_boil");
+    expect_props(d, #{"target_course": "economy_boil"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "30");
-    expect_props(d, #{"course_select": "economy_boil", "temperature_select": "30"});
+    d.set("target_temperature", "30");
+    expect_props(d, #{"target_course": "economy_boil", "target_temperature": "30"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "economy_boil", "temperature_select": "30", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "economy_boil", "target_temperature": "30", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "economy_boil", "temperature_select": "30", "spin_select": "medium", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "economy_boil", "target_temperature": "30", "target_spin": "medium", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "economy_boil", "temperature_select": "30", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "economy_boil", "target_temperature": "30", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "economy_boil", "temperature_select": "30", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "economy_boil", "target_temperature": "30", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026040203050303002000200d0000000000000000000069bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1879,61 +1879,61 @@ fn test_pr_180_96() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Babywear with rinse/spin reproduces the captured Babywear start frame
+// HA write target_course=Babywear with rinse/spin reproduces the captured Babywear start frame
 fn test_pr_180_97() {
     let d = device();
-    d.set("course_select", "baby_wear");
-    expect_props(d, #{"course_select": "baby_wear"});
+    d.set("target_course", "baby_wear");
+    expect_props(d, #{"target_course": "baby_wear"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "baby_wear", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "baby_wear", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "4");
-    expect_props(d, #{"course_select": "baby_wear", "spin_select": "medium", "rinse_count": "4"});
+    expect_props(d, #{"target_course": "baby_wear", "target_spin": "medium", "rinse_count": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "4");
-    expect_props(d, #{"course_select": "baby_wear", "spin_select": "medium", "rinse_count": "4", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "baby_wear", "target_spin": "medium", "rinse_count": "4", "reserve_hours": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "baby_wear", "spin_select": "medium", "rinse_count": "4", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "baby_wear", "target_spin": "medium", "rinse_count": "4", "reserve_hours": "4"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026050203000404003000200b000000000000000000001dbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write temperature_select for Babywear is ignored: temperature is fixed off for this course
+// HA write target_temperature for Babywear is ignored: temperature is fixed off for this course
 fn test_pr_180_98() {
     let d = device();
-    d.set("course_select", "baby_wear");
-    expect_props(d, #{"course_select": "baby_wear"});
+    d.set("target_course", "baby_wear");
+    expect_props(d, #{"target_course": "baby_wear"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "30");
-    expect_props(d, #{"course_select": "baby_wear", "temperature_select": "30"});
+    d.set("target_temperature", "30");
+    expect_props(d, #{"target_course": "baby_wear", "target_temperature": "30"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "baby_wear", "temperature_select": "30", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "baby_wear", "target_temperature": "30", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "4");
-    expect_props(d, #{"course_select": "baby_wear", "temperature_select": "30", "spin_select": "medium", "rinse_count": "4"});
+    expect_props(d, #{"target_course": "baby_wear", "target_temperature": "30", "target_spin": "medium", "rinse_count": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "4");
-    expect_props(d, #{"course_select": "baby_wear", "temperature_select": "30", "spin_select": "medium", "rinse_count": "4", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "baby_wear", "target_temperature": "30", "target_spin": "medium", "rinse_count": "4", "reserve_hours": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "baby_wear", "temperature_select": "30", "spin_select": "medium", "rinse_count": "4", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "baby_wear", "target_temperature": "30", "target_spin": "medium", "rinse_count": "4", "reserve_hours": "4"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026050203000404003000200b000000000000000000001dbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -1948,61 +1948,61 @@ fn test_pr_180_99() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Allergy Care with rinse/spin reproduces the captured Allergy Care start frame
+// HA write target_course=Allergy Care with rinse/spin reproduces the captured Allergy Care start frame
 fn test_pr_180_100() {
     let d = device();
-    d.set("course_select", "allergy_care");
-    expect_props(d, #{"course_select": "allergy_care"});
+    d.set("target_course", "allergy_care");
+    expect_props(d, #{"target_course": "allergy_care"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "allergy_care", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "allergy_care", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "4");
-    expect_props(d, #{"course_select": "allergy_care", "spin_select": "medium", "rinse_count": "4"});
+    expect_props(d, #{"target_course": "allergy_care", "target_spin": "medium", "rinse_count": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "allergy_care", "spin_select": "medium", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "allergy_care", "target_spin": "medium", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "allergy_care", "spin_select": "medium", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "allergy_care", "target_spin": "medium", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260202030004030030002002000000000000000000006ebb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write temperature_select for Allergy Care is ignored: temperature is fixed off for this course
+// HA write target_temperature for Allergy Care is ignored: temperature is fixed off for this course
 fn test_pr_180_101() {
     let d = device();
-    d.set("course_select", "allergy_care");
-    expect_props(d, #{"course_select": "allergy_care"});
+    d.set("target_course", "allergy_care");
+    expect_props(d, #{"target_course": "allergy_care"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "30");
-    expect_props(d, #{"course_select": "allergy_care", "temperature_select": "30"});
+    d.set("target_temperature", "30");
+    expect_props(d, #{"target_course": "allergy_care", "target_temperature": "30"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "allergy_care", "temperature_select": "30", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "allergy_care", "target_temperature": "30", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "4");
-    expect_props(d, #{"course_select": "allergy_care", "temperature_select": "30", "spin_select": "medium", "rinse_count": "4"});
+    expect_props(d, #{"target_course": "allergy_care", "target_temperature": "30", "target_spin": "medium", "rinse_count": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "allergy_care", "temperature_select": "30", "spin_select": "medium", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "allergy_care", "target_temperature": "30", "target_spin": "medium", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "allergy_care", "temperature_select": "30", "spin_select": "medium", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "allergy_care", "target_temperature": "30", "target_spin": "medium", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260202030004030030002002000000000000000000006ebb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -2017,65 +2017,65 @@ fn test_pr_180_102() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Heavy Duty with rinse/spin/temp reproduces the captured Heavy Duty start frame
+// HA write target_course=Heavy Duty with rinse/spin/temp reproduces the captured Heavy Duty start frame
 fn test_pr_180_103() {
     let d = device();
-    d.set("course_select", "heavy_duty");
-    expect_props(d, #{"course_select": "heavy_duty"});
+    d.set("target_course", "heavy_duty");
+    expect_props(d, #{"target_course": "heavy_duty"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "heavy_duty", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "heavy_duty", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "60");
-    expect_props(d, #{"course_select": "heavy_duty", "spin_select": "medium"});
+    d.set("target_temperature", "60");
+    expect_props(d, #{"target_course": "heavy_duty", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "heavy_duty", "spin_select": "medium", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "heavy_duty", "target_spin": "medium", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "4");
-    expect_props(d, #{"course_select": "heavy_duty", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "heavy_duty", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "heavy_duty", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "heavy_duty", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "4"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026060303040304002000200e0000000000000000000015bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write temperature_select=Cold for Heavy Duty is ignored: outside its captured 40/60 whitelist
+// HA write target_temperature=Cold for Heavy Duty is ignored: outside its captured 40/60 whitelist
 fn test_pr_180_104() {
     let d = device();
-    d.set("course_select", "heavy_duty");
-    expect_props(d, #{"course_select": "heavy_duty"});
+    d.set("target_course", "heavy_duty");
+    expect_props(d, #{"target_course": "heavy_duty"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "cold");
-    expect_props(d, #{"course_select": "heavy_duty", "temperature_select": "cold"});
+    d.set("target_temperature", "cold");
+    expect_props(d, #{"target_course": "heavy_duty", "target_temperature": "cold"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "heavy_duty", "temperature_select": "cold", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "heavy_duty", "target_temperature": "cold", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "heavy_duty", "temperature_select": "cold", "spin_select": "medium", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "heavy_duty", "target_temperature": "cold", "target_spin": "medium", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "4");
-    expect_props(d, #{"course_select": "heavy_duty", "temperature_select": "cold", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "heavy_duty", "target_temperature": "cold", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "heavy_duty", "temperature_select": "cold", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "heavy_duty", "target_temperature": "cold", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "4"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf026060303040304002000200e0000000000000000000015bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -2090,61 +2090,61 @@ fn test_pr_180_105() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Functional Wear with rinse/spin reproduces the captured Functional Wear start frame
+// HA write target_course=Functional Wear with rinse/spin reproduces the captured Functional Wear start frame
 fn test_pr_180_106() {
     let d = device();
-    d.set("course_select", "functional_wear");
-    expect_props(d, #{"course_select": "functional_wear"});
+    d.set("target_course", "functional_wear");
+    expect_props(d, #{"target_course": "functional_wear"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "very_low");
-    expect_props(d, #{"course_select": "functional_wear"});
+    d.set("target_spin", "very_low");
+    expect_props(d, #{"target_course": "functional_wear"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "functional_wear", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "functional_wear", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "functional_wear", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "functional_wear", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "functional_wear", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "functional_wear", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260302010003030030002003000000000000000000006fbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write spin_select=Medium/temperature_select for Functional Wear are both ignored: outside their whitelists
+// HA write target_spin=Medium/target_temperature for Functional Wear are both ignored: outside their whitelists
 fn test_pr_180_107() {
     let d = device();
-    d.set("course_select", "functional_wear");
-    expect_props(d, #{"course_select": "functional_wear"});
+    d.set("target_course", "functional_wear");
+    expect_props(d, #{"target_course": "functional_wear"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "functional_wear", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "functional_wear", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "30");
-    expect_props(d, #{"course_select": "functional_wear", "spin_select": "medium", "temperature_select": "30"});
+    d.set("target_temperature", "30");
+    expect_props(d, #{"target_course": "functional_wear", "target_spin": "medium", "target_temperature": "30"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "functional_wear", "spin_select": "medium", "temperature_select": "30", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "functional_wear", "target_spin": "medium", "target_temperature": "30", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "functional_wear", "spin_select": "medium", "temperature_select": "30", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "functional_wear", "target_spin": "medium", "target_temperature": "30", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "functional_wear", "spin_select": "medium", "temperature_select": "30", "rinse_count": "3", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "functional_wear", "target_spin": "medium", "target_temperature": "30", "rinse_count": "3", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260302010003030030002003000000000000000000006fbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -2159,65 +2159,65 @@ fn test_pr_180_108() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Duvet with rinse/spin/temp reproduces the captured Duvet start frame
+// HA write target_course=Duvet with rinse/spin/temp reproduces the captured Duvet start frame
 fn test_pr_180_109() {
     let d = device();
-    d.set("course_select", "duvet");
-    expect_props(d, #{"course_select": "duvet"});
+    d.set("target_course", "duvet");
+    expect_props(d, #{"target_course": "duvet"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "duvet", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "cold");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "medium", "temperature_select": "cold"});
+    d.set("target_temperature", "cold");
+    expect_props(d, #{"target_course": "duvet", "target_spin": "medium", "target_temperature": "cold"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "4");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "medium", "temperature_select": "cold", "rinse_count": "4"});
+    expect_props(d, #{"target_course": "duvet", "target_spin": "medium", "target_temperature": "cold", "rinse_count": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "medium", "temperature_select": "cold", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "duvet", "target_spin": "medium", "target_temperature": "cold", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "medium", "temperature_select": "cold", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "duvet", "target_spin": "medium", "target_temperature": "cold", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260b020301040300200020090000000000000000000069bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write spin_select=High/temperature_select=60 for Duvet are both ignored: outside their whitelists
+// HA write target_spin=High/target_temperature=60 for Duvet are both ignored: outside their whitelists
 fn test_pr_180_110() {
     let d = device();
-    d.set("course_select", "duvet");
-    expect_props(d, #{"course_select": "duvet"});
+    d.set("target_course", "duvet");
+    expect_props(d, #{"target_course": "duvet"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "high");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "high"});
+    d.set("target_spin", "high");
+    expect_props(d, #{"target_course": "duvet", "target_spin": "high"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "60");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "high"});
+    d.set("target_temperature", "60");
+    expect_props(d, #{"target_course": "duvet", "target_spin": "high"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "4");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "high", "rinse_count": "4"});
+    expect_props(d, #{"target_course": "duvet", "target_spin": "high", "rinse_count": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "high", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "duvet", "target_spin": "high", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "duvet", "spin_select": "high", "rinse_count": "4", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "duvet", "target_spin": "high", "rinse_count": "4", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260b020301040300200020090000000000000000000069bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -2232,65 +2232,65 @@ fn test_pr_180_111() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Lingerie/Wool with rinse/spin/temp reproduces the captured Lingerie/Wool start frame
+// HA write target_course=Lingerie/Wool with rinse/spin/temp reproduces the captured Lingerie/Wool start frame
 fn test_pr_180_112() {
     let d = device();
-    d.set("course_select", "lingerie_wool");
-    expect_props(d, #{"course_select": "lingerie_wool"});
+    d.set("target_course", "lingerie_wool");
+    expect_props(d, #{"target_course": "lingerie_wool"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "low");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "low"});
+    d.set("target_spin", "low");
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "low"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "cold");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "low", "temperature_select": "cold"});
+    d.set("target_temperature", "cold");
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "low", "target_temperature": "cold"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "low", "temperature_select": "cold", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "low", "target_temperature": "cold", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "4");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "low", "temperature_select": "cold", "rinse_count": "3", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "low", "target_temperature": "cold", "rinse_count": "3", "reserve_hours": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "low", "temperature_select": "cold", "rinse_count": "3", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "low", "target_temperature": "cold", "rinse_count": "3", "reserve_hours": "4"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260c02020103040020002008000000000000000000006ebb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
 
-// HA write spin_select=Medium/temperature_select=60 for Lingerie/Wool are both ignored: outside their whitelists
+// HA write target_spin=Medium/target_temperature=60 for Lingerie/Wool are both ignored: outside their whitelists
 fn test_pr_180_113() {
     let d = device();
-    d.set("course_select", "lingerie_wool");
-    expect_props(d, #{"course_select": "lingerie_wool"});
+    d.set("target_course", "lingerie_wool");
+    expect_props(d, #{"target_course": "lingerie_wool"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "medium");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "medium"});
+    d.set("target_spin", "medium");
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "60");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "medium"});
+    d.set("target_temperature", "60");
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "medium"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "3");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "medium", "rinse_count": "3"});
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "medium", "rinse_count": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "4");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "4"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "lingerie_wool", "spin_select": "medium", "rinse_count": "3", "reserve_hours": "4"});
+    expect_props(d, #{"target_course": "lingerie_wool", "target_spin": "medium", "rinse_count": "3", "reserve_hours": "4"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260c02020103040020002008000000000000000000006ebb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -2305,21 +2305,21 @@ fn test_pr_180_114() {
     expect_eq(d.script_error(), ());
 }
 
-// HA write course_select=Tub Clean reproduces the captured Tub Clean start frame
+// HA write target_course=Tub Clean reproduces the captured Tub Clean start frame
 fn test_pr_180_115() {
     let d = device();
-    d.set("course_select", "tub_clean");
-    expect_props(d, #{"course_select": "tub_clean"});
+    d.set("target_course", "tub_clean");
+    expect_props(d, #{"target_course": "tub_clean"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "tub_clean", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "tub_clean", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "tub_clean", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "tub_clean", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260f0203040203002000200a0000000000000000000017bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -2328,30 +2328,30 @@ fn test_pr_180_115() {
 // HA write rinse/spin/temp for Tub Clean are all ignored: all fields fixed
 fn test_pr_180_116() {
     let d = device();
-    d.set("course_select", "tub_clean");
-    expect_props(d, #{"course_select": "tub_clean"});
+    d.set("target_course", "tub_clean");
+    expect_props(d, #{"target_course": "tub_clean"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("rinse_count", "5");
-    expect_props(d, #{"course_select": "tub_clean", "rinse_count": "5"});
+    expect_props(d, #{"target_course": "tub_clean", "rinse_count": "5"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("spin_select", "extra_high");
-    expect_props(d, #{"course_select": "tub_clean", "rinse_count": "5", "spin_select": "extra_high"});
+    d.set("target_spin", "extra_high");
+    expect_props(d, #{"target_course": "tub_clean", "rinse_count": "5", "target_spin": "extra_high"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
-    d.set("temperature_select", "cold");
-    expect_props(d, #{"course_select": "tub_clean", "rinse_count": "5", "spin_select": "extra_high", "temperature_select": "cold"});
+    d.set("target_temperature", "cold");
+    expect_props(d, #{"target_course": "tub_clean", "rinse_count": "5", "target_spin": "extra_high", "target_temperature": "cold"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("reserve_hours", "3");
-    expect_props(d, #{"course_select": "tub_clean", "rinse_count": "5", "spin_select": "extra_high", "temperature_select": "cold", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "tub_clean", "rinse_count": "5", "target_spin": "extra_high", "target_temperature": "cold", "reserve_hours": "3"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     // Wire comparison assumes remote permission; gating has separate negative tests.
     d.feed(a::framed([0x20,0x72,0,0xc9,0]));
     d.set("start_course", "");
-    expect_props(d, #{"course_select": "tub_clean", "rinse_count": "5", "spin_select": "extra_high", "temperature_select": "cold", "reserve_hours": "3"});
+    expect_props(d, #{"target_course": "tub_clean", "rinse_count": "5", "target_spin": "extra_high", "target_temperature": "cold", "reserve_hours": "3"});
     expect_eq(hex_encode(d.sent()[0]), "aa1bf0260f0203040203002000200a0000000000000000000017bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -2554,7 +2554,7 @@ fn test_extended_record_keeps_existing_fields_presets_and_automatic_resume() {
  let d=device();d.start();let p=heavy_duty_wash();p.push(0);p.push(0);
  d.feed(a::record(0x20,0xeb,0,p));
  expect_props(d,#{energy:"300",remote_start:"true",door_lock:"true",op_course:"heavy_duty",soil:"heavy",load_level:"0"});
- d.set("course_select","heavy_duty");let n=d.sent().len();d.set("start","");
+ d.set("target_course","heavy_duty");let n=d.sent().len();d.set("start","");
  expect_eq(a::payload_hex(d,n),"060303040300002000200e00000000000000000000");
  p[0]=6;d.feed(a::record(0x20,0xeb,0,p));d.set("start","");
  expect_eq(a::payload_hex(d,n+1),"060303040300002000000e00000000000000000000");

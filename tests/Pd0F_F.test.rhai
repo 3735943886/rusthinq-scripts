@@ -36,7 +36,7 @@ fn test_idle_matches_what_the_adapter_reported_for_this_unit() {
     d.feed(status(idle()));
     expect_props(d, #{
         available: "true", power: "false", status: "off", course: "small_load",
-        course_select: "small_load", remaining_time: "0", initial_time: "0", reserve_time: "0",
+        target_course: "small_load", remaining_time: "0", initial_time: "0", reserve_time: "0",
         temp: "cold", rinse: "0", spin: "true", error: "false", error_message: "OK",
         child_lock: "false", audible_diagnosis: "false", door_lock: "false", sterilize: "false",
         warm_water: "false", remote_start: "false"
@@ -105,8 +105,8 @@ fn test_pause_and_power_off_are_the_short_controls() {
 fn test_the_selected_course_is_what_start_asks_for() {
     let d = device();
     d.feed(status(idle()));
-    d.set("course_select", "tub_clean");
-    expect_eq(d.property("course_select"), "tub_clean");
+    d.set("target_course", "tub_clean");
+    expect_eq(d.property("target_course"), "tub_clean");
     d.set("start", "");
     // Tub Clean: soil 0, spin 1, 60 C, one rinse
     expect_eq(a::inner_hex(d, 0), "f0260700013c0100000000000000000005");
@@ -115,9 +115,9 @@ fn test_the_selected_course_is_what_start_asks_for() {
 fn test_the_selection_follows_the_dial_but_survives_a_status_repeat_and_a_power_off() {
     let d = device();
     d.feed(status(idle())); // dial on Small Load
-    d.set("course_select", "wool");
+    d.set("target_course", "wool");
     d.feed(status(idle())); // the next report repeats the dial: must not undo the choice
-    expect_eq(d.property("course_select"), "wool");
+    expect_eq(d.property("target_course"), "wool");
     let off = idle();
     off[5] = 0; // powered off zeroes the course byte
     d.feed(status(off));
@@ -128,7 +128,7 @@ fn test_the_selection_follows_the_dial_but_survives_a_status_repeat_and_a_power_
     let turned = idle();
     turned[5] = 6; // someone turned the dial to Rinse + Spin
     d.feed(status(turned));
-    expect_eq(d.property("course_select"), "rinse_spin");
+    expect_eq(d.property("target_course"), "rinse_spin");
 }
 
 fn test_a_dial_position_start_cannot_express_is_not_adopted() {
@@ -138,13 +138,13 @@ fn test_a_dial_position_start_cannot_express_is_not_adopted() {
     odd[5] = 10; // Speed Wash: on the family table, not startable here
     d.feed(status(odd));
     expect_eq(d.property("course"), "speed_wash");
-    expect_eq(d.property("course_select"), "small_load");
+    expect_eq(d.property("target_course"), "small_load");
 }
 
 fn test_a_course_the_drawer_does_not_have_is_rejected() {
     let d = device();
-    d.set("course_select", "speed_wash");
-    d.set("course_select", "nonsense");
+    d.set("target_course", "speed_wash");
+    d.set("target_course", "nonsense");
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject") != (), "a reject event was published");
 }
@@ -181,7 +181,7 @@ fn test_the_descriptor_marks_the_controls_and_the_dial_is_separate_from_the_sele
     expect_eq(desc["class"], "mini_washer");
     expect_eq(desc.props.start.type, "trigger");
     expect_eq(desc.props.start.requires, "remote_start");
-    expect_eq(desc.props.course_select.rw, true);
+    expect_eq(desc.props.target_course.rw, true);
     expect_eq(desc.props.course.rw, ());
 }
 

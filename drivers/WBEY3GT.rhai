@@ -49,12 +49,12 @@ fn descriptor(ctx) {
                                  options: t::options(states()) };
         // 0 is off and the dial runs 1..9; the model allows up to 11 (presumably a boost step)
         props[k + "_power_level"] = #{ type: "number", series: "gauge", group: k, label: b[1] + " power level" };
-        props[k + "_cook_time"] = #{ type: "number", class: "duration", group: k, unit: "min", label: b[1] + " cooking time" };
+        props[k + "_cooking_time"] = #{ type: "number", class: "duration", group: k, unit: "min", label: b[1] + " cooking time" };
         // settable, but only while the ring is lit: the command restates the power level, and
         // a level of 0 is the command to switch the ring off
-        props[k + "_remaining_time"] = #{ type: "number", class: "duration", rw: true, group: k, unit: "min",
+        props[k + "_timer_remaining"] = #{ type: "number", class: "duration", rw: true, group: k, unit: "min",
                                           min: 0, max: timer_max_minutes(), step: 1,
-                                          requires: "remote_start", label: b[1] + " remaining time" };
+                                          requires: "remote_start", label: b[1] + " timer remaining" };
         props[k + "_off"] = #{ type: "trigger", group: k, requires: "remote_start",
                                label: "Switch " + b[1] + " off" };
     }
@@ -104,8 +104,8 @@ fn on_data(ctx, data) {
         c::pub_name(ctx, b[0] + "_state", name);
         ctx.state_set(b[0] + "_level", level);
         il::publish_property(ctx, b[0] + "_power_level", level.to_string());
-        il::publish_property(ctx, b[0] + "_cook_time", (body[g + 4] * 60 + body[g + 3]).to_string());
-        il::publish_property(ctx, b[0] + "_remaining_time", (body[g + 8] * 60 + body[g + 7]).to_string());
+        il::publish_property(ctx, b[0] + "_cooking_time", (body[g + 4] * 60 + body[g + 3]).to_string());
+        il::publish_property(ctx, b[0] + "_timer_remaining", (body[g + 8] * 60 + body[g + 7]).to_string());
     }
     il::publish_property(ctx, "cooking", if any_cooking { "true" } else { "false" });
     il::publish_property(ctx, "locked", if locked { "true" } else { "false" });
@@ -133,7 +133,7 @@ fn set_property(ctx, prop, value) {
             send_burner(ctx, b[3], 0, 0);
             return;
         }
-        if prop == b[0] + "_remaining_time" {
+        if prop == b[0] + "_timer_remaining" {
             let level = ctx.state_get(b[0] + "_level");
             // A timer on a ring that is not lit would mean sending level 0, which is the
             // command to switch it off. There is nothing to time, so do not.

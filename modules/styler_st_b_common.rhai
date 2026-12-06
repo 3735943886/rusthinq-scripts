@@ -32,7 +32,7 @@
 // maintain, 13 a setting by sub id (01 end melody, 03 buzzer, 04/05/06 smart care, 07/08 the
 // night-care start / end as hour, minute, 09 keep last course). A course starts with `f0 26` and
 // the course id, `01 00 04 00 00 00 00 00` and the course's modelJSON defaults (below), and
-// resumes with `f0 26`, the id and 44 zero bytes. Choosing a course is local: course_select only
+// resumes with `f0 26`, the id and 44 zero bytes. Choosing a course is local: target_course only
 // remembers it, start_course runs it, as LG's own app does.
 //
 // The appliance reports slowly, so a write is shown at once (upstream's echo) and corrected by the
@@ -136,7 +136,7 @@ fn course_params() {
 
 fn is_f4(ctx) { ctx.model_id() == "ST_B_F4H01Y_APL" }
 
-// The courses this unit can be told to run: those with a block above, as course_select offers them.
+// The courses this unit can be told to run: those with a block above, as target_course offers them.
 // Course 40 (스팀건조) is in ST_B_F4H01Y_APL's LG model file (its 건조 group: 40, 15, 17-20) and
 // not known on the E4.
 fn runnable(ctx) {
@@ -160,7 +160,7 @@ fn descriptor(ctx) {
         status: sel(states()),
         previous_status: #{ type: "select", category: "diagnostic", options: t::options(states()) },
         course: sel(courses()),
-        course_select: #{ type: "select", rw: true, label: "Course to start", options: runnable(ctx) },
+        target_course: #{ type: "select", rw: true, label: "Course to start", options: runnable(ctx) },
         start_course: #{ type: "trigger" },
         pause_course: #{ type: "trigger" },
         resume_course: #{ type: "trigger" },
@@ -246,7 +246,7 @@ fn on_data(ctx, data) {
     // a course the appliance is running takes over the selection (idle it reads none)
     if course_params().contains(r[7].to_string()) {
         ctx.state_set("selected", r[7]);
-        il::publish_property(ctx, "course_select", t::name(courses(), r[7]));
+        il::publish_property(ctx, "target_course", t::name(courses(), r[7]));
     }
     il::publish_property(ctx, "remaining_time", (r[3] * 60 + r[4]).to_string());
     il::publish_property(ctx, "initial_time", (r[5] * 60 + r[6]).to_string());
@@ -330,9 +330,9 @@ fn set_property(ctx, prop, value) {
         "smart_care_night_care" => flag_setting(ctx, 0x06, prop, value),
         "buzzer" => { let code=t::code(buzzers(),value);if code==() {c::reject(ctx,prop,"unknown option");return;}up_center(ctx,0x03,[code]);echo(ctx,prop,value); }
         "end_melody" => { let code=t::code(melodies(),value);if code==() {c::reject(ctx,prop,"unknown option");return;}up_center(ctx,0x01,[code]);echo(ctx,prop,value); }
-        "course_select" => {
+        "target_course" => {
             ctx.state_set("selected", t::code(courses(), value));
-            il::publish_property(ctx, "course_select", value); // nothing goes to the appliance
+            il::publish_property(ctx, "target_course", value); // nothing goes to the appliance
         }
         "start_course" => {
             let id = selected(ctx);
@@ -346,7 +346,7 @@ fn set_property(ctx, prop, value) {
         "night_dry_on_start" => {
             let on = value == "true";
             ctx.state_set("night_dry_on_start", on);
-            // Local, as course_select: nothing goes to the appliance until start_course.
+            // Local, as target_course: nothing goes to the appliance until start_course.
             il::publish_property(ctx, prop, if on { "true" } else { "false" });
         }
         "pause_course" => control(ctx, 0x04, 0),

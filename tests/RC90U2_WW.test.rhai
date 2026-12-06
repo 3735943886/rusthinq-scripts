@@ -36,7 +36,7 @@ fn test_the_eb_reply() {
     // the phase byte is stale while idle
     expect_props(fed([eb_ready_cotton()]), #{ power: "true", status: "ready", phase: "none", course: "cotton",
         dry_level: "cupboard", eco_hybrid: "eco", remaining_time: "150", initial_time: "0", reserve_time: "0",
-        error: "false", error_message: "OK", delay: "false", anti_crease: "false", child_lock: "false",
+        error: "false", error_message: "OK", delay: "false", wrinkle_care: "false", child_lock: "false",
         damp_dry_signal: "false", hand_iron: "false" });
 }
 
@@ -73,7 +73,7 @@ fn test_timed_downloaded_and_cool_air_courses() {
 fn test_delay_end() {
     // the always-on bit 0x08 leaks into no option
     expect_props(fed([delay_end_on()]), #{ delay: "true", reserve_time: "180", course: "cotton",
-        anti_crease: "false", child_lock: "false" });
+        wrinkle_care: "false", child_lock: "false" });
 }
 
 // dry level button: Cupboard -> Iron changes the estimate

@@ -49,7 +49,7 @@ import "il_common" as il;
 fn rec_len() { 66 }
 
 fn states() {
-    #{ "0": "power_off", "1": "initial", "2": "paused", "3": "detecting", "5": "add_drain",
+    #{ "0": "off", "1": "initial", "2": "paused", "3": "detecting", "5": "add_drain",
        "6": "detergent_amount", "7": "reserved", "8": "soaking", "9": "pre_wash", "11": "running",
        "12": "rinsing", "13": "rinse_hold", "14": "spinning", "15": "drying", "16": "end",
        "21": "refreshing", "23": "error_auto_off", "27": "freeze_protection_initial",

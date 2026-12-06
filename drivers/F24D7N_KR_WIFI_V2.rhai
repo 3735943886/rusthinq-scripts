@@ -29,7 +29,7 @@ fn tub_threshold() { 30 }   // the washer shows its tub-clean reminder at this c
 fn states() {
     #{ "0": "off", "5": "initial", "6": "paused", "7": "error_auto_off", "10": "reserved", "20": "sensing",
        "21": "draining", "22": "detergent_dosing", "23": "washing", "24": "pre_wash", "30": "rinsing",
-       "31": "rinse_hold", "40": "spinning", "50": "drying", "60": "complete", "61": "refreshing",
+       "31": "rinse_hold", "40": "spinning", "50": "drying", "60": "end", "61": "refreshing",
        "83": "freeze_protection_initial", "84": "freeze_protection_running",
        "85": "freeze_protection_paused", "101": "audible_diagnosis" }
 }

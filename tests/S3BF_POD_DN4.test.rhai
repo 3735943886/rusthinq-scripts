@@ -75,12 +75,12 @@ fn test_every_startable_course_fills_the_frame_and_marks_the_first_duration() {
         ["standard", 1], ["quick", 3], ["heavy", 5], ["wool_knitwear", 6], ["suit_coat", 7],
         ["sportswear", 8], ["sanitary_standard", 11], ["bedding", 12], ["drying_normal", 15],
         ["rain_snow", 22], ["padding_care", 28], ["fine_dust", 30], ["virus", 31],
-        ["jeans_care", 32], ["fur_leather", 33], ["static_removal", 34]
+        ["jeans_care", 32], ["fur_leather_care", 33], ["static_removal", 34]
     ];
     for c in courses {
         let name = c[0];
         let d = device();
-        d.set("course_select", name);
+        d.set("target_course", name);
         d.set("start", "");
         let payload = a::inner_of(d, 0).extract(2);
         expect_eq(payload.len(), 46, name);
@@ -105,8 +105,8 @@ fn test_resume_is_the_shorter_frame_empty_apart_from_the_course() {
 
 fn test_a_course_the_app_will_not_start_remotely_either_is_not_started() {
     let d = device();
-    d.set("course_select", "indoor_dry_120"); // dries the room: needs the door open
-    d.set("course_select", "nonsense");
+    d.set("target_course", "indoor_dry_120"); // dries the room: needs the door open
+    d.set("target_course", "nonsense");
     d.set("start", ""); // nothing valid selected
     expect_eq(d.sent().len(), 0);
     expect(d.event("reject") != (), "a reject event was published");
@@ -144,7 +144,7 @@ fn test_the_descriptor_lists_the_courses_start_can_express() {
     d.start();
     let desc = runtime::descriptor(d);
     expect_eq(desc["class"], "styler");
-    let options = desc.props.course_select.options;
+    let options = desc.props.target_course.options;
     expect_eq(options.len(), 16);
     expect(!options.contains("indoor_dry_120"), "a course the app will not start remotely is not offered");
     expect_eq(desc.props.start.requires, "remote_start");

@@ -14,7 +14,7 @@ fn statuses() {
     #{ "0": "off", "5": "standby", "83": "standby", "6": "paused", "85": "paused", "10": "delayed",
        "20": "detecting", "7": "error", "21": "filling", "22": "detergent_amount", "23": "washing",
        "84": "washing", "24": "pre_wash", "30": "rinsing", "31": "rinse_hold", "40": "spinning",
-       "50": "drying", "60": "end", "61": "refreshing", "79": "smart_diagnosis" }
+       "50": "drying", "60": "end", "61": "refreshing", "79": "audible_diagnosis" }
 }
 
 fn courses() {

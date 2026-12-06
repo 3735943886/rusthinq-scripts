@@ -24,7 +24,7 @@ fn courses() {
         "23": "baby_wear"
     }
 }
-fn states() { #{"0": "power_off", "1": "standby", "2": "drying", "3": "paused", "4": "complete", "5": "error", "8": "smart_diagnosing", "100": "reserved"} }
+fn states() { #{"0": "off", "1": "standby", "2": "drying", "3": "paused", "4": "end", "5": "error", "8": "audible_diagnosis", "100": "reserved"} }
 fn templates() {
     #{
         "1": "f0260100020000000300000003080000",
@@ -74,7 +74,7 @@ fn downloads() {
         "refresh": "f0250315000314000000000000000f6b000000000000000000",
         "small_load": "f025031500031e000000000000000e6c000000000000000000",
         "gym_clothes": "f025031500013d000000000000000866000000000000000000",
-        "rainy_season": "f0250315000328000000000000000e69000000000000000000",
+        "rainy_season_dry": "f0250315000328000000000000000e69000000000000000000",
         "economic_dry": "f025031500017d000000000000000770000000030000000000",
         "easy_iron": "f025031500034100000000000000076e000000010000000000",
         "big_size_item": "f02503150003af000000000000000471000000000000000000"
@@ -82,7 +82,7 @@ fn downloads() {
 }
 fn dry_levels() { #{"0": "off", "1": "delicate", "2": "light", "3": "standard", "4": "standard_plus", "5": "strong"} }
 fn eco_hybrids() { #{"0": "off", "1": "energy", "2": "auto", "3": "speed"} }
-fn processes() { #{"0": "detecting", "1": "steam", "2": "drying", "3": "drying", "4": "drying", "5": "cooling", "6": "anti_crease", "7": "complete"} }
+fn processes() { #{"0": "detecting", "1": "steam", "2": "drying", "3": "drying", "4": "drying", "5": "cooling", "6": "wrinkle_care", "7": "end"} }
 fn errors() {
     #{
         "0": "normal",
@@ -135,20 +135,20 @@ fn get(ctx,key,fallback) { let v=ctx.state_get("captured_"+key); if v==() {fallb
 fn put(ctx,key,v) {ctx.state_set("captured_"+key,v);}
 fn descriptor(ctx) {
  let props=base_props(ctx);
- props.course_select=#{type:"select",rw:true,options:t::options(course_options())};
+ props.target_course=#{type:"select",rw:true,options:t::options(course_options())};
  props.smart_course=#{type:"select",options:downloads().keys()};
- props.smart_course_select=#{type:"select",rw:true,options:downloads().keys()};
+ props.target_smart_course=#{type:"select",rw:true,options:downloads().keys()};
  props.reserve_hours=#{type:"number",rw:true,min:0,max:19,step:1,unit:"h"};
  props.resume=#{type:"trigger"};
  props.start_course=#{type:"trigger"};
  props.smart_diagnosis=#{type:"binary",category:"diagnostic"};
  if is_dryer() {
-  props.dry_level_select=#{type:"select",rw:true,options:t::options(dry_levels())};
-  props.eco_hybrid_select=#{type:"select",rw:true,options:t::options(eco_hybrids())};
-  props.anti_crease_select=#{type:"binary",rw:true};
+  props.target_dry_level=#{type:"select",rw:true,options:t::options(dry_levels())};
+  props.target_eco_hybrid=#{type:"select",rw:true,options:t::options(eco_hybrids())};
+  props.target_wrinkle_care=#{type:"binary",rw:true};
  } else {
-  props.spin_select=#{type:"select",rw:true,options:t::options(spins())};
-  props.temperature_select=#{type:"select",rw:true,options:["cold","30","40","60"]};
+  props.target_spin=#{type:"select",rw:true,options:t::options(spins())};
+  props.target_temperature=#{type:"select",rw:true,options:["cold","30","40","60"]};
   props.rinse_count=#{type:"number",rw:true,min:0,max:5,step:1};
  }
  json_stringify(#{il:0,kind:if is_dryer() {"dryer"} else {"washer"},label:if is_dryer() {"Dryer"} else {"Washer"},vendor:"LG",model:ctx.model_id(),props:props})
@@ -190,18 +190,18 @@ fn on_data(ctx,data) {
 }
 fn select_smart(ctx,name) {
  put(ctx,"smart",name);put(ctx,"downloaded",true);
- il::publish_property(ctx,"smart_course_select",name);il::publish_property(ctx,"course_select","downloaded_course");
+ il::publish_property(ctx,"target_smart_course",name);il::publish_property(ctx,"target_course","downloaded_course");
 }
 fn set_property(ctx,prop,value) {
  if legacy_control(ctx,prop,value) {return;}
  put(ctx,"protocol",true);
  if prop=="power_off" || prop=="pause" {ctx.send_raw(aabb_wrap([0xf0,0x24,if prop=="pause" {4} else {1},1,0]));return;}
- if prop=="course_select" {
+ if prop=="target_course" {
   if value=="downloaded_course" {put(ctx,"downloaded",true);}
   else {let id=t::code(course_options(),value);put(ctx,"selected",id);put(ctx,"downloaded",false);course_defaults(ctx,id);}
   il::publish_property(ctx,prop,value);return;
  }
- if prop=="smart_course_select" {
+ if prop=="target_smart_course" {
   let body=downloads()[value];if body==() {return;}
   select_smart(ctx,value);ctx.send_raw(aabb_wrap(hex_decode(body)));
   if is_dryer() {il::publish_property(ctx,"smart_course",value);}
@@ -228,7 +228,7 @@ fn base_props(ctx) {
  start:#{type:"trigger"},pause:#{type:"trigger"},power_off:#{type:"trigger"},
  remaining_time:#{type:"number",unit:"min"},initial_time:#{type:"number",unit:"min"},reserve_time:#{type:"number",unit:"min"},
  energy:#{type:"number",class:"energy",series:"counter",unit:"Wh"},error:#{type:"binary",class:"problem"},error_message:#{type:"text"},
- child_lock:#{type:"binary"},anti_crease:#{type:"binary"},reservation:#{type:"binary"},remote_start:#{type:"binary"},steam:#{type:"binary"}}
+ child_lock:#{type:"binary"},wrinkle_care:#{type:"binary"},reservation:#{type:"binary"},remote_start:#{type:"binary"},steam:#{type:"binary"}}
 }
 fn legacy_data(ctx,data) {}
 fn legacy_control(ctx,prop,value) {false}
@@ -237,7 +237,7 @@ fn decode_model(ctx,b,p) {
  if (state==2 || state==3) && (b[p+11]!=0 || b[p+12]!=0 || b[p+13]!=0 || b[p+14]!=0) {il::publish_property(ctx,"status","reserved");}
  else if state==2 {c::pub_name(ctx,"status",t::name(processes(),b[p+10]));}
  il::publish_property(ctx,"child_lock",c::bit(b[p+15],0x10));
- il::publish_property(ctx,"anti_crease",c::bit(b[p+15],2));
+ il::publish_property(ctx,"wrinkle_care",c::bit(b[p+15],2));
  il::publish_property(ctx,"reservation",c::bit(b[p+15],1));
  il::publish_property(ctx,"remote_start",c::bit(b[p+16],1));
  il::publish_property(ctx,"steam",c::bit(b[p+17],8));
@@ -253,20 +253,20 @@ fn decode_model(ctx,b,p) {
  }
  if !matched && templates().contains(b[p+6].to_string()) {
   put(ctx,"selected",b[p+6]);put(ctx,"downloaded",false);
-  il::publish_property(ctx,"course_select",t::name(courses(),b[p+6]));
+  il::publish_property(ctx,"target_course",t::name(courses(),b[p+6]));
  }
  if matched || get(ctx,"downloaded",false) {il::publish_property(ctx,"course","downloaded_course");}
- let name=get(ctx,"smart",());if name!=() {il::publish_property(ctx,"smart_course",name);il::publish_property(ctx,"smart_course_select",name);}
+ let name=get(ctx,"smart",());if name!=() {il::publish_property(ctx,"smart_course",name);il::publish_property(ctx,"target_smart_course",name);}
 }
 fn course_defaults(ctx,id) {
  let d=defaults()[id.to_string()];if d==() {return;}
  put(ctx,"dry",d.dry);put(ctx,"eco",d.eco);put(ctx,"ac",d.ac);
- il::publish_property(ctx,"dry_level_select",t::name(dry_levels(),d.dry));
- il::publish_property(ctx,"eco_hybrid_select",t::name(eco_hybrids(),d.eco));
- il::publish_property(ctx,"anti_crease_select",c::on_off(d.ac));
+ il::publish_property(ctx,"target_dry_level",t::name(dry_levels(),d.dry));
+ il::publish_property(ctx,"target_eco_hybrid",t::name(eco_hybrids(),d.eco));
+ il::publish_property(ctx,"target_wrinkle_care",c::on_off(d.ac));
 }
 fn option_control(ctx,prop,value) {
- let key=switch prop {"dry_level_select"=>"dry","eco_hybrid_select"=>"eco","anti_crease_select"=>"ac",_=>()};
+ let key=switch prop {"target_dry_level"=>"dry","target_eco_hybrid"=>"eco","target_wrinkle_care"=>"ac",_=>()};
  if key==() {return false;}
  let code=if key=="dry" {t::code(dry_levels(),value)} else if key=="eco" {t::code(eco_hybrids(),value)} else {if c::to_bool(value) {1} else {0}};
  put(ctx,key,code);il::publish_property(ctx,prop,value);true
@@ -290,12 +290,12 @@ fn build_start(ctx,resume) {
 fn publish_config(ctx) {
  il::publish_il(ctx,descriptor(ctx));
  let smart=get(ctx,"smart",());
- il::publish_property(ctx,"course_select",if get(ctx,"downloaded",false) {"downloaded_course"} else {t::name(courses(),get(ctx,"selected",7))});
+ il::publish_property(ctx,"target_course",if get(ctx,"downloaded",false) {"downloaded_course"} else {t::name(courses(),get(ctx,"selected",7))});
  il::publish_property(ctx,"reserve_hours",get(ctx,"reserve",0).to_string());
- il::publish_property(ctx,"dry_level_select",t::name(dry_levels(),get(ctx,"dry",3)));
- il::publish_property(ctx,"eco_hybrid_select",t::name(eco_hybrids(),get(ctx,"eco",2)));
- il::publish_property(ctx,"anti_crease_select",c::on_off(get(ctx,"ac",0)));
- if smart!=() {il::publish_property(ctx,"smart_course",smart);il::publish_property(ctx,"smart_course_select",smart);}
+ il::publish_property(ctx,"target_dry_level",t::name(dry_levels(),get(ctx,"dry",3)));
+ il::publish_property(ctx,"target_eco_hybrid",t::name(eco_hybrids(),get(ctx,"eco",2)));
+ il::publish_property(ctx,"target_wrinkle_care",c::on_off(get(ctx,"ac",0)));
+ if smart!=() {il::publish_property(ctx,"smart_course",smart);il::publish_property(ctx,"target_smart_course",smart);}
 }
 fn on_drop(ctx) { il::publish_property(ctx,"available","false"); }
 fn on_set_property(ctx,prop,value) {

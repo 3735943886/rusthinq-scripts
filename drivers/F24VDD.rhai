@@ -40,7 +40,7 @@ fn states() {
         "31": "rinse_hold",
         "40": "spinning",
         "50": "drying",
-        "60": "complete",
+        "60": "end",
         "61": "refreshing",
         "83": "freeze_protection_initial",
         "84": "freeze_protection_running",
@@ -165,20 +165,20 @@ fn put(ctx,key,v) {ctx.state_set("captured_"+key,v);}
 fn descriptor(ctx) {
  let props=base_props(ctx);
  // A different record length does not establish different remote-start permissions.
- props.course_select=#{type:"select",rw:true,options:t::options(course_options())};
+ props.target_course=#{type:"select",rw:true,options:t::options(course_options())};
  props.smart_course=#{type:"select",options:downloads().keys()};
- props.smart_course_select=#{type:"select",rw:true,options:downloads().keys()};
+ props.target_smart_course=#{type:"select",rw:true,options:downloads().keys()};
  props.reserve_hours=#{type:"number",rw:true,min:0,max:19,step:1,unit:"h"};
  props.resume=#{type:"trigger",requires:"remote_start"};
  props.start_course=#{type:"trigger",requires:"remote_start"};
  props.smart_diagnosis=#{type:"binary",category:"diagnostic"};
  if is_dryer() {
-  props.dry_level_select=#{type:"select",rw:true,options:t::options(dry_levels())};
-  props.eco_hybrid_select=#{type:"select",rw:true,options:t::options(eco_hybrids())};
-  props.anti_crease_select=#{type:"binary",rw:true};
+  props.target_dry_level=#{type:"select",rw:true,options:t::options(dry_levels())};
+  props.target_eco_hybrid=#{type:"select",rw:true,options:t::options(eco_hybrids())};
+  props.target_wrinkle_care=#{type:"binary",rw:true};
  } else {
-  props.spin_select=#{type:"select",rw:true,options:t::options(spins())};
-  props.temperature_select=#{type:"select",rw:true,options:["cold","30","40","60"]};
+  props.target_spin=#{type:"select",rw:true,options:t::options(spins())};
+  props.target_temperature=#{type:"select",rw:true,options:["cold","30","40","60"]};
   props.rinse_count=#{type:"number",rw:true,min:0,max:5,step:1};
  }
  json_stringify(#{il:0,kind:if is_dryer() {"dryer"} else {"washer"},class:"washing_machine",label:if is_dryer() {"Dryer"} else {"Washer"},vendor:"LG",model:ctx.model_id(),props:props})
@@ -239,18 +239,18 @@ fn on_data(ctx,data) {
 }
 fn select_smart(ctx,name) {
  put(ctx,"smart",name);put(ctx,"downloaded",true);
- il::publish_property(ctx,"smart_course_select",name);il::publish_property(ctx,"course_select","downloaded_course");
+ il::publish_property(ctx,"target_smart_course",name);il::publish_property(ctx,"target_course","downloaded_course");
 }
 fn set_property(ctx,prop,value) {
  if legacy_control(ctx,prop,value) {return;}
  put(ctx,"controls",true);
  if prop=="power_off" || prop=="pause" {ctx.send_raw(aabb_wrap([0xf0,0x24,if prop=="pause" {4} else {1},1,0]));return;}
- if prop=="course_select" {
+ if prop=="target_course" {
   if value=="downloaded_course" {put(ctx,"downloaded",true);}
   else {let id=t::code(course_options(),value);put(ctx,"selected",id);put(ctx,"downloaded",false);course_defaults(ctx,id);}
   il::publish_property(ctx,prop,value);return;
  }
- if prop=="smart_course_select" {
+ if prop=="target_smart_course" {
   let body=downloads()[value];if body==() {return;}
   select_smart(ctx,value);ctx.send_raw(aabb_wrap(hex_decode(body)));
   if is_dryer() {il::publish_property(ctx,"smart_course",value);}
@@ -280,9 +280,9 @@ fn legacy_data(ctx,data) {
 fn legacy_control(ctx,prop,value) {
  // Core API keeps the existing presets and automatic paused-cycle resume.
  // PR option/download commands explicitly opt into the captured control builder.
- if get(ctx,"controls",false) || (prop=="course_select" && value=="downloaded_course") {return false;}
- if prop=="course_select" {let id=t::code(course_options(),value);put(ctx,"selected",id);put(ctx,"downloaded",value=="downloaded_course");}
- if ["course_select","start","power_off","pause"].contains(prop) {legacy::set_property(ctx,prop,value);return true;}
+ if get(ctx,"controls",false) || (prop=="target_course" && value=="downloaded_course") {return false;}
+ if prop=="target_course" {let id=t::code(course_options(),value);put(ctx,"selected",id);put(ctx,"downloaded",value=="downloaded_course");}
+ if ["target_course","start","power_off","pause"].contains(prop) {legacy::set_property(ctx,prop,value);return true;}
  false
 }
 fn decode_model(ctx,b,p) {
@@ -294,16 +294,16 @@ fn decode_model(ctx,b,p) {
  c::pub_name(ctx,"temp",t::name(temperatures(),b[p+10]));
  il::publish_property(ctx,"rinse",b[p+11].to_string());
  il::publish_property(ctx,"error_message",t::name(legacy::errors(),b[p+7]) ?? "Unknown error ("+b[p+7]+")");
- if b[p+6]==14 {put(ctx,"downloaded",true);il::publish_property(ctx,"course_select","downloaded_course");}
+ if b[p+6]==14 {put(ctx,"downloaded",true);il::publish_property(ctx,"target_course","downloaded_course");}
  let smart=t::name(smart_ids(),b[p+21]);
- if smart!=() {put(ctx,"smart",smart);il::publish_property(ctx,"smart_course",smart);il::publish_property(ctx,"smart_course_select",smart);}
+ if smart!=() {put(ctx,"smart",smart);il::publish_property(ctx,"smart_course",smart);il::publish_property(ctx,"target_smart_course",smart);}
 }
 fn course_defaults(ctx,id) {}
 fn option_control(ctx,prop,value) {
  let code=();let key=();
  switch prop {
- "spin_select"=>{key="spin";code=t::code(spins(),value);}
- "temperature_select"=>{key="temp";code=t::code(temperatures(),value);}
+ "target_spin"=>{key="spin";code=t::code(spins(),value);}
+ "target_temperature"=>{key="temp";code=t::code(temperatures(),value);}
  "rinse_count"=>{key="rinse";code=value.parse_float().to_int();}
  _=>{return false;}
  }
@@ -328,7 +328,7 @@ fn build_start(ctx,resume) {
 fn publish_config(ctx) { il::publish_il(ctx,descriptor(ctx)); }
 fn on_drop(ctx) { il::publish_property(ctx,"available","false"); }
 fn on_set_property(ctx,prop,value) {
- if ctx.state_get("__il_descriptor")==() && !["start","pause","power_off","course_select"].contains(prop) {publish_config(ctx);}
+ if ctx.state_get("__il_descriptor")==() && !["start","pause","power_off","target_course"].contains(prop) {publish_config(ctx);}
  let value=il::validate(ctx,prop,value);
  if value!=() { set_property(ctx,prop,value); }
 }

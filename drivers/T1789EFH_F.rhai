@@ -26,7 +26,7 @@ import "il_common" as il;
 fn states() {
     #{ "0": "off", "1": "standby", "2": "paused", "3": "detecting", "4": "soaking", "5": "washing",
        "6": "rinsing", "7": "spinning", "8": "end", "9": "delayed", "10": "updating_firmware",
-       "11": "smart_diagnosis" }
+       "11": "audible_diagnosis" }
 }
 
 // The codes are LG's own, not the model JSON's list order.
