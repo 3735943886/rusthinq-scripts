@@ -7,9 +7,9 @@ import "aabb_common" as c;
 import "il_common" as il;
 
 fn courses() {
-    #{ "0": "none", "1": "heavy_duty", "2": "towels", "3": "normal", "4": "perm_press", "5": "delicates",
+    #{ "0": "none", "1": "heavy_duty", "2": "towels", "3": "normal", "4": "perm_press", "5": "delicate",
        "7": "bedding", "8": "antibacterial", "9": "small_load", "11": "sportswear", "16": "speed_dry",
-       "17": "air_dry", "18": "time_dry", "21": "steam_fresh", "22": "steam_sanitary", "26": "super_dry" }
+       "17": "air_dry", "18": "timed_dry", "21": "steam_fresh", "22": "steam_sanitary", "26": "super_dry" }
 }
 
 fn descriptor(ctx) { w::descriptor(ctx, w::props(courses())) }

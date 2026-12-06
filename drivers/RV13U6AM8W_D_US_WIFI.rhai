@@ -12,7 +12,7 @@ import "il_common" as il;
 fn statuses() { #{ "0": "off", "1": "starting", "3": "paused", "50": "drying", "51": "cooldown", "4": "finishing" } }
 
 fn cycles() {
-    #{ "0": "none", "1": "heavy_duty", "3": "normal", "4": "perm_press", "5": "delicates", "7": "bedding",
+    #{ "0": "none", "1": "heavy_duty", "3": "normal", "4": "perm_press", "5": "delicate", "7": "bedding",
        "16": "speed_dry", "17": "air_dry", "18": "manual" }
 }
 
@@ -23,7 +23,7 @@ fn descriptor(ctx) {
         status: #{ type: "select", options: t::options(statuses()) },
         remaining_time: #{ type: "number", class: "duration", unit: "min" },
         drum_running: #{ type: "binary", class: "running" },
-        cycle: #{ type: "select", options: t::options(cycles()) },
+        course: #{ type: "select", options: t::options(cycles()) },
         temp: #{ type: "select", label: "Temperature", options: t::options(w::temps()) },
         dry_level: #{ type: "select", options: t::options(w::dry_levels()) }
     })
@@ -45,7 +45,7 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "remaining_time", if phase == 0 || phase == 4 { "0" } else { b[4].to_string() });
     il::publish_property(ctx, "power", if phase != 0 { "true" } else { "false" });
     il::publish_property(ctx, "drum_running", c::bit(b[17], 0x01));
-    c::pub_name(ctx, "cycle", t::name(cycles(), b[7]));
+    c::pub_name(ctx, "course", t::name(cycles(), b[7]));
     c::pub_name(ctx, "temp", t::name(w::temps(), b[10]));
     c::pub_name(ctx, "dry_level", t::name(w::dry_levels(), b[9]));
 }

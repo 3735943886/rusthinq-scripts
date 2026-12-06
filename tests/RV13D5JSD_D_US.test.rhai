@@ -93,7 +93,7 @@ fn test_dial_fields() {
 
 // Time Dry button cycles setting codes and its temperature can be changed
 fn test_time_dry() {
-    expect_props(fed([time_dry_60()]), #{ course: "time_dry", remaining_time: "60", time_dry_setting: "60", temp: "high" });
+    expect_props(fed([time_dry_60()]), #{ course: "timed_dry", remaining_time: "60", time_dry_setting: "60", temp: "high" });
     expect_props(fed([time_dry_60(), time_dry_20()]), #{ remaining_time: "20", time_dry_setting: "20" });
     expect_eq(fed([temp_ultra_low()]).property("temp"), "ultra_low");
 }

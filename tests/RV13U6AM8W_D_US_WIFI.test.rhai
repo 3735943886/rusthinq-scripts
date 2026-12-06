@@ -40,7 +40,7 @@ fn test_the_descriptor() {
     let d = device();
     d.start();
     let props = runtime::descriptor(d).props;
-    for p in ["status", "remaining_time", "power", "drum_running", "cycle", "temp", "dry_level"] { expect(props.contains(p), p); }
+    for p in ["status", "remaining_time", "power", "drum_running", "course", "temp", "dry_level"] { expect(props.contains(p), p); }
     expect(!props.contains("start_time") && !props.contains("stop_time"), "no start/stop time");
     expect(props.status.options.contains("drying"), "drying");
 }
@@ -76,12 +76,12 @@ fn test_paused() { expect_props(fed([sample_eb_paused()]), #{ status: "paused", 
 fn test_cooldown() { expect_props(fed([sample_ec_cooldown()]), #{ status: "cooldown", remaining_time: "1", power: "true" }); }
 
 // real heavy-duty EC (auto-sense) reports cycle, temp, dry_level (real capture)
-fn test_heavy_duty_settings() { expect_props(fed([sample_ec_heavy_duty()]), #{ cycle: "heavy_duty", temp: "high", dry_level: "normal" }); }
+fn test_heavy_duty_settings() { expect_props(fed([sample_ec_heavy_duty()]), #{ course: "heavy_duty", temp: "high", dry_level: "normal" }); }
 
 // manual cycle reports cycle=Manual and no dry level; temp varies by heat selection (real captures)
 fn test_manual_settings() {
-    expect_props(fed([sample_ec_manual_starting()]), #{ cycle: "manual", dry_level: "none", temp: "ultra_low" });
-    expect_props(fed([sample_ec_resume()]), #{ cycle: "manual", dry_level: "none", temp: "low" });
+    expect_props(fed([sample_ec_manual_starting()]), #{ course: "manual", dry_level: "none", temp: "ultra_low" });
+    expect_props(fed([sample_ec_resume()]), #{ course: "manual", dry_level: "none", temp: "low" });
 }
 
 // drum_running=ON during active drying, OFF when paused (real captures)
@@ -125,7 +125,7 @@ fn test_consecutive_ec_frames_chain() {
 // live snapshot then updates publish Normal / Med High / Normal and count down 30 -> 29 (real captures)
 fn test_a_live_snapshot_and_its_updates() {
     let d = fed([live_eb()]);
-    expect_props(d, #{ status: "drying", remaining_time: "30", cycle: "normal", temp: "mid_high",
+    expect_props(d, #{ status: "drying", remaining_time: "30", course: "normal", temp: "mid_high",
                        dry_level: "normal", drum_running: "true" });
     let mins = [];
     for f in live_ec() { d.feed(f); mins.push(d.property("remaining_time")); }
@@ -137,12 +137,12 @@ fn test_the_end_of_a_cycle() {
     let d = fed([live_ec()[2], live_end()[0]]);
     expect_props(d, #{ status: "finishing", remaining_time: "0", drum_running: "false" });
     d.feed(live_end()[1]);
-    expect_props(d, #{ status: "off", remaining_time: "0", power: "false", cycle: "none", temp: "none", dry_level: "none" });
+    expect_props(d, #{ status: "off", remaining_time: "0", power: "false", course: "none", temp: "none", dry_level: "none" });
 }
 
 // reconnect snapshot while off publishes 0 min, not the stale 1 (real capture)
 fn test_a_reconnect_snapshot_while_off() {
-    expect_props(fed([live_off_reconnect()]), #{ status: "off", remaining_time: "0", cycle: "none", dry_level: "none" });
+    expect_props(fed([live_off_reconnect()]), #{ status: "off", remaining_time: "0", course: "none", dry_level: "none" });
 }
 
 // no published value is "None", which Home Assistant reads as unknown (real captures)
@@ -152,7 +152,7 @@ fn test_nothing_reads_unknown() {
     frames += live_end();
     frames.push(live_off_reconnect());
     let d = fed(frames);
-    for p in ["status", "remaining_time", "power", "drum_running", "cycle", "temp", "dry_level"] {
+    for p in ["status", "remaining_time", "power", "drum_running", "course", "temp", "dry_level"] {
         expect(d.property(p) != () && d.property(p) != "None", p);
     }
 }

@@ -72,10 +72,10 @@ fn test_fine_dust_start_as_the_app_sent_it() {
 
 fn test_every_startable_course_fills_the_frame_and_marks_the_first_duration() {
     let courses = [
-        ["standard", 1], ["quick", 3], ["heavy", 5], ["wool_knitwear", 6], ["suits_coats", 7],
+        ["standard", 1], ["quick", 3], ["heavy", 5], ["wool_knitwear", 6], ["suit_coat", 7],
         ["sportswear", 8], ["sanitary_standard", 11], ["bedding", 12], ["drying_normal", 15],
-        ["rain_snow", 22], ["padding_care", 28], ["fine_dust", 30], ["virus_care", 31],
-        ["jeans", 32], ["fur_leather", 33], ["static_removal", 34]
+        ["rain_snow", 22], ["padding_care", 28], ["fine_dust", 30], ["virus", 31],
+        ["jeans_care", 32], ["fur_leather", 33], ["static_removal", 34]
     ];
     for c in courses {
         let name = c[0];

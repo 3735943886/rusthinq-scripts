@@ -41,12 +41,12 @@ import "il_common" as il;
 
 fn courses() {
     #{
-        "1": "표준 스타일링", "2": "인공지능 스타일링", "3": "급속 스타일링", "4": "강력 스타일링",
-        "5": "정장/코트 스타일링", "6": "울/니트 스타일링", "9": "미세먼지 제거", "10": "표준 살균",
-        "11": "바이러스 살균", "13": "셔츠 한 벌 건조", "14": "인공지능 건조", "15": "실내 제습",
-        "17": "침구,베개 살균", "18": "모피/가죽 스타일링", "19": "패딩 건조", "20": "패딩 스타일링",
-        "23": "시간 건조", "27": "눈/비 건조", "28": "담요 데우기", "29": "목도리 스타일링",
-        "31": "아기옷 살균", "37": "인형 살균", "42": "청바지 스타일링"
+        "1": "styling_standard", "2": "styling_ai", "3": "styling_quick", "4": "styling_intensive",
+        "5": "suit_coat", "6": "wool_knit", "9": "fine_dust", "10": "sterilize_standard",
+        "11": "virus", "13": "dress_shirts", "14": "auto_dry", "15": "room_dehumidify",
+        "17": "bedding_sterilize", "18": "fur_leather_care", "19": "padding_dry", "20": "padding_care",
+        "23": "timed_dry", "27": "snow_rain_dry", "28": "blanket_warm", "29": "scarf_care",
+        "31": "baby_clothes_sterilize", "37": "doll_sterilize", "42": "jeans_care"
     }
 }
 

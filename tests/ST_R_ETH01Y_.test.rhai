@@ -16,7 +16,7 @@ fn eb_short() { a::framed(hex_decode("310affff00000000eb000000000003000000120000
 fn test_start_publishes_the_default_course() {
     let d = device();
     d.start();
-    expect_eq(d.property("course"), "강력 스타일링");
+    expect_eq(d.property("course"), "styling_intensive");
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -55,7 +55,7 @@ fn test_an_eb_record_becomes_il_properties() {
     expect_props(d, #{
         available: "true",
         power: "true",
-        active_course: "강력 스타일링",
+        active_course: "styling_intensive",
         duration_minutes: "53"
     });
     expect_eq(d.script_error(), ());
@@ -67,7 +67,7 @@ fn test_an_ec_record_uses_the_second_record() {
     // second record: [2] = 10 (표준 살균), [6] = 64.
     expect_props(d, #{
         power: "true",
-        active_course: "표준 살균",
+        active_course: "sterilize_standard",
         duration_minutes: "64"
     });
     expect_eq(d.script_error(), ());
@@ -79,7 +79,7 @@ fn test_a_non_extended_envelope_also_decodes() {
     // [2] = 3 (급속 스타일링), [6] = 18.
     expect_props(d, #{
         power: "true",
-        active_course: "급속 스타일링",
+        active_course: "styling_quick",
         duration_minutes: "18"
     });
     expect_eq(d.script_error(), ());
@@ -171,14 +171,14 @@ fn test_course_selection_sends_nothing() {
     let d = device();
     d.start();
     let n = d.sent().len();
-    d.set("course", "시간 건조");
+    d.set("course", "timed_dry");
     expect_eq(d.sent().len(), n);
-    expect_eq(d.property("course"), "시간 건조");
+    expect_eq(d.property("course"), "timed_dry");
 }
 
 fn test_start_sends_the_four_key_write() {
     let d = device();
-    d.set("course", "시간 건조"); // code 23 = 0x17
+    d.set("course", "timed_dry"); // code 23 = 0x17
     d.set("start", "");
     expect_eq(a::inner_hex(d, 0), "f0e5000201ff040a1723007f00000301");
     expect_eq(d.script_error(), ());

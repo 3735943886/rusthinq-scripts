@@ -7,11 +7,11 @@ fn courses() {
     #{
         "0": "off",
         "1": "steam_refresh",
-        "2": "towel",
-        "4": "bulky_item",
+        "2": "towels",
+        "4": "bulky_items",
         "5": "easy_care",
         "7": "standard",
-        "8": "sports_wear",
+        "8": "sportswear",
         "9": "quick_dry",
         "11": "wool",
         "15": "bedding_brush",
@@ -19,12 +19,12 @@ fn courses() {
         "18": "condenser_care",
         "19": "tub_clean",
         "20": "padding_refresh",
-        "21": "time_dry",
+        "21": "timed_dry",
         "22": "outdoor_refresh",
         "23": "baby_wear"
     }
 }
-fn states() { #{"0": "power_off", "1": "standby", "2": "drying", "3": "pause", "4": "complete", "5": "error", "8": "smart_diagnosis", "100": "reserved"} }
+fn states() { #{"0": "power_off", "1": "standby", "2": "drying", "3": "paused", "4": "complete", "5": "error", "8": "smart_diagnosing", "100": "reserved"} }
 fn templates() {
     #{
         "1": "f0260100020000000300000003080000",
@@ -48,11 +48,11 @@ fn templates() {
 fn course_options() {
     #{
         "1": "steam_refresh",
-        "2": "towel",
-        "4": "bulky_item",
+        "2": "towels",
+        "4": "bulky_items",
         "5": "easy_care",
         "7": "standard",
-        "8": "sports_wear",
+        "8": "sportswear",
         "9": "quick_dry",
         "11": "wool",
         "15": "bedding_brush",
@@ -60,7 +60,7 @@ fn course_options() {
         "18": "condenser_care",
         "19": "tub_clean",
         "20": "padding_refresh",
-        "21": "time_dry",
+        "21": "timed_dry",
         "22": "outdoor_refresh",
         "23": "baby_wear",
         "-1": "downloaded_course"

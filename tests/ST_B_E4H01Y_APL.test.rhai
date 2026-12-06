@@ -34,8 +34,8 @@ fn test_exactly_the_captured_commands_are_writable() {
     let d = device();
     d.start();
     let props = runtime::descriptor(d).props;
-    let writable = ["power", "buzzer", "end_melody", "keep_last_course", "smart_care_finedust", "smart_care_humidity",
-                    "smart_care_nightcare", "night_care_start", "night_care_end", "remote_maintain", "course_select",
+    let writable = ["power", "buzzer", "end_melody", "keep_last_course", "smart_care_fine_dust", "smart_care_humidity",
+                    "smart_care_night_care", "night_care_start", "night_care_end", "remote_maintain", "course_select",
                     "start_course", "pause_course", "resume_course"];
     for name in props.keys() {
         let p = props[name];
@@ -56,9 +56,9 @@ fn test_each_write_reproduces_lg_s_frame() {
               ["buzzer", "mute", "aa0af024130103008abb"], ["buzzer", "small", "aa0af02413010301b5bb"],
               ["buzzer", "normal", "aa0af02413010302b4bb"], ["buzzer", "large", "aa0af02413010303b7bb"],
               ["buzzer", "very_large", "aa0af02413010304b6bb"],
-              ["smart_care_finedust", "true", "aa0af02413010401b4bb"], ["smart_care_finedust", "false", "aa0af02413010400b5bb"],
+              ["smart_care_fine_dust", "true", "aa0af02413010401b4bb"], ["smart_care_fine_dust", "false", "aa0af02413010400b5bb"],
               ["smart_care_humidity", "true", "aa0af02413010501b7bb"], ["smart_care_humidity", "false", "aa0af02413010500b4bb"],
-              ["smart_care_nightcare", "true", "aa0af02413010601b6bb"], ["smart_care_nightcare", "false", "aa0af02413010600b7bb"],
+              ["smart_care_night_care", "true", "aa0af02413010601b6bb"], ["smart_care_night_care", "false", "aa0af02413010600b7bb"],
               ["keep_last_course", "true", "aa0af02413010901b3bb"], ["keep_last_course", "false", "aa0af02413010900b0bb"]] {
         let d = fed([]);
         d.set(c[0], c[1]);
@@ -235,8 +235,8 @@ fn test_a_real_frame_decodes_as_lg_read_it() {
     expect_props(fed([state()]), #{ status: "power_off", previous_status: "standby", course: "none", smart_course: "none",
         error_message: "normal", error: "false", remaining_time: "1", initial_time: "1", reserve_time: "0",
         child_lock: "false", night_dry: "false", remote_start: "false", remote_maintain: "false", buzzer: "very_large",
-        end_melody: "default_sound", smart_care_finedust: "false", smart_care_humidity: "false",
-        smart_care_nightcare: "false", keep_last_course: "false", night_care_start: "00:00", night_care_end: "00:00",
+        end_melody: "default_sound", smart_care_fine_dust: "false", smart_care_humidity: "false",
+        smart_care_night_care: "false", keep_last_course: "false", night_care_start: "00:00", night_care_end: "00:00",
         power: "false", tcl_count: "37", download_course: "fur_leather_care" });
 }
 
@@ -263,7 +263,7 @@ fn test_each_probed_offset() {
 
 // the running-state codes decode, not just the idle ones
 fn test_the_running_state_codes() {
-    for c in [[0, "power_off"], [3, "pause"], [9, "power_save_running"], [50, "steam_preparing"], [52, "refreshing"],
+    for c in [[0, "power_off"], [3, "paused"], [9, "power_save_running"], [50, "steam_preparing"], [52, "refreshing"],
               [55, "drying"], [57, "sterilizing"], [58, "course_complete"]] {
         expect_eq(fed([patched(state(), [[17, c[0]]])]).property("status"), c[1], c[1]);
     }
@@ -293,8 +293,8 @@ fn test_the_first_flag_byte() {
 
 // byte 49 is a bitfield carrying six independent flags
 fn test_the_third_flag_byte() {
-    expect_props(fed([flags_c_all()]), #{ smart_care_finedust: "true", smart_care_humidity: "true",
-        smart_care_nightcare: "true", keep_last_course: "true" });
+    expect_props(fed([flags_c_all()]), #{ smart_care_fine_dust: "true", smart_care_humidity: "true",
+        smart_care_night_care: "true", keep_last_course: "true" });
 }
 
 // the night-care window reads back as two clock times
@@ -529,7 +529,7 @@ fn test_pr_115_19() {
 // each write reproduces the frame LG itself sent for that command
 fn test_pr_115_20() {
     let d = device();
-    d.set("smart_care_finedust", "true");
+    d.set("smart_care_fine_dust", "true");
     expect_eq(hex_encode(d.sent()[0]), "aa0af02413010401b4bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -538,7 +538,7 @@ fn test_pr_115_20() {
 // each write reproduces the frame LG itself sent for that command
 fn test_pr_115_21() {
     let d = device();
-    d.set("smart_care_finedust", "false");
+    d.set("smart_care_fine_dust", "false");
     expect_eq(hex_encode(d.sent()[0]), "aa0af02413010400b5bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -565,7 +565,7 @@ fn test_pr_115_23() {
 // each write reproduces the frame LG itself sent for that command
 fn test_pr_115_24() {
     let d = device();
-    d.set("smart_care_nightcare", "true");
+    d.set("smart_care_night_care", "true");
     expect_eq(hex_encode(d.sent()[0]), "aa0af02413010601b6bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -574,7 +574,7 @@ fn test_pr_115_24() {
 // each write reproduces the frame LG itself sent for that command
 fn test_pr_115_25() {
     let d = device();
-    d.set("smart_care_nightcare", "false");
+    d.set("smart_care_night_care", "false");
     expect_eq(hex_encode(d.sent()[0]), "aa0af02413010600b7bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -667,35 +667,35 @@ fn test_pr_115_32() {
 fn test_pr_115_33() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000100010001000001000000000000200000000000000000014e42000004030000080000000025969ebb");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("buzzer", "small");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(hex_encode(d.sent()[0]), "aa0af02413010301b5bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("smart_care_humidity", "true");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "true", "smart_care_nightcare": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "true", "smart_care_night_care": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(hex_encode(d.sent()[1]), "aa0af02413010501b7bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
     d.set("night_care_start", "22:30");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "true", "smart_care_nightcare": "true", "night_care_start": "22:30", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "true", "smart_care_night_care": "true", "night_care_start": "22:30", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(hex_encode(d.sent()[2]), "aa0bf024130207161e4cbb");
     expect_eq(d.sent().len(), 3);
     expect_eq(d.script_error(), ());
     d.set("course_select", "styling_standard");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "true", "smart_care_nightcare": "true", "night_care_start": "22:30", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "true", "smart_care_night_care": "true", "night_care_start": "22:30", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
     expect_eq(d.sent().len(), 3);
     expect_eq(d.script_error(), ());
     d.set("start_course", "");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "styling_standard", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "true", "smart_care_nightcare": "true", "night_care_start": "22:30", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "styling_standard", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "true", "smart_care_night_care": "true", "night_care_start": "22:30", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
     expect_eq(hex_encode(d.sent()[3]), "aa34f02601010004000000000002645a00000005005a05b45a01b4001ab40000000000000000000000000000000000000000fabb");
     expect_eq(d.sent().len(), 4);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000100010001000001000000000000200000000000000000014e42000004030000080000000025969ebb");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
     expect_eq(d.sent().len(), 4);
     expect_eq(d.script_error(), ());
 }
@@ -704,25 +704,25 @@ fn test_pr_115_33() {
 fn test_pr_115_34() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("buzzer", "small");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(hex_encode(d.sent()[0]), "aa0af02413010301b5bb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("smart_care_humidity", "true");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(hex_encode(d.sent()[1]), "aa0af02413010501b7bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
     d.set("course_select", "styling_standard");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
     d.set("start_course", "");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
     expect_eq(hex_encode(d.sent()[2]), "aa34f02601010004000000000002645a00000005005a05b45a01b4001ab40000000000000000000000000000000000000000fabb");
     expect_eq(d.sent().len(), 3);
     expect_eq(d.script_error(), ());
@@ -732,16 +732,16 @@ fn test_pr_115_34() {
 fn test_pr_115_35() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000100010001000001000000000000200000000000000000014e42000004030000000000000025969ebb");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("night_care_start", "22:30");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(hex_encode(d.sent()[0]), "aa0bf024130207161e4cbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.set("night_care_end", "06:00");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(hex_encode(d.sent()[1]), "aa0bf0241302080600b9bb");
     expect_eq(d.sent().len(), 2);
     expect_eq(d.script_error(), ());
@@ -769,15 +769,15 @@ fn test_pr_115_36() {
 fn test_pr_115_37() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000100010001000101000000000000200000000000000000014e420000040300000000000000252b43bb");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("course_select", "styling_standard");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("start_course", "");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
     expect_eq(hex_encode(d.sent()[0]), "aa34f02601010004000000000002645a00000005005a05b45a01b4001ab40000000000000000000000000000000000000000fabb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
@@ -801,11 +801,11 @@ fn test_pr_115_38() {
 fn test_pr_115_39() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001010001000000000000200000000000000000014e42000004030000000000000025ffd9bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "styling_standard", "smart_course": "none", "course_select": "styling_standard", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "styling_standard", "smart_course": "none", "course_select": "styling_standard", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "course_select": "styling_standard", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "course_select": "styling_standard", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -920,16 +920,16 @@ fn test_pr_115_51() {
 fn test_pr_115_52() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000100010001000001000000000000200000000000000000014e42000004030000000000000025969ebb");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.set("power", "false");
-    expect_props(d, #{"status": "standby", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(hex_encode(d.sent()[0]), "aa09f0240101009cbb");
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000100010001000001000000000000200000000000000000014e42000004030000000000000025969ebb");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 1);
     expect_eq(d.script_error(), ());
 }
@@ -938,7 +938,7 @@ fn test_pr_115_52() {
 fn test_pr_115_53() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -947,7 +947,7 @@ fn test_pr_115_53() {
 fn test_pr_115_54() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -956,7 +956,7 @@ fn test_pr_115_54() {
 fn test_pr_115_55() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -965,7 +965,7 @@ fn test_pr_115_55() {
 fn test_pr_115_56() {
     let d = device();
     d.feed("aaff310a003a005504000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000251351bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -974,11 +974,11 @@ fn test_pr_115_56() {
 fn test_pr_115_57() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000100010001000001000000000000200000000000000000014e42000004030000000000000025969ebb");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -987,11 +987,11 @@ fn test_pr_115_57() {
 fn test_pr_115_58() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000000010001010001000000000000200000000000000000014e42000004030000000000000025ffd9bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "styling_standard", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "styling_standard", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1000,11 +1000,11 @@ fn test_pr_115_58() {
 fn test_pr_115_59() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000000010001000101000000000000200000000000000000014e420000040300000000000000252b43bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1013,11 +1013,11 @@ fn test_pr_115_59() {
 fn test_pr_115_60() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000000010001000002000000000000200000000000000000014e42000004030000000000000025f05fbb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "styling", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "styling", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1026,11 +1026,11 @@ fn test_pr_115_60() {
 fn test_pr_115_61() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e42000001030000000000000025b075bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "small", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1039,11 +1039,11 @@ fn test_pr_115_61() {
 fn test_pr_115_62() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e4200000403010000000000002535d6bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "vivaldi_winter", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "vivaldi_winter", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1052,11 +1052,11 @@ fn test_pr_115_62() {
 fn test_pr_115_63() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000010000014e420000040300000000000000258234bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "panel_course", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "panel_course", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1065,11 +1065,11 @@ fn test_pr_115_63() {
 fn test_pr_115_64() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e4200000403000000000000000116e3bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "1"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "1"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1078,11 +1078,11 @@ fn test_pr_115_64() {
 fn test_pr_115_65() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e42000004040000000000000025c3aebb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "true", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "true", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1091,7 +1091,7 @@ fn test_pr_115_65() {
 fn test_pr_115_66() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1100,7 +1100,7 @@ fn test_pr_115_66() {
 fn test_pr_115_67() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000300010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "pause", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "paused", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1109,7 +1109,7 @@ fn test_pr_115_67() {
 fn test_pr_115_68() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000900010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_save_running", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_save_running", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1118,7 +1118,7 @@ fn test_pr_115_68() {
 fn test_pr_115_69() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800003200010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "steam_preparing", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "steam_preparing", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1127,7 +1127,7 @@ fn test_pr_115_69() {
 fn test_pr_115_70() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800003400010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "refreshing", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "refreshing", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1136,7 +1136,7 @@ fn test_pr_115_70() {
 fn test_pr_115_71() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800003700010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "drying", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "drying", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1145,7 +1145,7 @@ fn test_pr_115_71() {
 fn test_pr_115_72() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800003900010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "sterilizing", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "sterilizing", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1154,7 +1154,7 @@ fn test_pr_115_72() {
 fn test_pr_115_73() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800003a00010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "course_complete", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "course_complete", "power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1163,7 +1163,7 @@ fn test_pr_115_73() {
 fn test_pr_115_74() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800001400010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"power": "true", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1172,7 +1172,7 @@ fn test_pr_115_74() {
 fn test_pr_115_75() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1181,7 +1181,7 @@ fn test_pr_115_75() {
 fn test_pr_115_76() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000801000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1190,7 +1190,7 @@ fn test_pr_115_76() {
 fn test_pr_115_77() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000b01000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1199,7 +1199,7 @@ fn test_pr_115_77() {
 fn test_pr_115_78() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001001201000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1208,7 +1208,7 @@ fn test_pr_115_78() {
 fn test_pr_115_79() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001001701000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1217,7 +1217,7 @@ fn test_pr_115_79() {
 fn test_pr_115_80() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001001901000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1226,7 +1226,7 @@ fn test_pr_115_80() {
 fn test_pr_115_81() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001001a01000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1235,7 +1235,7 @@ fn test_pr_115_81() {
 fn test_pr_115_82() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001002201000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1244,7 +1244,7 @@ fn test_pr_115_82() {
 fn test_pr_115_83() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000c01000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "true", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1253,7 +1253,7 @@ fn test_pr_115_83() {
 fn test_pr_115_84() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb0028000000000100010000010000000000000f0000000000000000014e42000004030000000000000025df93bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "true", "night_dry": "true", "remote_start": "true", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "true", "night_dry": "true", "remote_start": "true", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1262,7 +1262,7 @@ fn test_pr_115_84() {
 fn test_pr_115_85() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300003f0000000025988abb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "true", "smart_care_finedust": "true", "smart_care_humidity": "true", "smart_care_nightcare": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "true", "smart_care_fine_dust": "true", "smart_care_humidity": "true", "smart_care_night_care": "true", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1271,7 +1271,7 @@ fn test_pr_115_85() {
 fn test_pr_115_86() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e4200000403000000171e0600257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "23:30", "night_care_end": "06:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "23:30", "night_care_end": "06:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1280,15 +1280,15 @@ fn test_pr_115_86() {
 fn test_pr_115_87() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a00230053ed000101030011100b0306100000008a00000000000000059317bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aa0731c302f2bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1297,7 +1297,7 @@ fn test_pr_115_87() {
 fn test_pr_115_88() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000001190200000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "85", "initial_time": "120", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "85", "initial_time": "120", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1306,15 +1306,15 @@ fn test_pr_115_88() {
 fn test_pr_115_89() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a0062005cd0000100ec005000000000010001000001000000000000200000000000000000014e4200000403000000000000002500000100010001000000000000000000200000000000000000014e42000004030000000000000025ee3ebb");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "power_off", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "power_off", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a0062005ce5000100ec0050000001011e011e0f0000000000000000280000000000000000014e4200000403000000000000002500000100230023010000000000000000280000000000000000014e42000004030000000000000025042abb");
-    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "power_off", "error": "false", "course": "styling_standard", "smart_course": "none", "remaining_time": "35", "initial_time": "35", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "true", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
+    expect_props(d, #{"status": "standby", "power": "true", "previous_status": "power_off", "error": "false", "course": "styling_standard", "smart_course": "none", "remaining_time": "35", "initial_time": "35", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "true", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37", "course_select": "styling_standard"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1323,11 +1323,11 @@ fn test_pr_115_89() {
 fn test_pr_115_90() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000000200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
     d.feed("aaff310a0070005ccc00010a86005e0d053230332d3101073230332d312d3101073230332d312d3201073230332d312d3301073230332d312d34010453542d34010453542d35010453542d36010453542d37010453542d38010453542d39010553542d3130000553542d313201ed79bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "0", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }
@@ -1336,7 +1336,7 @@ fn test_pr_115_90() {
 fn test_pr_115_91() {
     let d = device();
     d.feed("aaff310a003a0053ea000100eb002800000000010001000001000000000705200000000000000000014e420000040300000000000000257205bb");
-    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "425", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_finedust": "false", "smart_care_humidity": "false", "smart_care_nightcare": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
+    expect_props(d, #{"status": "power_off", "power": "false", "previous_status": "standby", "error": "false", "course": "none", "smart_course": "none", "remaining_time": "1", "initial_time": "1", "reserve_time": "425", "child_lock": "false", "night_dry": "false", "remote_start": "false", "remote_maintain": "false", "buzzer": "very_large", "end_melody": "default_sound", "keep_last_course": "false", "smart_care_fine_dust": "false", "smart_care_humidity": "false", "smart_care_night_care": "false", "night_care_start": "00:00", "night_care_end": "00:00", "download_course": "fur_leather_care", "tcl_count": "37"});
     expect_eq(d.sent().len(), 0);
     expect_eq(d.script_error(), ());
 }

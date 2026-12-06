@@ -63,7 +63,7 @@ fn test_the_flags_decode_from_their_bits() {
     d.feed(status(p));
     expect_props(d, #{
         reservation: "true", anti_crease: "true", child_lock: "true", self_clean: "true",
-        damp_dry_beep: "true", hand_iron: "true", steam: "true"
+        damp_dry_signal: "true", hand_iron: "true", steam: "true"
     });
 }
 

@@ -60,7 +60,7 @@ fn descriptor(ctx) {
         delay: #{ type: "binary", label: "Delay end set" },
         anti_crease: #{ type: "binary" },
         child_lock: #{ type: "binary", category: "diagnostic" },
-        damp_dry_beep: #{ type: "binary" },
+        damp_dry_signal: #{ type: "binary" },
         hand_iron: #{ type: "binary" }
     } })
 }
@@ -96,7 +96,7 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "delay", c::bit(r[14], 0x01));
     il::publish_property(ctx, "anti_crease", c::bit(r[14], 0x02));
     il::publish_property(ctx, "child_lock", c::bit(r[14], 0x10));
-    il::publish_property(ctx, "damp_dry_beep", c::bit(r[14], 0x40));
+    il::publish_property(ctx, "damp_dry_signal", c::bit(r[14], 0x40));
     il::publish_property(ctx, "hand_iron", c::bit(r[14], 0x80));
 }
 
