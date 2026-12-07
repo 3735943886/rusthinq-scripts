@@ -36,7 +36,7 @@ fn states() {
        "7": "delayed", "8": "soaking", "9": "pre_wash", "11": "washing", "29": "washing",
        "38": "washing", "12": "rinsing", "39": "rinsing", "13": "rinse_hold", "14": "spinning",
        "15": "drying", "16": "end", "42": "end", "21": "refreshing", "47": "refreshing",
-       "57": "refreshing", "23": "error", "41": "drum_clean", "43": "steam", "48": "dispenser_cleaning",
+       "57": "refreshing", "23": "error", "41": "drum_clean", "43": "steam", "48": "ezdispense_cleaning",
        "49": "waiting" }
 }
 
