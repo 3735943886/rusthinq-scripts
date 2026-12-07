@@ -307,3 +307,186 @@ fn test_the_dropped_properties_are_cleared() {
         expect_eq(runtime::descriptor(d).props[prop], ());
     }
 }
+
+// 방해 금지 under 공기청정 ON, captured on the 서재 unit (2026-12-07, .omc capture
+// seojae-dnd-20261207): its second state frame (14:05:10) carried 0x0e1 = 1, 0x0e2 = 86400 and
+// 0x0e3 = 28800 while the app showed 방해 금지 on, 오전 12:00-오전 8:00.
+fn dnd_state() {
+    "000004000000a70204005392903c910191809801a300a3415950ffe890ff5f41d440498052c0534097808d80c8c0" +
+    "cdc17bc07c0082004600fa8039d01e3d025de005a06d4137c13801384138b001518038e070803730834258584036" +
+    "d0149c8a"
+}
+
+fn dnd_running() {
+    let d = running();
+    d.feed(dnd_state());
+    d
+}
+
+fn test_do_not_disturb_is_read_from_the_second_state_frame() {
+    expect_props(dnd_running(), #{ dnd_mode: "true", dnd_start: "00:00", dnd_end: "08:00" });
+}
+
+// The 2026-12-02 frame, before 방해 금지 was ever set, reports all three as 0.
+fn test_an_unset_do_not_disturb_reads_off_at_midnight() {
+    expect_props(running(), #{ dnd_mode: "false", dnd_start: "00:00", dnd_end: "00:00" });
+}
+
+// The unit's echoes in the same capture: 8:01 saved (14:05:59), the switch off (14:08:50) and on
+// (14:09:37), and 8:00 saved again (14:10:39).
+fn test_the_units_echoes_are_read() {
+    let d = dnd_running();
+    d.feed("000004000000a70204000438e070bc0c3b");
+    expect_eq(d.property("dnd_end"), "08:01");
+    d.feed("000004000000a702040002384025d2");
+    expect_eq(d.property("dnd_mode"), "false");
+    d.feed("000004000000a702040002384135f3");
+    expect_eq(d.property("dnd_mode"), "true");
+    d.feed("000004000000a70204000438e07080fbe4");
+    expect_eq(d.property("dnd_end"), "08:00");
+}
+
+// The app's writes in the same capture, each the switch and both times in that order, with the
+// unit's echo after each: 010104000000650201000B384138B001518038E070BCF22F (8:01 saved, echo
+// 38e070bc), ...384038B0...BC9D6A (off, echo 3840), ...384138B0...BCF22F (on, echo 3841) and
+// 010104000000650201000B384138B001518038E0708005F0 (8:00 saved, echo 38e07080).
+fn test_do_not_disturb_writes_what_the_app_writes() {
+    let d = dnd_running();
+    let n = d.sent().len();
+    d.set("dnd_end", "8:01");
+    d.feed("000004000000a70204000438e070bc0c3b");
+    d.set("dnd_mode", "false");
+    d.feed("000004000000a702040002384025d2");
+    d.set("dnd_mode", "true");
+    d.feed("000004000000a702040002384135f3");
+    d.set("dnd_end", "08:00");
+    d.feed("000004000000a70204000438e07080fbe4");
+    expect_eq(t::sent_since(d, n), [
+        [[0x0e1, 1], [0x0e2, 86400], [0x0e3, 28860]],
+        [[0x0e1, 0], [0x0e2, 86400], [0x0e3, 28860]],
+        [[0x0e1, 1], [0x0e2, 86400], [0x0e3, 28860]],
+        [[0x0e1, 1], [0x0e2, 86400], [0x0e3, 28800]],
+    ]);
+    expect(!d.timers().some(|x| x[0] == "dnd_pending"), "nothing left waiting");
+}
+
+// H:M, H:MM and HH:MM, 24-hour; midnight goes out as 86400, as the app wrote 오전 12:00.
+fn test_the_times_take_h_m_h_mm_and_hh_mm() {
+    for pair in [["8:5", 29100], ["8:05", 29100], ["08:05", 29100], [" 23:59 ", 86340], ["0:0", 86400],
+                 ["00:00", 86400], ["12:30", 45000]] {
+        let d = dnd_running();
+        let n = d.sent().len();
+        d.set("dnd_start", pair[0]);
+        expect_eq(t::sent_since(d, n), [[[0x0e1, 1], [0x0e2, pair[1]], [0x0e3, 28800]]]);
+    }
+}
+
+fn test_a_time_in_another_shape_is_refused_and_sends_nothing() {
+    let d = dnd_running();
+    let n = d.sent().len();
+    for v in ["24:00", "8:60", "08:5", "123:00", "8", ":05", "8:", "", "8:05 PM", "오후 8:05", "8.05", "-1:00", "08:005"] {
+        d.set("dnd_end", v);
+    }
+    expect_eq(d.sent().len(), n);
+    expect(d.event("reject").contains("24-hour"), "a reject event names the accepted shapes");
+    expect_eq(d.property("dnd_end"), "08:00");
+}
+
+// The write carries all three tags, so it waits until the unit has reported them.
+fn test_do_not_disturb_is_not_written_before_the_unit_reports_it() {
+    let d = t::running(device(), caps(), state());
+    let n = d.sent().len();
+    d.set("dnd_mode", "true");
+    d.set("dnd_start", "23:00");
+    expect_eq(d.sent().len(), n);
+    expect(d.event("reject").contains("not reported yet"), "a reject event says why");
+}
+
+// One tag missing is enough to refuse, even the one being written.
+fn test_do_not_disturb_waits_for_every_tag_even_the_one_being_written() {
+    let d = t::running(device(), caps(), state());
+    d.feed(t::notify([[0x0e1, 1], [0x0e3, 28800]]));
+    let n = d.sent().len();
+    d.set("dnd_start", "23:00");
+    expect_eq(d.sent().len(), n);
+    d.feed(t::notify([[0x0e2, 86400]]));
+    d.set("dnd_end", "07:00");
+    expect_eq(t::sent_since(d, n), [[[0x0e1, 1], [0x0e2, 86400], [0x0e3, 25200]]]);
+}
+
+// Edits made while a write is out wait for its echo and then go out together, so no echo can be
+// taken for a later write: 08:01, 08:02, 08:01 again and the switch off, then the first echo.
+fn test_edits_during_a_write_go_out_after_its_echo() {
+    let d = dnd_running();
+    let n = d.sent().len();
+    d.set("dnd_end", "08:01");
+    d.set("dnd_end", "08:02");
+    d.set("dnd_end", "08:01");
+    d.set("dnd_mode", "false");
+    expect_eq(t::sent_since(d, n).len(), 1);
+    d.feed(t::notify([[0x0e3, 28860]])); // the echo of the first 08:01
+    d.feed(t::notify([[0x0e1, 0]]));     // the echo of the merged write
+    d.set("dnd_start", "23:00");
+    expect_eq(t::sent_since(d, n), [
+        [[0x0e1, 1], [0x0e2, 86400], [0x0e3, 28860]],
+        [[0x0e1, 0], [0x0e2, 86400], [0x0e3, 28860]],
+        [[0x0e1, 0], [0x0e2, 82800], [0x0e3, 28860]],
+    ]);
+}
+
+// A write of the values the unit already has changes nothing, so nothing waits for an echo the
+// unit will not send: a later change from the app stands for the next write.
+fn test_an_unchanged_write_waits_for_nothing() {
+    let d = dnd_running();
+    let n = d.sent().len();
+    d.set("dnd_end", "08:00");
+    expect(!d.timers().some(|x| x[0] == "dnd_pending"), "no timeout armed");
+    d.feed(t::notify([[0x0e3, 30600]])); // 08:30 from the app
+    d.set("dnd_mode", "false");
+    expect_eq(t::sent_since(d, n), [
+        [[0x0e1, 1], [0x0e2, 86400], [0x0e3, 28800]],
+        [[0x0e1, 0], [0x0e2, 86400], [0x0e3, 30600]],
+    ]);
+}
+
+// With no echo in time the edits are dropped with a reject, and the unit's report stands.
+fn test_an_unconfirmed_write_gives_way_to_the_units_report() {
+    let d = dnd_running();
+    let n = d.sent().len();
+    d.set("dnd_end", "08:30");
+    d.set("dnd_start", "23:00"); // waits behind it
+    expect(d.timers().some(|x| x[0] == "dnd_pending" && x[1] == 10000), "timeout armed");
+    d.fire("dnd_pending");
+    expect(d.event("reject").contains("did not confirm"), "a reject event says so");
+    d.set("dnd_mode", "false");
+    expect_eq(t::sent_since(d, n), [
+        [[0x0e1, 1], [0x0e2, 86400], [0x0e3, 30600]],
+        [[0x0e1, 0], [0x0e2, 86400], [0x0e3, 28800]],
+    ]);
+}
+
+// The reject names the property whose edit was lost, both the one out and one waiting behind it
+// (the test runner keeps the last event, and the waiting edit is rejected after the one out).
+fn test_a_timeout_rejects_the_lost_properties() {
+    let d = dnd_running();
+    d.set("dnd_start", "23:00");
+    d.fire("dnd_pending");
+    expect(d.event("reject").contains("\"dnd_start\""), "the start out is rejected");
+    let d = dnd_running();
+    d.set("dnd_start", "23:00");
+    d.set("dnd_end", "07:00"); // waits behind it
+    d.fire("dnd_pending");
+    expect(d.event("reject").contains("\"dnd_end\""), "the waiting end is rejected");
+    expect(!d.event("reject").contains("dnd_mode"), "the switch, never set, is not");
+}
+
+fn test_the_descriptor_lists_do_not_disturb_as_config() {
+    let props = runtime::descriptor(dnd_running()).props;
+    expect_eq(props.dnd_mode.type, "binary");
+    expect_eq(props.dnd_start.type, "text");
+    expect_eq(props.dnd_end.type, "text");
+    for p in ["dnd_mode", "dnd_start", "dnd_end"] {
+        expect_eq(props[p].rw, true);
+        expect_eq(props[p].category, "config");
+    }
+}

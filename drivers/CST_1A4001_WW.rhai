@@ -34,6 +34,13 @@
 //     0x0f4 = 0. Before any time was set the unit reported 0x0e7 = 0 with 0x0f4 = 2. The 취미방
 //     unit, never set either, reported 0x0e7 = 0 with 0x0f4 = 0, and the app showed it as 30분
 //     (its shortest time), so 0 is shown as 30 minutes.
+//   - dnd_mode, dnd_start and dnd_end ("방해 금지" under 공기청정 ON), captured 2026-12-07 on the
+//     서재 unit: while it is on, auto air purify does not start the unit between the two times.
+//     The unit keeps them in TLV 0x0e1 (0 / 1) and 0x0e2 / 0x0e3, seconds of the day; the app
+//     wrote 오전 12:00 as 86400, not 0. Every save, and the switch, writes the three tags
+//     together in that order, and the unit echoes what changed. The times are 24-hour "HH:MM"
+//     text; a write also takes "H:M" and "H:MM". 0x0e0 (시작 알림, a push from LG's cloud) is
+//     left out, as nothing reaches Home Assistant through it.
 //   - air_quality_light from TLV 0x24e ("공기청정도 조명", the air-quality indicator): 0 off, 1 on.
 //   - filter_remaining is TLV 0x355 as a percentage: the unit reported 9 while the app and the
 //     official lg_thinq integration both showed 9 %. cst_common reads 0x355 as hours left of
@@ -57,6 +64,10 @@ fn cool() { 0 }
 fn ai_dry_on() { 255 }
 fn ai_dry_auto() { 2 }
 fn ai_dry_times() { ["auto", "30", "40", "50", "60", "70", "80", "90", "100"] }
+fn day_seconds() { 86400 }
+fn dnd_tags() { [0x0e1, 0x0e2, 0x0e3] }
+// How long a do-not-disturb write may wait for the unit's echo (it came within 0.3 s).
+fn dnd_pending_ms() { 10000 }
 
 // cst_common properties this model drops (il-mqtt M-13): their retained values, published by
 // earlier versions of this driver, are cleared before the descriptor that no longer lists them.
@@ -85,6 +96,12 @@ fn extra_props(ctx) {
     props.fan_speed = #{ type: "number", rw: true, src: #{ tlv_tag: "0x212" }, min: 1, max: 100, step: 1,
                          unit: "%", requires: "power" };
     props.air_quality_light = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x24e" }, label: "Air quality light" };
+    props.dnd_mode = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x0e1" },
+                        label: "Do not disturb" };
+    props.dnd_start = #{ type: "text", rw: true, category: "config", src: #{ tlv_tag: "0x0e2" },
+                         label: "Do not disturb start (HH:MM, 24-hour)" };
+    props.dnd_end = #{ type: "text", rw: true, category: "config", src: #{ tlv_tag: "0x0e3" },
+                       label: "Do not disturb end (HH:MM, 24-hour)" };
     props
 }
 
@@ -106,6 +123,9 @@ fn apply_extra(ctx, tag, v) {
             if name != () { il::publish_property(ctx, "vane_position", name); }
         }
         0x212 => { il::publish_property(ctx, "fan_speed", v.to_string()); }
+        0x0e1 => { dnd_reported(ctx, tag, v); il::publish_property(ctx, "dnd_mode", c::flag(v)); }
+        0x0e2 => { dnd_reported(ctx, tag, v); publish_clock(ctx, "dnd_start", v); }
+        0x0e3 => { dnd_reported(ctx, tag, v); publish_clock(ctx, "dnd_end", v); }
         0x20e => {
             if v == ai_dry_on() { il::publish_property(ctx, "ai_dry", "true"); }
             else if v == 0 { il::publish_property(ctx, "ai_dry", "false"); }
@@ -119,6 +139,7 @@ fn after_values(ctx, tlvs, before) {
     let filter = tlvs.filter(|e| e.t == 0x355 || e.t == 0x356);
     cst_after_values(ctx, tlvs.filter(|e| e.t != 0x355 && e.t != 0x356), before);
     if tlvs.some(|e| e.t == 0x0e7 || e.t == 0x0f4) { publish_ai_dry_time(ctx); }
+    if tlvs.some(|e| dnd_tags().contains(e.t)) { dnd_settle(ctx); }
     for e in filter {
         if e.t == 0x355 { il::publish_property(ctx, "filter_remaining", e.v.to_string()); }
         else { il::publish_property(ctx, "filter_life", e.v.to_string()); }
@@ -137,6 +158,96 @@ fn publish_ai_dry_time(ctx) {
     else { il::publish_absent(ctx, "ai_dry_time"); }
 }
 
+fn pad2(n) { if n < 10 { "0" + n } else { n.to_string() } }
+
+// Seconds of the day as "HH:MM" (86400, the app's midnight, is 00:00); an out-of-range value is absent.
+fn publish_clock(ctx, prop, secs) {
+    if secs < 0 || secs > day_seconds() { il::publish_absent(ctx, prop); return; }
+    let minutes = (secs / 60) % 1440;
+    il::publish_property(ctx, prop, pad2(minutes / 60) + ":" + pad2(minutes % 60));
+}
+
+// "H:M", "H:MM" or "HH:MM", 24-hour, as seconds of the day the way the app writes them
+// (midnight as 86400); () for anything else.
+fn parse_clock(text) {
+    let s = text;
+    s.trim();
+    let colon = s.index_of(":");
+    if colon < 1 || colon > 2 { return (); }
+    let hh = s.sub_string(0, colon);
+    let mm = s.sub_string(colon + 1);
+    if mm.len() < 1 || mm.len() > 2 || (colon == 2 && mm.len() != 2) { return (); }
+    for ch in (hh + mm).chars() { if ch < '0' || ch > '9' { return (); } }
+    let h = hh.parse_int();
+    let m = mm.parse_int();
+    if h > 23 || m > 59 { return (); }
+    let secs = h * 3600 + m * 60;
+    if secs == 0 { day_seconds() } else { secs }
+}
+
+// The app sends the switch and both times in one write, so each write carries the other two,
+// and the unit echoes only the tags it changed. Writes therefore go one at a time: an edit made
+// while one is out is kept ("dnd_w<tag>") and sent, merged with any later edits, once the unit
+// has reported every value the write changed ("dnd_f<tag>"). A write that changes nothing waits
+// for nothing. If the unit does not confirm in time, the edits are dropped with a reject and the
+// unit's report stands. The unit must have reported all three tags before the first write.
+fn want_key(tag) { "dnd_w" + tag }
+fn dnd_prop(tag) { if tag == 0x0e1 { "dnd_mode" } else if tag == 0x0e2 { "dnd_start" } else { "dnd_end" } }
+fn flight_key(tag) { "dnd_f" + tag }
+
+fn write_dnd(ctx, prop, tag, value) {
+    for each in dnd_tags() {
+        if ctx.state_get("t" + each) == () { c::reject(ctx, prop, "do not disturb not reported yet"); return; }
+    }
+    ctx.state_set(want_key(tag), value);
+    if ctx.state_get("dnd_busy") != true { send_dnd(ctx); }
+}
+
+fn send_dnd(ctx) {
+    let tlvs = [];
+    let changes = false;
+    for each in dnd_tags() {
+        let reported = ctx.state_get("t" + each);
+        let v = ctx.state_get(want_key(each)) ?? reported;
+        tlvs.push(#{ t: each, v: v });
+        ctx.state_set(want_key(each), ());
+        if v != reported { ctx.state_set(flight_key(each), v); changes = true; }
+        else { ctx.state_set(flight_key(each), ()); }
+    }
+    ctx.send_raw(tlv_frame_build(c::write_header(), tlvs));
+    ctx.state_set("dnd_busy", changes);
+    if changes { ctx.set_timer("dnd_pending", dnd_pending_ms()); }
+}
+
+// A reported value confirms the write out when it is the value that write sent.
+fn dnd_reported(ctx, tag, v) {
+    if ctx.state_get(flight_key(tag)) == v { ctx.state_set(flight_key(tag), ()); }
+}
+
+// After a frame with any of the tags: once the write out is confirmed, send the edits made meanwhile.
+fn dnd_settle(ctx) {
+    if ctx.state_get("dnd_busy") != true { return; }
+    for each in dnd_tags() { if ctx.state_get(flight_key(each)) != () { return; } }
+    ctx.state_set("dnd_busy", false);
+    ctx.cancel_timer("dnd_pending");
+    for each in dnd_tags() {
+        if ctx.state_get(want_key(each)) != () { send_dnd(ctx); return; }
+    }
+}
+
+fn timer_extra(ctx, name) {
+    if name != "dnd_pending" { return false; }
+    for each in dnd_tags() {
+        if ctx.state_get(want_key(each)) != () || ctx.state_get(flight_key(each)) != () {
+            c::reject(ctx, dnd_prop(each), "the unit did not confirm the do not disturb write");
+        }
+        ctx.state_set(want_key(each), ());
+        ctx.state_set(flight_key(each), ());
+    }
+    ctx.state_set("dnd_busy", false);
+    true
+}
+
 fn set_extra(ctx, prop, value) {
     switch prop {
         "air_purify" => {
@@ -153,6 +264,12 @@ fn set_extra(ctx, prop, value) {
         "auto_air_purify" => { c::write(ctx, 0x0df, if c::to_bool(value) { 1 } else { 0 }, []); }
         "display_light" => { c::write(ctx, 0x21f, if c::to_bool(value) { display_on() } else { display_off() }, []); }
         "air_quality_light" => { c::write(ctx, 0x24e, if c::to_bool(value) { 1 } else { 0 }, []); }
+        "dnd_mode" => { write_dnd(ctx, prop, 0x0e1, if c::to_bool(value) { 1 } else { 0 }); }
+        "dnd_start" | "dnd_end" => {
+            let secs = parse_clock(value);
+            if secs == () { c::reject(ctx, prop, "not H:M, H:MM or HH:MM (24-hour)"); return true; }
+            write_dnd(ctx, prop, if prop == "dnd_start" { 0x0e2 } else { 0x0e3 }, secs);
+        }
         "standby_display" => { c::write(ctx, 0x1b5, if c::to_bool(value) { 1 } else { 0 }, []); }
         "vane_position" => {
             let wire = t::code(vane_positions(), value);
