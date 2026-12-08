@@ -348,11 +348,11 @@ fn model() {
                     "38": "auto_detergent_dosing",
                     "39": "auto_softener_dosing",
                     "40": "detecting_soil_level",
-                    "41": "cleaning",
+                    "41": "drum_clean",
                     "42": "end",
                     "43": "steam",
                     "47": "laundry_care_running",
-                    "48": "cleaning",
+                    "48": "ezdispense_cleaning",
                     "49": "awaiting_completion"
                 }
             },
@@ -448,7 +448,7 @@ fn model() {
                 "bits": 1,
                 "values": #{ "0": "off", "1": "on" }
             },
-            #{ "key": "preState", "offset": 22, "length": 1, "values": #{ "0": "off", "1": "on", "11": "washing", "12": "rinsing", "13": "awaiting_rinse", "14": "spinning", "15": "drying", "16": "end", "2": "paused", "21": "wrinkle_care", "23": "error", "27": "anti_freeze_standby", "28": "paused", "29": "running", "3": "detecting", "35": "paused", "36": "setting", "37": "clothing_recognition", "38": "auto_detergent_dosing", "39": "auto_softener_dosing", "40": "detecting_soil_level", "41": "cleaning", "42": "end", "43": "steam", "47": "laundry_care_running", "48": "cleaning", "49": "awaiting_completion", "5": "filling", "6": "detecting", "8": "soaking", "9": "pre_wash" }, "def": #{ "type": "select", "category": "diagnostic" } },
+            #{ "key": "preState", "offset": 22, "length": 1, "values": #{ "0": "off", "1": "on", "11": "washing", "12": "rinsing", "13": "awaiting_rinse", "14": "spinning", "15": "drying", "16": "end", "2": "paused", "21": "wrinkle_care", "23": "error", "27": "anti_freeze_standby", "28": "paused", "29": "running", "3": "detecting", "35": "paused", "36": "setting", "37": "clothing_recognition", "38": "auto_detergent_dosing", "39": "auto_softener_dosing", "40": "detecting_soil_level", "41": "drum_clean", "42": "end", "43": "steam", "47": "laundry_care_running", "48": "ezdispense_cleaning", "49": "awaiting_completion", "5": "filling", "6": "detecting", "8": "soaking", "9": "pre_wash" }, "def": #{ "type": "select", "category": "diagnostic" } },
             #{ "key": "buzzer", "offset": 29, "length": 1, "values": #{ "0": "mute", "1": "small", "15": "on", "2": "normal", "3": "large", "4": "very_large" } },
             #{ "key": "ezCSDetergentSetVal", "offset": 30, "length": 1, "values": #{ "0": "off", "1": "low", "2": "normal", "3": "high" } },
             #{ "key": "ezCSSoftenerSetVal", "offset": 31, "length": 1, "values": #{ "0": "off", "1": "low", "2": "normal", "3": "high" } },
