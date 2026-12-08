@@ -485,6 +485,8 @@ fn test_the_descriptor_lists_do_not_disturb_as_config() {
     expect_eq(props.dnd_mode.type, "binary");
     expect_eq(props.dnd_start.type, "text");
     expect_eq(props.dnd_end.type, "text");
+    expect_eq(props.dnd_start.class, "time");
+    expect_eq(props.dnd_end.class, "time");
     for p in ["dnd_mode", "dnd_start", "dnd_end"] {
         expect_eq(props[p].rw, true);
         expect_eq(props[p].category, "config");

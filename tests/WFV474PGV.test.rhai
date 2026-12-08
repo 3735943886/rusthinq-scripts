@@ -87,6 +87,7 @@ fn test_the_descriptor_and_defaults() {
     expect_eq(p.timer.rw, true);
     expect_eq(p.timer_stop.type, "trigger");
     expect_eq(p.clock.type, "text");
+    expect_eq(p.clock.class, "time");
     expect_eq(p.beeper_volume.options, ["high", "low", "mute"]);
     expect_eq(p.temperature_unit.options, ["fahrenheit", "celsius"]);
     expect_eq(p.preheat_alarm_light.rw, true);

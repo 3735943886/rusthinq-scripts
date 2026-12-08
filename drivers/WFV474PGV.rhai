@@ -47,7 +47,7 @@ fn descriptor(ctx) {
         timer: #{ type: "number", class: "duration", rw: true, min: 0, max: 359999, step: 1, unit: "s",
                   label: "Kitchen timer" },
         timer_stop: #{ type: "trigger", label: "Stop / acknowledge timer" },
-        clock: #{ type: "text", rw: true, category: "config", label: "Clock (HH:MM, 24-hour)" },
+        clock: #{ type: "text", class: "time", rw: true, category: "config", label: "Clock" },
         beeper_volume: #{ type: "select", rw: true, category: "config", options: ["high", "low", "mute"] },
         preheat_alarm_light: #{ type: "binary", rw: true, category: "config", label: "Preheating alarm light" },
         temperature_unit: #{ type: "select", rw: true, category: "config", options: ["fahrenheit", "celsius"],

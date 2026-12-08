@@ -44,6 +44,17 @@ fn test_exactly_the_captured_commands_are_writable() {
     }
 }
 
+// the night-care window is a time of day (IL class time), as the frames write HH:MM
+fn test_the_night_care_window_is_a_time_of_day() {
+    let d = device();
+    d.start();
+    let props = runtime::descriptor(d).props;
+    for name in ["night_care_start", "night_care_end"] {
+        expect_eq(props[name].type, "text", name);
+        expect_eq(props[name].class, "time", name);
+    }
+}
+
 // each write reproduces the frame LG itself sent for that command
 fn test_each_write_reproduces_lg_s_frame() {
     for c in [["power", "true", "aa09f0240101019fbb"], ["power", "false", "aa09f0240101009cbb"],

@@ -182,8 +182,8 @@ fn descriptor(ctx) {
         smart_care_fine_dust: #{ type: "binary", rw: true, category: "config" },
         smart_care_humidity: #{ type: "binary", rw: true, category: "config" },
         smart_care_night_care: #{ type: "binary", rw: true, category: "config" },
-        night_care_start: #{ type: "text", rw: true, category: "config", label: "Night-care start (HH:MM, on the half hour)" },
-        night_care_end: #{ type: "text", rw: true, category: "config", label: "Night-care end (HH:MM, on the half hour)" },
+        night_care_start: #{ type: "text", class: "time", rw: true, category: "config", label: "Night-care start (on the half hour)" },
+        night_care_end: #{ type: "text", class: "time", rw: true, category: "config", label: "Night-care end (on the half hour)" },
         tcl_count: #{ type: "number", category: "diagnostic", label: "Sterilize-tank clean alerts" },
         energy: #{ type: "number", class: "energy", series: "counter", unit: "Wh", label: "Course energy" },
         average_power: #{ type: "number", class: "power", series: "gauge", unit: "W", label: "Average power, last 15 min" }
