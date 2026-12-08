@@ -97,11 +97,11 @@ fn extra_props(ctx) {
                          unit: "%", requires: "power" };
     props.air_quality_light = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x24e" }, label: "Air quality light" };
     props.dnd_mode = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x0e1" },
-                        label: "Do not disturb" };
-    props.dnd_start = #{ type: "text", rw: true, category: "config", src: #{ tlv_tag: "0x0e2" },
-                         label: "Do not disturb start (HH:MM, 24-hour)" };
-    props.dnd_end = #{ type: "text", rw: true, category: "config", src: #{ tlv_tag: "0x0e3" },
-                       label: "Do not disturb end (HH:MM, 24-hour)" };
+                        label: "Auto air purify do not disturb" };
+    props.dnd_start = #{ type: "text", class: "time", rw: true, category: "config", src: #{ tlv_tag: "0x0e2" },
+                         label: "Auto air purify do not disturb start" };
+    props.dnd_end = #{ type: "text", class: "time", rw: true, category: "config", src: #{ tlv_tag: "0x0e3" },
+                       label: "Auto air purify do not disturb end" };
     props
 }
 

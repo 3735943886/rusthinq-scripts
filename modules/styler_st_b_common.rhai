@@ -182,8 +182,8 @@ fn descriptor(ctx) {
         smart_care_fine_dust: #{ type: "binary", rw: true, category: "config" },
         smart_care_humidity: #{ type: "binary", rw: true, category: "config" },
         smart_care_night_care: #{ type: "binary", rw: true, category: "config" },
-        night_care_start: #{ type: "text", rw: true, category: "config", label: "Night-care start (HH:MM, on the half hour)" },
-        night_care_end: #{ type: "text", rw: true, category: "config", label: "Night-care end (HH:MM, on the half hour)" },
+        night_care_start: #{ type: "text", class: "time", rw: true, category: "config", label: "Night-care start (on the half hour)" },
+        night_care_end: #{ type: "text", class: "time", rw: true, category: "config", label: "Night-care end (on the half hour)" },
         tcl_count: #{ type: "number", category: "diagnostic", label: "Sterilize-tank clean alerts" },
         energy: #{ type: "number", class: "energy", series: "counter", unit: "Wh", label: "Course energy" },
         average_power: #{ type: "number", class: "power", series: "gauge", unit: "W", label: "Average power, last 15 min" }
@@ -199,6 +199,11 @@ fn publish_config(ctx) { il::publish_il(ctx, descriptor(ctx)); }
 fn on_drop(ctx) { il::publish_property(ctx, "available", "false"); }
 
 fn pad2(n) { if n < 10 { "0" + n } else { n.to_string() } }
+
+// An hour and a minute as HH:MM (IL class time); a byte out of range is no time of day, so absent.
+fn time_or_absent(ctx, prop, h, m) {
+    if h > 23 || m > 59 { il::publish_absent(ctx, prop); } else { il::publish_property(ctx, prop, pad2(h) + ":" + pad2(m)); }
+}
 
 fn named_or_absent(ctx, prop, name) {
     if name == () { il::publish_absent(ctx, prop); } else { il::publish_property(ctx, prop, name); }
@@ -265,8 +270,8 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "smart_care_fine_dust", c::bit(r[34], 0x02));
     il::publish_property(ctx, "smart_care_humidity", c::bit(r[34], 0x04));
     il::publish_property(ctx, "smart_care_night_care", c::bit(r[34], 0x08));
-    il::publish_property(ctx, "night_care_start", pad2(r[35]) + ":" + pad2(r[36]));
-    il::publish_property(ctx, "night_care_end", pad2(r[37]) + ":" + pad2(r[38]));
+    time_or_absent(ctx, "night_care_start", r[35], r[36]);
+    time_or_absent(ctx, "night_care_end", r[37], r[38]);
     named_or_absent(ctx, "download_course", t::name(smart_courses(), r[26]));
     il::publish_property(ctx, "tcl_count", r[39].to_string());
 }
