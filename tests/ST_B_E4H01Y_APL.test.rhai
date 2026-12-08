@@ -44,6 +44,15 @@ fn test_exactly_the_captured_commands_are_writable() {
     }
 }
 
+// the night-care hours and minutes (record bytes 35-38, frame bytes 50-53) read as HH:MM; a byte
+// that is no hour or minute is absent rather than a time of day that does not exist
+fn test_a_night_care_time_out_of_range_is_absent() {
+    expect_props(fed([patched(state(), [[50, 23], [51, 30], [52, 6], [53, 0]])]),
+                 #{ night_care_start: "23:30", night_care_end: "06:00" });
+    expect_props(fed([patched(state(), [[50, 24], [51, 0], [52, 6], [53, 255]])]),
+                 #{ night_care_start: "", night_care_end: "" });
+}
+
 // the night-care window is a time of day (IL class time), as the frames write HH:MM
 fn test_the_night_care_window_is_a_time_of_day() {
     let d = device();
