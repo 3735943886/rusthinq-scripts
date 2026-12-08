@@ -492,3 +492,31 @@ fn test_the_descriptor_lists_do_not_disturb_as_config() {
         expect_eq(props[p].category, "config");
     }
 }
+
+// 시작 알림 (0x0e0), captured 2026-12-08 on the 서재 unit:
+// both state frames carry 3801, and the app showed it on.
+fn test_the_start_notification_is_read_from_the_state() {
+    expect_eq(running().property("auto_air_purify_start_notification"), "true");
+    expect_eq(dnd_running().property("auto_air_purify_start_notification"), "true");
+}
+
+// The app's writes, off at 09:43:39 (0101040000006502010002380058B7) and on at 09:44:30
+// (010104000000650201000238014896), and the unit's echo after each (3800 / 3801).
+fn test_the_start_notification_writes_what_the_app_writes_and_reads_the_echo() {
+    let d = running();
+    let n = d.sent().len();
+    d.set("auto_air_purify_start_notification", "false");
+    d.feed("000004000000a70204000238006d16");
+    expect_eq(d.property("auto_air_purify_start_notification"), "false");
+    d.set("auto_air_purify_start_notification", "true");
+    d.feed("000004000000a70204000238017d37");
+    expect_eq(d.property("auto_air_purify_start_notification"), "true");
+    expect_eq(t::sent_since(d, n), [[[0x0e0, 0]], [[0x0e0, 1]]]);
+}
+
+fn test_the_start_notification_is_a_config_switch() {
+    let p = runtime::descriptor(running()).props.auto_air_purify_start_notification;
+    expect_eq(p.type, "binary");
+    expect_eq(p.rw, true);
+    expect_eq(p.category, "config");
+}

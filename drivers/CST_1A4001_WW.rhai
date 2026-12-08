@@ -39,8 +39,11 @@
 //     The unit keeps them in TLV 0x0e1 (0 / 1) and 0x0e2 / 0x0e3, seconds of the day; the app
 //     wrote 오전 12:00 as 86400, not 0. Every save, and the switch, writes the three tags
 //     together in that order, and the unit echoes what changed. The times are 24-hour "HH:MM"
-//     text; a write also takes "H:M" and "H:MM". 0x0e0 (시작 알림, a push from LG's cloud) is
-//     left out, as nothing reaches Home Assistant through it.
+//     text; a write also takes "H:M" and "H:MM".
+//   - auto_air_purify_start_notification from TLV 0x0e0 ("시작 알림" under 공기청정 ON, LG's
+//     AIR_PURIFICATION_ON_START_NOTI), captured 2026-12-08 on the 서재 unit: whether LG's app is told
+//     when auto air purify starts the unit. 0 off, 1 on; the unit keeps it, reports it with the
+//     state and echoes a write. The notification itself goes through LG's cloud, not here.
 //   - air_quality_light from TLV 0x24e ("공기청정도 조명", the air-quality indicator): 0 off, 1 on.
 //   - filter_remaining is TLV 0x355 as a percentage: the unit reported 9 while the app and the
 //     official lg_thinq integration both showed 9 %. cst_common reads 0x355 as hours left of
@@ -96,6 +99,8 @@ fn extra_props(ctx) {
     props.fan_speed = #{ type: "number", rw: true, src: #{ tlv_tag: "0x212" }, min: 1, max: 100, step: 1,
                          unit: "%", requires: "power" };
     props.air_quality_light = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x24e" }, label: "Air quality light" };
+    props.auto_air_purify_start_notification = #{ type: "binary", rw: true, category: "config",
+                                                  src: #{ tlv_tag: "0x0e0" }, label: "Auto air purify start notification" };
     props.dnd_mode = #{ type: "binary", rw: true, category: "config", src: #{ tlv_tag: "0x0e1" },
                         label: "Auto air purify do not disturb" };
     props.dnd_start = #{ type: "text", class: "time", rw: true, category: "config", src: #{ tlv_tag: "0x0e2" },
@@ -123,6 +128,7 @@ fn apply_extra(ctx, tag, v) {
             if name != () { il::publish_property(ctx, "vane_position", name); }
         }
         0x212 => { il::publish_property(ctx, "fan_speed", v.to_string()); }
+        0x0e0 => { il::publish_property(ctx, "auto_air_purify_start_notification", c::flag(v)); }
         0x0e1 => { dnd_reported(ctx, tag, v); il::publish_property(ctx, "dnd_mode", c::flag(v)); }
         0x0e2 => { dnd_reported(ctx, tag, v); publish_clock(ctx, "dnd_start", v); }
         0x0e3 => { dnd_reported(ctx, tag, v); publish_clock(ctx, "dnd_end", v); }
@@ -262,6 +268,7 @@ fn set_extra(ctx, prop, value) {
             else { c::write(ctx, 0x0e7, value.parse_int(), []); }
         }
         "auto_air_purify" => { c::write(ctx, 0x0df, if c::to_bool(value) { 1 } else { 0 }, []); }
+        "auto_air_purify_start_notification" => { c::write(ctx, 0x0e0, if c::to_bool(value) { 1 } else { 0 }, []); }
         "display_light" => { c::write(ctx, 0x21f, if c::to_bool(value) { display_on() } else { display_off() }, []); }
         "air_quality_light" => { c::write(ctx, 0x24e, if c::to_bool(value) { 1 } else { 0 }, []); }
         "dnd_mode" => { write_dnd(ctx, prop, 0x0e1, if c::to_bool(value) { 1 } else { 0 }); }
