@@ -129,11 +129,6 @@ fn send(ctx, pairs) {
     ctx.send_raw(tlv_frame_build(c::write_header(), tlvs));
 }
 
-// swing, mood_light, button_sound and off_timer go alone; carrying mode and fan makes the unit ignore them.
-fn send_extra(ctx, tag, v) {
-    send(ctx, [[tag, v]]);
-}
-
 fn set_property(ctx, prop, value) {
     switch prop {
         "power" => {
@@ -153,10 +148,11 @@ fn set_property(ctx, prop, value) {
             if wire == () { c::reject(ctx, prop, "unknown fan speed"); return; }
             send(ctx, [[0x1f9, last(ctx, 0x1f9, 100)], [0x1fa, wire]]);
         }
-        "swing" => send_extra(ctx, 0x205, if c::to_bool(value) { 1 } else { 0 }),
-        "mood_light" => send_extra(ctx, 0x21e, if c::to_bool(value) { 1 } else { 0 }),
-        "button_sound" => send_extra(ctx, 0x3a0, if c::to_bool(value) { 0 } else { 1 }),
-        "off_timer" => send_extra(ctx, 0x21b, c::to_number(value).to_int()),
+        // these go alone; carrying mode and fan makes the unit ignore them
+        "swing" => send(ctx, [[0x205, if c::to_bool(value) { 1 } else { 0 }]]),
+        "mood_light" => send(ctx, [[0x21e, if c::to_bool(value) { 1 } else { 0 }]]),
+        "button_sound" => send(ctx, [[0x3a0, if c::to_bool(value) { 0 } else { 1 }]]),
+        "off_timer" => send(ctx, [[0x21b, c::to_number(value).to_int()]]),
         _ => c::reject(ctx, prop, "unknown or read-only property")
     }
 }
