@@ -107,6 +107,10 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "BAS_0A0001_WW": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "BDH_D30007_US": {
     "contract": "il",
     "transport": "thinq2"

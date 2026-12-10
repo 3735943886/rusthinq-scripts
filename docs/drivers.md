@@ -57,6 +57,7 @@ Each test file cites the captures its driver is checked against.
 | `RAC_0B0001_WW` | split air conditioner (alias of `RAC_056905_WW`) | TLV | captured |
 | `WIN_056905_WW` | window air conditioner | TLV | constructed |
 | `VENT_725601_WW` | ventilator (ERV: power, mode, fan, UVnano, temperatures, filters, air quality) | TLV | unverified |
+| `BAS_0A0001_WW` | bath air system (Korea: power, mode with warm air and space care, fan, wind direction, mood light, button sound, off timer, temperature, humidity) | TLV | live |
 | `D140110` | dishwasher (read-only) | AABB | captured |
 | `D0211` | dishwasher (read-only) | AABB | captured |
 | `D2211` | dishwasher (read-only; alias of `D0211`) | AABB | captured |
