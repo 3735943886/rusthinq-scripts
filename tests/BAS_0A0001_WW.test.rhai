@@ -79,7 +79,7 @@ fn test_the_descriptor() {
 fn test_a_captured_state_becomes_il_properties() {
     expect_props(ready(on_ventilation()), #{
         available: "true", power: "true", mode: "ventilation", fan: "low", swing: "false",
-        mood_light: "true", off_timer: "0", sound: "true", temperature: "23.0", humidity: "39.0"
+        mood_light: "true", off_timer: "0", button_sound: "true", temperature: "23.0", humidity: "39.0"
     });
 }
 
@@ -92,10 +92,10 @@ fn test_captured_mode_fan_and_swing() {
 }
 
 // 0x3a0 is a mute flag: 1 means the button sounds are off.
-fn test_captured_timer_mood_and_inverted_sound() {
+fn test_captured_timer_mood_and_inverted_button_sound() {
     let d = ready(on_ventilation());
     d.feed(timer_ten_muted());
-    expect_props(d, #{ off_timer: "10", mood_light: "false", sound: "false" });
+    expect_props(d, #{ off_timer: "10", mood_light: "false", button_sound: "false" });
     d.feed(timer_nine());
     expect_props(d, #{ off_timer: "9", humidity: "38.0" });
 }
@@ -189,11 +189,11 @@ fn test_setting_writes_match_the_captures() {
     expect_eq(t::last_sent(d), tlvs_of(w_swing_off()));
     d.set("mood_light", "false");
     expect_eq(t::last_sent(d), tlvs_of(w_mood_off()));
-    d.set("sound", "false");
+    d.set("button_sound", "false");
     expect_eq(t::last_sent(d), tlvs_of(w_mute()));
     d.set("off_timer", "10");
     expect_eq(t::last_sent(d), tlvs_of(w_timer_ten()));
-    d.set("sound", "true");
+    d.set("button_sound", "true");
     expect_eq(t::last_sent(d), [[0x3a0, 0]]);
 }
 
@@ -232,6 +232,6 @@ fn test_reconnect_publishes_no_defaults() {
     d.drop_device();
     expect_eq(d.property("available"), "false");
     d.start();
-    expect_props(d, #{ available: "true", mode: "ventilation", off_timer: "10", sound: "false" });
+    expect_props(d, #{ available: "true", mode: "ventilation", off_timer: "10", button_sound: "false" });
     expect_eq(d.script_error(), ());
 }

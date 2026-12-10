@@ -5,15 +5,15 @@
 // captured frames.
 //
 // Read tags (captured):
-//   0x1f7 power       1 on / 0 off
-//   0x1f9 mode        100 ventilation / 2 fan_only / 103 body_care
-//   0x1fa fan         2 low / 4 medium / 6 high
-//   0x205 swing       1 / 0 (the app's wind direction toggle)
-//   0x21e mood_light  1 / 0
-//   0x21b off_timer   minutes left, 0 = none; counts down once a minute and the unit turns off at 0
-//   0x3a0 sound       0 = button sounds on / 1 = off (a mute flag, so it is inverted)
-//   0x1fd temperature raw / 2 °C
-//   0x336 humidity    raw / 10 %
+//   0x1f7 power        1 on / 0 off
+//   0x1f9 mode         100 ventilation / 2 fan_only / 103 body_care
+//   0x1fa fan          2 low / 4 medium / 6 high
+//   0x205 swing        1 / 0 (the app's wind direction toggle)
+//   0x21e mood_light   1 / 0
+//   0x21b off_timer    minutes left, 0 = none; counts down once a minute and the unit turns off at 0
+//   0x3a0 button_sound 0 = button sounds on / 1 = off (a mute flag, so it is inverted)
+//   0x1fd temperature  raw / 2 °C
+//   0x336 humidity     raw / 10 %
 //
 // Mode codes observed live but not in the captures (their test frames are constructed):
 //   101 heating (KR app "온풍") and 102 space_care (KR app "공간케어") are greyed out in the KR
@@ -35,9 +35,9 @@
 //   power on   = [0x1f7=1, 0x1f9=mode, 0x1fa=fan]
 //   power off  = [0x1f7=0]
 //   mode, fan  = [0x1f9=mode, 0x1fa=fan], without the power tag
-//   swing, mood_light, sound, off_timer = that one tag alone. A captured frame that carried mode
+//   swing, mood_light, button_sound, off_timer = that one tag alone. A captured frame that carried mode
 //     and fan with 0x21e was acknowledged, but the mood light did not change; the lone tag works.
-//   While the unit was off, mood_light and sound writes took effect (captured). Mode and swing
+//   While the unit was off, mood_light and button_sound writes took effect (captured). Mode and swing
 //   writes sent while it was off were ignored by the unit (observed live, not captured); the
 //   driver still sends them.
 // Nothing is published from a write; the unit's next status frame moves every property.
@@ -65,8 +65,8 @@ fn descriptor(ctx) {
             swing: #{ type: "binary", rw: true, label: "Wind direction", src: #{ tlv_tag: "0x205" } },
             mood_light: #{ type: "binary", rw: true, label: "Mood light", category: "config",
                            src: #{ tlv_tag: "0x21e" } },
-            sound: #{ type: "binary", rw: true, label: "Sound", category: "config",
-                      src: #{ tlv_tag: "0x3a0" } },
+            button_sound: #{ type: "binary", rw: true, label: "Button sound", category: "config",
+                             src: #{ tlv_tag: "0x3a0" } },
             off_timer: #{ type: "number", rw: true, unit: "min", category: "config",
                           min: 0, max: 540, step: 10, label: "Off timer", src: #{ tlv_tag: "0x21b" } },
             temperature: #{ type: "number", class: "temperature", series: "gauge", unit: "°C",
@@ -106,7 +106,7 @@ fn apply(ctx, tag, v) {
         0x205 => { c::put(ctx, tag, v); il::publish_property(ctx, "swing", c::flag(v)); }
         0x21e => { c::put(ctx, tag, v); il::publish_property(ctx, "mood_light", c::flag(v)); }
         0x21b => { c::put(ctx, tag, v); il::publish_property(ctx, "off_timer", v.to_string()); }
-        0x3a0 => { c::put(ctx, tag, v); il::publish_property(ctx, "sound", if v == 0 { "true" } else { "false" }); }
+        0x3a0 => { c::put(ctx, tag, v); il::publish_property(ctx, "button_sound", if v == 0 { "true" } else { "false" }); }
         0x1fd => il::publish_property(ctx, "temperature", (v / 2.0).to_string()),
         0x336 => il::publish_property(ctx, "humidity", (v / 10.0).to_string()),
         _ => {}
@@ -129,7 +129,7 @@ fn send(ctx, pairs) {
     ctx.send_raw(tlv_frame_build(c::write_header(), tlvs));
 }
 
-// swing, mood_light, sound and off_timer go alone; carrying mode and fan makes the unit ignore them.
+// swing, mood_light, button_sound and off_timer go alone; carrying mode and fan makes the unit ignore them.
 fn send_extra(ctx, tag, v) {
     send(ctx, [[tag, v]]);
 }
@@ -155,7 +155,7 @@ fn set_property(ctx, prop, value) {
         }
         "swing" => send_extra(ctx, 0x205, if c::to_bool(value) { 1 } else { 0 }),
         "mood_light" => send_extra(ctx, 0x21e, if c::to_bool(value) { 1 } else { 0 }),
-        "sound" => send_extra(ctx, 0x3a0, if c::to_bool(value) { 0 } else { 1 }),
+        "button_sound" => send_extra(ctx, 0x3a0, if c::to_bool(value) { 0 } else { 1 }),
         "off_timer" => send_extra(ctx, 0x21b, c::to_number(value).to_int()),
         _ => c::reject(ctx, prop, "unknown or read-only property")
     }
