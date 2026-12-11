@@ -276,6 +276,23 @@ fn test_body_care_clears_a_stale_flag() {
     expect_eq(t::last_sent(d), [[0x2a7, 0]]);
 }
 
+// A mode chosen within the 1.5 s replaces the pending flag: no stale 0x2a7 follows.
+fn test_a_new_mode_cancels_the_pending_warm_flag() {
+    let d = ready(on_ventilation());
+    d.set("mode", "body_care_warm");
+    d.set("mode", "ventilation");
+    expect_eq(d.timers().filter(|x| x[0] == "warm_flag"), []);
+    expect_eq(t::last_sent(d), [[0x1f9, 100], [0x1fa, 2]]);
+}
+
+fn test_body_care_within_the_delay_keeps_the_flag_off() {
+    let d = ready(on_ventilation());
+    d.set("mode", "body_care_warm");
+    d.set("mode", "body_care");
+    expect_eq(t::last_sent(d), [[0x2a7, 0]]);
+    expect_eq(d.timers().filter(|x| x[0] == "warm_flag"), []);
+}
+
 // The other settings go as one tag alone.
 fn test_setting_writes_match_the_captures() {
     let d = ready(body_care_swing());

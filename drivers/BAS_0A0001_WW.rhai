@@ -183,6 +183,8 @@ fn set_property(ctx, prop, value) {
             }
         }
         "mode" => {
+            // a newer mode write replaces a warm-air flag still waiting to go
+            ctx.cancel_timer("warm_flag");
             let warm = value == "body_care_warm";
             let wire = if warm { 103 } else { t::code(modes(), value) };
             if wire == () { c::reject(ctx, prop, "unknown mode"); return; }
