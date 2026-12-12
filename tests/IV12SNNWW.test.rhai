@@ -1,3 +1,4 @@
+import "runtime_test" as runtime;
 // Tests of IV12SNNWW.rhai (robot vacuum). Frames named *_frame() are real reports
 // captured from the appliance (2026-11-05); mon_*() frames are built in the captured
 // shape ({"mon":{...}} inside an AA..BB frame) to set a specific state.
@@ -192,4 +193,27 @@ fn test_sleep_refuses_controls_charging_refuses() {
     d.set("homing", "");
     d.set("mop_dry_stop", "");
     expect_eq(d.clips().len(), n);
+}
+
+fn test_il_vacuum_roles() {
+    let d = device();
+    d.start();
+    let doc = runtime::descriptor(d);
+    expect_eq(doc.props.activity.role, "vacuum_state");
+    expect_eq(doc.props.battery.role, "battery");
+    expect_eq(doc.props.clean_start.role, "start");
+    expect_eq(doc.props.homing.role, "return_home");
+    expect_eq(doc.props.find_robot.role, "locate");
+    expect_eq(doc.props.suction.role, "fan_speed");
+    expect_eq(doc.props.status.role, ());
+    d.feed(state_frame());
+    expect_eq(d.property("activity"), "returning");
+    d.feed(mon_state("STATION_DRY"));
+    expect_eq(d.property("activity"), "docked");
+    d.feed(mon_state("PAUSE_ZIGZAG"));
+    expect_eq(d.property("activity"), "paused");
+    d.feed(blob_mon("{\"mon\":{\"EMERGENCY\":\"E_WHEEL_ERROR\"}}"));
+    expect_eq(d.property("activity"), "error");
+    d.feed(blob_mon("{\"mon\":{\"EMERGENCY\":\"NONE\"}}"));
+    expect_eq(d.property("activity"), "paused");
 }

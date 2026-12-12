@@ -43,9 +43,15 @@ fn fields() {
     }
 }
 
+// IL forms of status and battery (il.md section 9, L-6); the wire names above stay as they were.
+fn activities() { #{ "1": "idle", "2": "cleaning", "3": "docked", "4": "docked" } }
+fn battery_levels() { #{ "1": "high", "2": "medium", "3": "low", "4": "critical" } }
+
 fn descriptor(ctx) {
  let props=#{available:#{type:"binary",role:"available"},complete_clean:#{type:"binary"}};
  for prop in fields().keys() { let f=fields()[prop]; props[prop]=#{type:"select",rw:f.control!=0,options:t::options(f.table)}; }
+ props.activity=#{type:"select",role:"vacuum_state",options:["cleaning","docked","paused","returning","idle","error"]};
+ props.battery_level=#{type:"select",class:"battery",options:["critical","low","medium","high"]};
  json_stringify(#{il:0,kind:"vacuum",label:"CordZero A9",vendor:"LG",model:ctx.model_id(),props:props})
 }
 fn on_data(ctx,data) {
@@ -53,6 +59,9 @@ fn on_data(ctx,data) {
  if b==() || b.len()<=2 || (b.len()-2)%14!=0 { return; }
  let p=b.len()-14; if b[p+1]!=12 { return; }
  for prop in fields().keys() { let f=fields()[prop]; c::pub_name(ctx,prop,t::name(f.table,b[p+f.offset])); }
+ c::pub_name(ctx,"activity",t::name(activities(),b[p+2]));
+ let level=t::name(battery_levels(),b[p+7]);
+ if level==() { il::publish_absent(ctx,"battery_level"); } else { il::publish_property(ctx,"battery_level",level); }
  il::publish_property(ctx,"complete_clean",c::on_off(if b[p+9]==2 {1} else {0}));
 }
 fn set_property(ctx,prop,value) {

@@ -184,3 +184,19 @@ fn test_an_unknown_phase_is_left_unpublished() {
     expect_eq(d.property("status"), ());
     expect_eq(d.property("power"), "true");
 }
+
+// il_common derives the IL operation_state from status, and gives remaining_time its role.
+fn started(frames) { let d = device(); d.start(); for f in frames { d.feed(f); } d }
+
+fn test_il_operation_state() {
+    let d = device();
+    d.start();
+    let doc = runtime::descriptor(d);
+    expect_eq(doc.props.operation_state.role, "operation_state");
+    expect_eq(doc.props.operation_state.options, ["stopped", "running", "paused", "error"]);
+    expect_eq(doc.props.remaining_time.role, "remaining_time");
+    expect_props(started([sample_eb_off()]), #{ status: "off", operation_state: "stopped" });
+    expect_props(started([sample_eb_drying()]), #{ status: "drying", operation_state: "running" });
+    expect_props(started([sample_eb_paused()]), #{ status: "paused", operation_state: "paused" });
+    expect_props(started([sample_ec_cooldown()]), #{ status: "cooldown", operation_state: "running" });
+}

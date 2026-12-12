@@ -73,6 +73,24 @@ fn categories() {
        "STATION_MOP": "station_mop", "STATION_DRY": "station_dry", "WATER_INJECTION": "water_injection" }
 }
 
+// The IL vacuum_state (il.md section 9) for each category; "error" is an active emergency.
+// Preparing to clean counts as cleaning; anything on the dock (charging, station work) is docked.
+fn activities() {
+    #{ standby: "idle", sleep: "docked", diagnosis: "idle", remote: "idle", homeguard: "idle",
+       water_removal: "idle", prepare: "cleaning", cleaning: "cleaning", pause: "paused",
+       charging: "docked", station: "docked", station_mop: "docked", station_dry: "docked",
+       water_injection: "docked", homing: "returning", error: "error" }
+}
+
+fn activity_options() { ["cleaning", "docked", "paused", "returning", "idle", "error"] }
+
+fn publish_activity(ctx) {
+    let cat = current_category(ctx);
+    if cat == () { return; }
+    let a = activities()[cat];
+    if a != () { pubp(ctx, "activity", a); }
+}
+
 // Which control group the app leaves enabled in each category (disabledCleaningButton,
 // disabledChargeButton, disabledCleanModeButton, disabledSimpleControlButton,
 // listDimmed); "error" is the app's STATE_ERROR (an emergency is active).
@@ -166,17 +184,18 @@ fn update_states() {
 fn descriptor(ctx) {
     let props = #{
         available: #{ type: "binary", role: "available" },
-        status: #{ type: "select", role: "state", options: state_options(), label: "Status" },
+        status: #{ type: "select", options: state_options(), label: "Status" },
+        activity: #{ type: "select", role: "vacuum_state", options: activity_options(), label: "Activity" },
         state_raw: #{ type: "text", category: "diagnostic", label: "State (raw)" },
         error: #{ type: "binary", class: "problem", label: "Error present" },
         error_code: #{ type: "text", category: "diagnostic", label: "Error code (raw)" },
         error_message: #{ type: "text", label: "Error message" },
         last_reject: #{ type: "text", category: "diagnostic", label: "Last rejection reason" },
-        battery: #{ type: "number", unit: "%", min: 0, max: 100, label: "Battery" },
+        battery: #{ type: "number", role: "battery", class: "battery", unit: "%", min: 0, max: 100, label: "Battery" },
         clean_mode: #{ type: "select", label: "Clean mode",
                        options: ["zigzag", "deep", "spot", "all", "selected_area", "my_area",
                                  "gyro", "deep_clean", "area", "custom"] },
-        suction: #{ type: "select", label: "Suction", rw: true, options: ["low", "medium", "high", "turbo", "none"] },
+        suction: #{ type: "select", role: "fan_speed", label: "Suction", rw: true, options: ["low", "medium", "high", "turbo", "none"] },
         water_supply: #{ type: "select", label: "Water supply", rw: true, options: ["dry", "low", "normal", "high"] },
         volume: #{ type: "select", category: "config", label: "Volume", rw: true,
                    options: ["mute", "low", "normal", "high"] },
@@ -206,16 +225,16 @@ fn descriptor(ctx) {
         clean_order: #{ type: "text", category: "diagnostic", label: "Clean order (JSON)" },
         reservation: #{ type: "text", category: "diagnostic", label: "Reservation (JSON)" },
         do_not_disturb: #{ type: "text", category: "diagnostic", label: "Do not disturb (JSON)" },
-        clean_start: #{ type: "trigger", label: "Start cleaning" },
-        pause: #{ type: "trigger", label: "Pause cleaning" },
+        clean_start: #{ type: "trigger", role: "start", label: "Start cleaning" },
+        pause: #{ type: "trigger", role: "pause", label: "Pause cleaning" },
         clean_stop: #{ type: "trigger", label: "Stop cleaning" },
-        homing: #{ type: "trigger", label: "Return to dock" },
+        homing: #{ type: "trigger", role: "return_home", label: "Return to dock" },
         spot_clean: #{ type: "trigger", label: "Start spot cleaning" },
         station_empty: #{ type: "trigger", label: "Empty dustbin" },
         mop_wash: #{ type: "trigger", label: "Wash mop now" },
         mop_dry: #{ type: "trigger", label: "Dry mop now" },
         mop_dry_stop: #{ type: "trigger", label: "mop_drying_finished" },
-        find_robot: #{ type: "trigger", label: "Find robot" }
+        find_robot: #{ type: "trigger", role: "locate", label: "Find robot" }
     };
     json_stringify(#{ il: 0, kind: "vacuum", label: "Robot vacuum", vendor: "LG",
                       model: ctx.model_id(), props: props })
@@ -369,6 +388,7 @@ fn on_data(ctx, data) {
         let msg = emergencies()[emergency];
         pubp(ctx, "error_message", if emergency == "NONE" { "none" } else if msg != () { msg } else { emergency });
     }
+    if state_raw != () || type_of(emergency) == "string" { publish_activity(ctx); }
 
     pub_num(ctx, body, "BATT_P", "battery");
     pub_enum(ctx, body, "MODE", "clean_mode", clean_modes(), "");
