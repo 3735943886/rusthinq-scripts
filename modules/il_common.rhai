@@ -18,7 +18,7 @@ fn publish_property(ctx, prop, value) {
     values[prop] = value;
     ctx.state_set("__il_values", values);
     ctx.publish_raw(ctx.device_topic() + "/" + prop, value, true);
-    if prop == "status" && ctx.state_get("__il_operation_state") == true {
+    if prop == ctx.state_get("__il_operation_state") {
         publish_property(ctx, "operation_state", operation_state(value));
     }
 }
@@ -26,7 +26,8 @@ fn publish_property(ctx, prop, value) {
 // ---- operation_state (il.md section 9) --------------------------------------------------
 // An appliance that runs a programme reports its own `status` tokens; the IL role
 // `operation_state` is the same state in four words. publish_il adds it to these kinds when
-// the driver has a `status` select and no `operation_state` of its own, and gives a
+// the driver has a `status` (or else `state`) select and no `operation_state` of its own, and
+// remembers which one it follows in `__il_operation_state`. It also gives a
 // `remaining_time` number its role.
 
 fn programme_kinds() { ["washer", "dryer", "dishwasher", "clothing_care", "oven", "microwave"] }
@@ -39,14 +40,14 @@ fn operation_state(status) {
     if s.contains("pause") || s.ends_with("_hold") { return "paused"; }
     if s.starts_with("end") || s.contains("waiting") || s.contains("complete") || s.ends_with("_end") || s.ends_with("_ready")
         || s.ends_with("_reserve") || s.starts_with("ready")
-        || ["off", "standby", "initial", "idle", "done", "finished", "finishing", "reserved",
+        || ["off", "on", "standby", "initial", "idle", "done", "finished", "finishing", "reserved",
             "delayed", "delay_load", "settings", "updating_firmware", "firmware_update",
             "power_off", "not_working", "confirm_start_for_control"].contains(s) { return "stopped"; }
     "running"
 }
 
 fn add_programme_roles(ctx, doc) {
-    ctx.state_set("__il_operation_state", false);
+    ctx.state_set("__il_operation_state", ());
     if doc.props == () || !programme_kinds().contains(doc.kind) { return doc; }
     let props = doc.props;
     let remaining = props["remaining_time"];
@@ -55,7 +56,8 @@ fn add_programme_roles(ctx, doc) {
         remaining.role = "remaining_time";
         props["remaining_time"] = remaining;
     }
-    let status = props["status"];
+    let source = if props["status"] != () { "status" } else { "state" };
+    let status = props[source];
     let taken = false;
     for p in props.keys() { if props[p].role == "operation_state" { taken = true; } }
     if !taken && props["operation_state"] == () && status != () && status.type == "select"
@@ -63,7 +65,7 @@ fn add_programme_roles(ctx, doc) {
         props["operation_state"] = #{ type: "select", role: "operation_state",
                                       options: ["stopped", "running", "paused", "error"],
                                       label: "Operation state" };
-        ctx.state_set("__il_operation_state", true);
+        ctx.state_set("__il_operation_state", source);
     }
     doc.props = props;
     doc
@@ -100,10 +102,11 @@ fn publish_il(ctx, text) {
     }
     ctx.state_set("__il_descriptor", doc);
     ctx.publish_raw(ctx.device_topic() + "/descriptor", json_stringify(doc), true);
-    if ctx.state_get("__il_operation_state") == true {
+    let source = ctx.state_get("__il_operation_state");
+    if source != () {
         let values = ctx.state_get("__il_values");
-        if values != () && values["status"] != () {
-            publish_property(ctx, "operation_state", operation_state(values["status"]));
+        if values != () && values[source] != () {
+            publish_property(ctx, "operation_state", operation_state(values[source]));
         }
     }
     // The host initializes drivers only for online devices. Reinitialization

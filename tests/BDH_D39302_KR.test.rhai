@@ -120,5 +120,13 @@ fn test_the_descriptor_covers_the_full_ts_surface() {
     // 8 module properties + 9 public fields + 5 setting selects + the IL operation_state.
     expect_eq(desc.props.keys().len(), 23);
     expect_eq(desc.props.operation_state.role, "operation_state");
+    expect_eq(desc.props.remaining_time.role, "remaining_time");
     expect_eq(desc.props.target_course.options.len(), 10);
+}
+
+fn test_il_operation_state_follows_status() {
+    let d = device();
+    d.start();
+    d.feed(own_eb());
+    expect_props(d, #{ "status": "off", "operation_state": "stopped" });
 }
