@@ -333,3 +333,10 @@ fn test_descriptor_limits_controls_to_captured_settings() {
  expect_eq(doc.props.battery.rw,false);expect_eq(doc.props.clean_mode.rw,false);
  expect_eq(doc.props.power,());expect_eq(doc.props.start,());expect_eq(d.sent().len(),0);
 }
+
+fn test_il_activity_and_battery_level() {
+ let d=device();d.start();let doc=runtime::descriptor(d);
+ expect_eq(doc.props.activity.role,"vacuum_state");expect_eq(doc.props.battery_level.class,"battery");
+ d.feed("aa14d2eb000c04010101ff00010102010103c3bb");
+ expect_props(d,#{"activity":"docked","battery_level":""});
+}
