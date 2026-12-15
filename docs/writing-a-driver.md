@@ -131,13 +131,14 @@ fn descriptor(ctx) {
 ### Naming
 
 Consumers match property names and option values, not labels: a Home Assistant automation, a
-translation in the integration, a history graph. One concept therefore has one spelling across
+translation, a history graph. One concept therefore has one spelling across
 every driver of a kind, and names already published are changed only on purpose.
 
 1. **Option values are lowercase snake_case English**, `[a-z0-9_]+`: no Korean, no uppercase,
-   no spaces, `%`, `·` or `-`. Display names (Korean or otherwise) belong in the integration's
-   translations (rusthinq-local `custom_components/rusthinq/translations/*.json`), keyed by
-   these values.
+   no spaces, `%`, `·` or `-`. Display names (Korean or otherwise) belong in
+   [ildevice-translations](https://github.com/3735943886/ildevice-translations), the catalog
+   ildevice consumers take them from (ildevice-homeassistant, and rusthinq-local through it),
+   keyed by the property's name or label and these values.
 2. **Reuse before inventing.** Before adding a property or a value, look at what drivers of the
    same kind already publish (`grep -rn '"paused"' drivers modules`, or the descriptors in
    their tests). If one exists for the same concept, use its spelling, even where you would
@@ -162,8 +163,10 @@ every driver of a kind, and names already published are changed only on purpose.
 5. **A published name changes only in a rename PR**, not inside a feature or fix PR. The PR
    lists each old and new value, so the dated release notes can repeat them for people whose
    automations match the old one.
-6. **New user-facing values get translations**: add the `ko.json` entries in a companion
-   rusthinq-local PR.
+6. **New user-facing values get translations**: add the entries to `translations/en.json` and
+   `ko.json` in a companion ildevice-translations PR (`properties.<name>.name` and
+   `.states.<value>`; its README has the format). The consumers pick them up with their next
+   release, not from a rusthinq-local PR.
 
 `tools/check_contracts.py` enforces rules 1 and 2 (see [the checks](#common-and-il-contract-checks)).
 Names that predate these rules were unified in issue #51. `tests/naming_baseline.json` now holds
