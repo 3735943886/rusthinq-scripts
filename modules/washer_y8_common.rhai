@@ -41,6 +41,9 @@ fn dispense(ctx) { [0, 0, 0] }
 // Handles a model's own writes; false for any other property.
 fn set_extra(ctx, prop, value) { false }
 
+// Properties this model does not offer: they are neither described, published nor written.
+fn withheld() { [] }
+
 // ---- the washer ----------------------------------------------------------------------------
 
 // Bits of the status record's options byte, and of the programme's. 0x08 (Eco Hybrid) and 0x20
@@ -93,6 +96,7 @@ fn descriptor(ctx) {
         props["target_" + o] = #{ type: "binary", rw: true, label: "Target " + o };
     }
     props.mixin(extra_props());
+    for p in withheld() { props.remove(p); }
     json_stringify(#{ il: 0, kind: "washer", class: "washing_machine", label: "Washer", vendor: "LG",
                       model: ctx.model_id(), props: props })
 }
@@ -153,9 +157,15 @@ fn stage(ctx, key, code) {
 fn publish_targets(ctx) {
     let s = settings();
     for k in s.keys() { c::pub_name(ctx, "target_" + k, t::name(s[k], target(ctx, k))); }
-    il::publish_property(ctx, "target_delay_end", target(ctx, "delay_end").to_string());
+    let hidden = withheld();
+    if !hidden.contains("target_delay_end") {
+        il::publish_property(ctx, "target_delay_end", target(ctx, "delay_end").to_string());
+    }
     let bits = option_bits();
-    for o in bits.keys() { il::publish_property(ctx, "target_" + o, c::bit(target(ctx, "options"), bits[o])); }
+    for o in bits.keys() {
+        if hidden.contains("target_" + o) { continue; }
+        il::publish_property(ctx, "target_" + o, c::bit(target(ctx, "options"), bits[o]));
+    }
 }
 
 fn programme(ctx) {

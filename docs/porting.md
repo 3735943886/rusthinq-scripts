@@ -42,6 +42,22 @@ above moves to it once the upstream suite has been rerun at that commit.
 | new drivers `RV13D5JSD_D_US`, `G2V7_Y___W.B_2QEUK`, `2REBGLUB_2P__`, `2REF11EII__M2` | ported |
 | `70e1462`, `d52f645` message routing by provisioned topic, `appVersion` fallback | host (rusthinq), not here |
 
+## Since `2d8eaba`: models new in `e1ebe57`
+
+Upstream `e1ebe57` (2026-12-13) compared with the drivers here, by model ID only. Changes since
+`2d8eaba` to drivers already ported, such as the AC refactor, have not been reviewed.
+
+| upstream model | status |
+|---|---|
+| `F_V3_Y___W.B_2QEUK` (`c5aeb2b`), `WTWN3H` (`c2dff16`) | ported; aliases |
+| `F_V__F___W.B__QEUK` (`9db6988`), `RH90V9_WW` (`8e3db5d`), `WMHES1738` (`d8c0c62`), `WMVEF1337F` (`1d61fac`), `Y_V8_Y___W.B_2QEUK` (`44020e0`) | ported; each overrides a few hooks of a driver already here |
+| `2RES1VE61PFA2` (`7cee9b8`), `D2201` (`124f19e`) | ported |
+| `F3P2CYUBE__` and its alias `F3P2CYUBW__` | todo; US washer |
+| `RV13D4ASJW_D_US` | todo; US dryer with remote control |
+| `N02` | todo; dishwasher of `N17`'s family with more settings |
+| `WHT_056905_WW` | todo; TLV |
+| `DUCT_626301_WW` | todo; TLV ducted air conditioner |
+
 ## How to port one driver
 
 1. Read the upstream driver, its shared module and its test file. The TS driver

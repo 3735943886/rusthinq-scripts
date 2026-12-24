@@ -1,5 +1,6 @@
 // LG dishwasher D0211 (DB365TXS / DBC435TSL) and its alias D2211 (XD3A25MB). Port of upstream
-// rethink's D0211.ts (commit 0e57069). Read only. 26-byte records; dishwasher_common decodes the shared
+// rethink's D0211.ts (commit 0e57069). Read only, but D2201 adds its settings through
+// `extra_props()`, `publish_extra()` and `set_property()`. 26-byte records; dishwasher_common decodes the shared
 // fields, plus
 //   11 flags: 0x01 child lock, 0x04 rinse aid refill, 0x08 salt refill
 //   12 options: 0x01 delay start, 0x02 energy saver, 0x10 dual zone, 0x40 half load, 0x80 steam
@@ -23,6 +24,17 @@ fn options() {
        half_load: 0x40, steam: 0x80 }
 }
 
+// ---- overridden by a model that extends this one ---
+
+fn extra_props() { #{} }
+
+// Publishes a model's own fields of the accepted payload `p`.
+fn publish_extra(ctx, p) {}
+
+fn set_property(ctx, prop, value) { c::reject(ctx, prop, "read-only appliance"); }
+
+// ---- the dishwasher ---
+
 fn descriptor(ctx) {
     let props = w::props(t::options(courses()));
     props += #{
@@ -33,6 +45,7 @@ fn descriptor(ctx) {
         tub_clean_counter: #{ type: "number", category: "diagnostic", label: "Cycle counter" }
     };
     for o in options().keys() { props[o] = #{ type: "binary" }; }
+    props.mixin(extra_props());
     json_stringify(#{ il: 0, kind: "washer", class: "dishwasher", label: "Dishwasher", vendor: "LG",
                       model: ctx.model_id(), props: props })
 }
@@ -60,9 +73,8 @@ fn on_data(ctx, data) {
     il::publish_property(ctx, "child_lock", c::bit(p[11], 0x01));
     il::publish_property(ctx, "rinse_refill", c::bit(p[11], 0x04));
     il::publish_property(ctx, "salt_refill", c::bit(p[11], 0x08));
+    publish_extra(ctx, p);
 }
-
-fn set_property(ctx, prop, value) { c::reject(ctx, prop, "read-only appliance"); }
 
 // il_common validates against the descriptor and rejects invalid commands.
 fn on_set_property(ctx, prop, value) {

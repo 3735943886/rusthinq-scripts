@@ -2,7 +2,7 @@
 
 These ports use the open PR heads below, read on 2026-10-18 (Asia/Seoul), in
 addition to the master baseline in [porting.md](porting.md). `tunarabuu` in the
-request refers to GitHub user `tunarabuuu`.
+request refers to GitHub user `tunarabuuu`. The two aliases #358 and #398 were read on 2026-12-24.
 
 | Author | PR | Model | Pinned head | Result |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@ request refers to GitHub user `tunarabuuu`.
 | tunarabuuu | [#116](https://github.com/anszom/rethink/pull/116) | `HWWA9K_F2` | `2da637a2544aa8689b212ba5cced5a7d16fdfe56` | New CordZero A9 status and five settings |
 | tunarabuuu | [#117](https://github.com/anszom/rethink/pull/117) | `FAKPK21021`, `BDH_D39301_KR` | `3b1942c1411931f5e007b0d86e8bb38e06be2018` | New Korean split WashTower, checked extended framing and guarded controls |
 | tunarabuuu | [#118](https://github.com/anszom/rethink/pull/118) | `1WPU4CIGCR__2` | `b815692e1dc6f6e028b6fe9278fbd55979a5806a` | 16-bit last-dispense reports retained; speculative usage counters excluded; read-only diagnostics added |
+| allinhat | [#358](https://github.com/anszom/rethink/pull/358) | `2REF11EBIW__4` | `3577cabbc76f2ff0cf155c3ef0388d8b7b90762d` | Alias of `2REF11EIDG__4` |
+| daPyr0x | [#398](https://github.com/anszom/rethink/pull/398) | `T1872EFFSD_F` | `47616a67811a5208b3dd8dc6b7a2a85d8da33eb7` | Alias of `T1789EFH_F` |
 
 The device-specific split PRs supersede [#111](https://github.com/anszom/rethink/pull/111).
 Its bridge stores and Home Assistant infrastructure are outside the driver port;

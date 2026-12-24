@@ -1,7 +1,7 @@
 // The LG EU front-load washers of the "B" generation (F_V8_Y___W.B_2QEUK and relatives). Port
 // of upstream rethink's washer_common.ts and its drivers (commit 2d8eaba). A driver inherits
-// all of this with `import "washer_common";` and overrides `features()`, `acked()` and
-// `states()` where its model differs; F_V8_Y___W.B_2QEUK is the default.
+// all of this with `import "washer_common";` and overrides `features()`, `acked()`,
+// `states()`, `courses()` and `status_record()` where its model differs; F_V8_Y___W.B_2QEUK is the default.
 //
 // Status is a 0x20 EB frame of one 39-byte record or EC of two (previous, current); only the
 // current record counts. Some models put 0x26 in the record header for the same layout. Record
@@ -22,6 +22,13 @@ fn features() { ["soil", "reserve_time", "extra_rinse", "options", "child_lock"]
 
 // Whether the appliance repeats unacked frames and so needs the cloud's acks.
 fn acked() { false }
+
+// The current 39-byte record of a status frame, or `()`.
+fn status_record(data) {
+    let b = c::inner(data, 0x20);
+    let o = c::common_status_offset(b, 39);
+    if o == () { () } else { b.extract(o, 39) }
+}
 
 // Code 10 is unassigned: a gap reads back as unknown.
 fn errors() {
@@ -151,10 +158,8 @@ fn on_drop(ctx) { il::publish_property(ctx, "available", "false"); }
 
 fn on_data(ctx, data) {
     if acked() { c::ack(ctx, data); }
-    let b = c::inner(data, 0x20);
-    let o = c::common_status_offset(b, 39);
-    if o == () { return; }
-    let s = b.extract(o, 39);
+    let s = status_record(data);
+    if s == () { return; }
     let f = features();
     il::publish_property(ctx, "available", "true");
     il::publish_property(ctx, "power", if s[2] > 0 { "true" } else { "false" });

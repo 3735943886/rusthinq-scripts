@@ -1,6 +1,7 @@
 // The LG EU heat pump dryers RC90U2_WW (RC9DN9029) and RC90V9_WW (RC91V9EV2Q), which upstream
 // rethink maps to one handler: port of its RC90U2_WW.ts (commit 0e57069), read only. Each model's
-// driver is `import "dryer_rc90_common";`.
+// driver is `import "dryer_rc90_common";`; RH90V9_WW overrides `courses()`. Errors 4 and 42 are from
+// upstream e1ebe57.
 //
 // Status is a 0x30 EB frame of one 27-byte block or EC of two (previous, current); a block is
 // 00 19 and a 25-byte record, laid out as LG's modelJson Monitoring.protocol for this model:
@@ -36,9 +37,11 @@ fn eco_hybrids() { #{ "1": "eco", "2": "normal", "3": "time" } }
 
 fn errors() {
     #{ "0": "OK", "1": "Temperature sensor error (tE1)", "2": "Temperature sensor error (tE2)",
+       "4": "Temperature sensor error (tE4)",
        "7": "Condenser error (CE1)", "13": "Drain motor error", "14": "Empty water container",
        "15": "Door open", "17": "Filter missing", "19": "Unknown error (F1)", "20": "Motor error (LE2)",
-       "21": "Unknown error (AE)", "30": "Motor error (LE1)", "37": "Door sensor error (dE4)" }
+       "21": "Unknown error (AE)", "30": "Motor error (LE1)", "37": "Door sensor error (dE4)",
+       "42": "Door lock error (dE2)" }
 }
 
 fn with_none(table) { let o = t::options(table); o.push("none"); o }
