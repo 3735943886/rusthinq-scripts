@@ -27,6 +27,7 @@ Each test file cites the captures its driver is checked against.
 | `2REF11EBIVPC4` | refrigerator | AABB | constructed |
 | `2REF11EIDA__4` | refrigerator | AABB | captured |
 | `2REF11EIDG__4` | refrigerator | AABB | captured |
+| `2REF11EBIW__4` | refrigerator (LRFLC2706S; alias of `2REF11EIDG__4`) | AABB | captured |
 | `2REF11EII__M2` | refrigerator (LMXS28626) | AABB | captured |
 | `2REF21EBNSX_3` | refrigerator (setpoints, express freeze, Smart Care+, section doors, ambient, energy) | AABB | captured |
 | `2REFT1DIC4P_U` | refrigerator | AABB | captured |
@@ -34,6 +35,7 @@ Each test file cites the captures its driver is checked against.
 | `2RES1VE600FWC` | refrigerator | AABB | captured |
 | `2RES1VE61NFWA` | refrigerator (alias of `2RES1VE600FWC`) | AABB | captured |
 | `2RES1VE61NFA2` | refrigerator | AABB | captured |
+| `2RES1VE61PFA2` | refrigerator (setpoints, express cool and freeze, fridge and freezer doors, water filter age, smart learner) | AABB | captured |
 | `2REFO1DBN3K_U` | refrigerator (setpoints, express freeze, door, energy, average power, fresh air filter, sounds, Smart Care+ and night glare guard; 65-byte records and 120-byte writes of `2ROFL2DBN3K_U`'s layout) | AABB | live |
 | `2ROFL1DBN3K_U` | refrigerator (read-only: setpoints, express freeze, door, energy; 96-byte variant of `2ROFL2DBN3K_U`) | AABB | captured |
 | `1WPU4CIGCR__2` | water purifier | AABB | captured |
@@ -61,6 +63,7 @@ Each test file cites the captures its driver is checked against.
 | `D140110` | dishwasher (read-only) | AABB | captured |
 | `D0211` | dishwasher (read-only) | AABB | captured |
 | `D2211` | dishwasher (read-only; alias of `D0211`) | AABB | captured |
+| `D2201` | dishwasher (XD3A15MB; `D0211` plus rinse aid and softening levels, chime, machine clean reminder, indicator light and downloaded courses) | AABB | captured |
 | `D30` | dishwasher (read-only) | AABB | captured |
 | `H11` | dishwasher | AABB | captured |
 | `H05` | dishwasher (alias of `H11`; writes not exercised) | AABB | captured |
@@ -71,14 +74,17 @@ Each test file cites the captures its driver is checked against.
 | `DHUM_231006_WW` | dehumidifier | TLV | captured |
 | `F_V8_Y___W.B_2QEUK` | washer | AABB | captured |
 | `F_V7_Y___W.B_2QEUK`, `F_V7_Y___W.B__QEUK`, `F_V__Y___W.B_2QEUK`, `F_V__Y___W.B__QEUK` | washer (alias of `F_V8_Y___W.B_2QEUK`) | AABB | captured |
+| `F_V3_Y___W.B_2QEUK` | washer (F82AV35WHS; alias of `F_V8_Y___W.B_2QEUK`) | AABB | captured |
 | `F_VB_Y___W.B_2QEUK` | washer | AABB | captured |
 | `F_VB_F___W.B_2QEUK` | washer-dryer | AABB | constructed |
 | `F_V__F___W.B_1QEUK`, `F_VA_F___W.B__QEUK` | washer-dryer | AABB | constructed |
+| `F_V__F___W.B__QEUK` | washer-dryer (CV9011EC4; `F_V__F___W.B_1QEUK` with Cotton+) | AABB or envelope | constructed |
 | `F_C__Y___W.A__QEUK` | washer | AABB | captured |
 | `F_V7_Y___W.A__QEUK` | washer (alias of `F_C__Y___W.A__QEUK`) | AABB | captured |
 | `VCDWL2QEUK` | washer (read-only) | AABB envelope | captured |
 | `G2V7_Y___W.B_2QEUK` | slim washer (F2NX50S9TKC) | AABB envelope | captured |
 | `Y_V8_Y___W.B32QEUK` | washer | AABB envelope | captured |
+| `Y_V8_Y___W.B_2QEUK` | washer (F2WR709S2W; `Y_V8_Y___W.B32QEUK` without pause, resume, delay end and the option bits) | AABB envelope | captured |
 | `Y_VB_Y___W.B32QEUK` | washer with ezDispense | AABB envelope | captured |
 | `Y_V8_F___W.B_2QEUK` | washer-dryer | AABB envelope | captured |
 | `F24VDD` | washer | AABB monitoring | captured |
@@ -99,11 +105,14 @@ Each test file cites the captures its driver is checked against.
 | `WLSI_633_` | induction range (read-only) | AABB | captured |
 | `WMLJ32RS` | combi oven (KR; cook start and cancel, display brightness, alarm volume, cook energy; some modes' starts only match the app's frames) | AABB | live |
 | `WMVEL2137` | microwave/hood | AABB | captured |
+| `WMVEF1337F` | microwave/hood (`WMVEL2137` with 53-byte records) | AABB | captured |
 | `WMVEM1825` | microwave | AABB | captured |
+| `WMHES1738` | microwave (MHES1738F; `WMVEM1825` with a five-speed vent fan) | AABB | captured |
 | `ML32PWFOTA` | lightwave oven (read-only; polls status every 30 s) | AABB | captured |
 | `Pd0F_F` | mini washer | AABB monitoring | constructed |
 | `MI2D7B` | MiniWash (power, pause/resume; start unverified) | AABB | captured |
 | `T1789EFH_F` | top-load washer | AABB | captured |
+| `T1872EFFSD_F` | top-load washer (WT7800HVA; alias of `T1789EFH_F`) | AABB | captured |
 | `TLVE5BB` | top-load washer (read-only) | AABB envelope | captured |
 | `F3L2CYU__` | washer (read-only) | AABB | captured |
 | `F3L7CYK5W_US_WIFI` | washer (read-only) | AABB | captured |
@@ -120,6 +129,7 @@ Each test file cites the captures its driver is checked against.
 | `RC90U2_WW` | heat pump dryer (read-only) | AABB | captured |
 | `RC90V9_WW` | heat pump dryer (read-only; alias of `RC90U2_WW`) | AABB | captured |
 | `RC90V9_AUS` | heat pump dryer (read-only; alias of `RC90U2_WW`) | AABB | captured |
+| `RH90V9_WW` | heat pump dryer (RC10V9AV2W, read-only; `RC90U2_WW` with Cotton+ and Tub Clean) | AABB | captured |
 | `WTL_FXU_BDV_NA_01` | WashTower (washer and dryer) | AABB | captured |
 | `FAKPK21021` | Korean WashTower washer | AABB envelope | captured |
 | `T_VA_Y___W.B__GKOR` | Korean WashTower washer (FAKPK21021's record; start, pause, resume and power through the F0 E5 key/value channel; six panel courses; downloaded courses read only) | AABB envelope | live |
@@ -127,6 +137,7 @@ Each test file cites the captures its driver is checked against.
 | `SDH_WT4101_KR` | Korean WashTower dryer (`BDH_D39301_KR`'s record; start, pause, resume and power through the F0 E5 key/value channel; eight panel courses, 시간건조 and downloaded courses read only; no steam) | AABB envelope | live |
 | `WTDN3` | washer-dryer | ThinQ1 | captured |
 | `WTWN3` | washer | ThinQ1 | captured |
+| `WTWN3H` | washer (F4J7VY2WD; alias of `WTWN3`, no captures of its own) | ThinQ1 | captured |
 
 ## Not yet here
 

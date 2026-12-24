@@ -27,6 +27,10 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "2REF11EBIW__4": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "2REF11EIDA__4": {
     "contract": "il",
     "transport": "thinq2"
@@ -68,6 +72,10 @@
     "transport": "thinq2"
   },
   "2RES1VE61NFWA": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
+  "2RES1VE61PFA2": {
     "contract": "il",
     "transport": "thinq2"
   },
@@ -147,6 +155,10 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "D2201": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "D2211": {
     "contract": "il",
     "transport": "thinq2"
@@ -207,6 +219,10 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "F_V3_Y___W.B_2QEUK": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "F_V7_Y___W.A__QEUK": {
     "contract": "il",
     "transport": "thinq2"
@@ -236,6 +252,10 @@
     "transport": "thinq2"
   },
   "F_V__F___W.B_1QEUK": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
+  "F_V__F___W.B__QEUK": {
     "contract": "il",
     "transport": "thinq2"
   },
@@ -335,6 +355,10 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "RH90V9_WW": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "RV13B6BSD_D_US_WIFI": {
     "contract": "il",
     "transport": "thinq2"
@@ -343,7 +367,6 @@
     "contract": "il",
     "transport": "thinq2"
   },
-
   "RV13D5JSD_D_US": {
     "contract": "il",
     "transport": "thinq2"
@@ -381,6 +404,10 @@
     "transport": "thinq2"
   },
   "T1789EFH_F": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
+  "T1872EFFSD_F": {
     "contract": "il",
     "transport": "thinq2"
   },
@@ -432,7 +459,15 @@
     "contract": "il",
     "transport": "thinq2"
   },
+  "WMHES1738": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
   "WMLJ32RS": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
+  "WMVEF1337F": {
     "contract": "il",
     "transport": "thinq2"
   },
@@ -456,11 +491,19 @@
     "contract": "il",
     "transport": "thinq1"
   },
+  "WTWN3H": {
+    "contract": "il",
+    "transport": "thinq1"
+  },
   "Y_V8_F___W.B_2QEUK": {
     "contract": "il",
     "transport": "thinq2"
   },
   "Y_V8_Y___W.B32QEUK": {
+    "contract": "il",
+    "transport": "thinq2"
+  },
+  "Y_V8_Y___W.B_2QEUK": {
     "contract": "il",
     "transport": "thinq2"
   },
