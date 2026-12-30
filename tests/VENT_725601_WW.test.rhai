@@ -38,6 +38,11 @@ fn test_the_descriptor() {
     let desc = runtime::descriptor(d);
     expect_eq(desc.kind, "fan");
     expect_eq(desc.props.mode.options, ["saving", "bypass", "auto"]);
+    expect_eq(desc.props.operating_mode.options, desc.props.mode.options);
+    expect_eq(desc.props.operating_mode.category, "diagnostic");
+    expect(!("role" in desc.props.operating_mode), "no role: `mode` alone is the control");
+    expect(!("rw" in desc.props.operating_mode), "read only");
+    expect_eq(desc.props.uv_nano.category, "config");
     expect_eq(desc.props.fan.options, ["low", "high", "power"]);
     expect_eq(desc.props.fan.role, "fan_speed");
     expect_eq(desc.props.pm25["class"], "pm25");
@@ -49,7 +54,7 @@ fn test_the_descriptor() {
 
 fn test_a_state_becomes_il_properties() {
     expect_props(ready(), #{
-        available: "true", power: "true", mode: "auto", fan: "low", uv_nano: "false",
+        available: "true", power: "true", mode: "auto", operating_mode: "auto", fan: "low", uv_nano: "false",
         intake_temperature: "22", exhaust_temperature: "18", outdoor_temperature: "5",
         temperature: "25.5", pre_filter_life: "28", filter_life: "100", air_quality_index: "2"
     });
@@ -58,16 +63,16 @@ fn test_a_state_becomes_il_properties() {
 fn test_the_mode_and_fan_codes() {
     let d = ready();
     d.feed(t::notify([[0x1f9, 0x25], [0x1fa, 7]]));
-    expect_props(d, #{ mode: "saving", fan: "power" });
+    expect_props(d, #{ mode: "saving", operating_mode: "saving", fan: "power" });
     d.feed(t::notify([[0x1f9, 0x26], [0x1fa, 6]]));
-    expect_props(d, #{ mode: "bypass", fan: "high" });
+    expect_props(d, #{ mode: "bypass", operating_mode: "bypass", fan: "high" });
 }
 
 // The fork reads an unknown mode as auto and buckets fan codes by range; here they are absent.
 fn test_an_unknown_code_is_absent() {
     let d = ready();
     d.feed(t::notify([[0x1f9, 0x30], [0x1fa, 4]]));
-    expect_props(d, #{ mode: "", fan: "" });
+    expect_props(d, #{ mode: "", operating_mode: "", fan: "" });
 }
 
 // The fork takes any TLV frame as both handshake replies.
@@ -158,6 +163,7 @@ fn test_read_only_and_unknown_values_are_refused() {
     d.set("fan", "warp");
     d.set("mode", "ventilation"); // the fork's alias of bypass, not offered
     d.set("carbon_dioxide", "1");
+    d.set("operating_mode", "saving"); // written through `mode`
     expect_eq(d.sent().len(), n);
 }
 

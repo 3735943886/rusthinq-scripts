@@ -56,9 +56,14 @@ fn descriptor(ctx) {
             power: #{ type: "binary", rw: true, role: "on", src: #{ tlv_tag: "0x1f7" } },
             mode: #{ type: "select", rw: true, role: "mode", src: #{ tlv_tag: "0x1f9" },
                      options: t::options(modes()) },
+            // The same tag, read only and without a role: a consumer folds `mode` into its fan control, and
+            // this one stays visible as a value of its own.
+            operating_mode: #{ type: "select", category: "diagnostic", label: "Operating mode",
+                               src: #{ tlv_tag: "0x1f9" }, options: t::options(modes()) },
             fan: #{ type: "select", rw: true, role: "fan_speed", src: #{ tlv_tag: "0x1fa" },
                     options: t::options(fans()) },
-            uv_nano: #{ type: "binary", rw: true, label: "UVnano", src: #{ tlv_tag: "0x2a2" } },
+            uv_nano: #{ type: "binary", rw: true, category: "config", label: "UVnano",
+                        src: #{ tlv_tag: "0x2a2" } },
             intake_temperature: temp("Intake air temperature"),
             exhaust_temperature: temp("Exhaust air temperature"),
             outdoor_temperature: temp("Outdoor air temperature"),
@@ -108,7 +113,11 @@ fn on_data(ctx, data) {
 fn apply(ctx, tag, v) {
     switch tag {
         0x1f7 => { c::put(ctx, tag, v); il::publish_property(ctx, "power", c::flag(v)); }
-        0x1f9 => { c::put(ctx, tag, v); select(ctx, "mode", modes(), v); }
+        0x1f9 => {
+            c::put(ctx, tag, v);
+            select(ctx, "mode", modes(), v);
+            select(ctx, "operating_mode", modes(), v);
+        }
         0x1fa => { c::put(ctx, tag, v); select(ctx, "fan", fans(), v); }
         0x2a2 => { c::put(ctx, tag, v); il::publish_property(ctx, "uv_nano", c::flag(v)); }
         0x34c => il::publish_property(ctx, "intake_temperature", v.to_string()),
